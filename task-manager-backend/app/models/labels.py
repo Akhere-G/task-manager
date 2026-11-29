@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, String, UniqueConstraint
+from sqlalchemy import ForeignKey, Index, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.constants import DEFAULT_LABEL_COLOUR, MAX_LABEL_NAME_LENGTH
@@ -27,3 +27,5 @@ class TaskLabel(Base):
     label_id: Mapped[int] = mapped_column(
         ForeignKey("labels.id", ondelete="CASCADE"), primary_key=True
     )
+
+    __table_args__ = (Index("idx_task_labels_label", "label_id"),)
