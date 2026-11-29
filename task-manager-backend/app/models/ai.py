@@ -11,7 +11,9 @@ class DailyBrief(Base):
     __tablename__ = "daily_briefs"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE", name="fk_brief_user")
+    )
     brief_text: Mapped[str] = mapped_column(Text)
     generated_date: Mapped[date]
     created_at: Mapped[datetime] = mapped_column(

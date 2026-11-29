@@ -52,19 +52,21 @@ class Task(Base):
     repeat_timezone: Mapped[str | None] = mapped_column(String(64))
     series_id: Mapped[int | None]
     project_id: Mapped[int | None] = mapped_column(
-        ForeignKey("projects.id", ondelete="SET NULL")
+        ForeignKey("projects.id", ondelete="SET NULL", name="fk_tasks_project_id")
     )
     column_id: Mapped[int | None] = mapped_column(
-        ForeignKey("project_columns.id", ondelete="SET NULL")
+        ForeignKey("project_columns.id", ondelete="SET NULL", name="fk_tasks_column_id")
     )
     is_deleted: Mapped[bool] = mapped_column(default=False, server_default="false")
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime)
     parent_id: Mapped[int | None] = mapped_column(
-        ForeignKey("tasks.id", ondelete="CASCADE")
+        ForeignKey("tasks.id", ondelete="CASCADE", name="fk_tasks_parent")
     )
     position: Mapped[int] = mapped_column(default=0, server_default="0")
     sort_order: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE", name="fk_user")
+    )
 
     __table_args__ = (
         Index(

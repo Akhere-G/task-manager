@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import CHAR, TIMESTAMP, Enum, ForeignKey, String, func
+from sqlalchemy import CHAR, TIMESTAMP, Enum, ForeignKey, Index, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.constants import API_TOKEN_PREFIX_LENGTH, MAX_API_TOKEN_NAME_LENGTH
@@ -35,3 +35,5 @@ class ApiToken(Base):
         TIMESTAMP, server_default=func.current_timestamp()
     )
     last_used_at: Mapped[datetime | None] = mapped_column(TIMESTAMP)
+
+    __table_args__ = (Index("idx_api_tokens_user", "user_id"),)
