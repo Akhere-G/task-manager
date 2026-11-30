@@ -4,6 +4,7 @@ import { makeTask } from "../../test/render";
 import {
   calendarRange,
   daysUntilPurge,
+  earliestStartInView,
   formatDateRange,
   taskTargetId,
   mapTasksToCalendarEvents,
@@ -104,6 +105,28 @@ describe("mapTasksToCalendarEvents", () => {
       ["2026-03-11", 2],
       ["2026-03-12", 1],
     ]);
+  });
+});
+
+describe("earliestStartInView", () => {
+  const event = (start: string, end: string) => ({
+    start: new Date(start),
+    end: new Date(end),
+  });
+  const events = [
+    event("2026-03-09T14:00:00Z", "2026-03-09T15:00:00Z"),
+    event("2026-03-12T08:30:00Z", "2026-03-12T09:00:00Z"),
+    event("2026-03-10T06:00:00Z", "2026-03-11T07:00:00Z"),
+    event("2026-03-02T05:00:00Z", "2026-03-02T06:00:00Z"),
+  ];
+
+  it("takes the earliest time of day among the timed events on screen", () => {
+    expect(earliestStartInView(events, Views.WEEK, NOW)).toEqual(
+      events[1].start,
+    );
+    expect(
+      earliestStartInView(events, Views.DAY, new Date("2026-03-09T00:00:00Z")),
+    ).toEqual(events[0].start);
   });
 });
 

@@ -1,4 +1,4 @@
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useDeferredValue, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -105,7 +105,7 @@ export const useTasks = ({ enabled = true }: UseTasksProps = {}) => {
         view,
         layout,
       },
-    ],
+    ] as const,
     queryFn: () =>
       taskService.getAll(
         isCalendar
@@ -118,7 +118,10 @@ export const useTasks = ({ enabled = true }: UseTasksProps = {}) => {
               limit: TOTAL_ONLY_PAGE_SIZE,
             }),
       ),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      isCalendar && previousQuery?.queryKey[1].layout !== "calendar"
+        ? undefined
+        : previousData,
     staleTime: 1000 * 60 * 5,
     enabled,
   });

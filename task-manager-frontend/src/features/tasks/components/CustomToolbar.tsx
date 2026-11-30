@@ -11,6 +11,7 @@ import {
 import { CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { Views, type View } from "react-big-calendar";
 import { FormInput } from "../../../components/ui";
+import { WEEK_OPTIONS } from "../utils";
 
 interface CustomToolbarInterface {
   view: View;
@@ -35,8 +36,8 @@ export default function CustomToolbar({
   let dateStr = format(currentDate, "MMMM yyyy");
 
   if (view === Views.WEEK) {
-    const startWeek = startOfWeek(currentDate, { weekStartsOn: 1 });
-    const endWeek = endOfWeek(currentDate, { weekStartsOn: 1 });
+    const startWeek = startOfWeek(currentDate, WEEK_OPTIONS);
+    const endWeek = endOfWeek(currentDate, WEEK_OPTIONS);
     const sameMonth = isSameMonth(endWeek, startWeek);
     const sameYear = isSameYear(endWeek, startWeek);
     let formatStr = "do";
