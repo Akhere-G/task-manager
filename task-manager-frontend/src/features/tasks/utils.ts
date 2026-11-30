@@ -2,6 +2,7 @@ import {
   differenceInMinutes,
   format,
   isSameDay,
+  isSameWeek,
   isSameYear,
   startOfMonth,
   endOfMonth,
@@ -56,6 +57,25 @@ export const calendarRange = (currentDate: string) => {
 };
 
 export const WEEK_OPTIONS = { weekStartsOn: 1 } as const;
+
+const minuteOfDay = (date: Date) => date.getHours() * 60 + date.getMinutes();
+
+export function earliestStartInView(
+  events: { start: Date; end: Date }[],
+  view: View,
+  currentDate: Date,
+): Date | undefined {
+  const isShown = (date: Date) =>
+    view === Views.WEEK
+      ? isSameWeek(date, currentDate, WEEK_OPTIONS)
+      : isSameDay(date, currentDate);
+
+  return events
+    .filter(({ start, end }) => isShown(start) && isSameDay(start, end))
+    .map(({ start }) => start)
+    .sort((a, b) => minuteOfDay(a) - minuteOfDay(b))
+    .at(0);
+}
 
 export const formatDateRelative = (date = "") => {
   const dateVal = parseISO(date);
