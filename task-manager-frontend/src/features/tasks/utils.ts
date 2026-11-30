@@ -58,7 +58,7 @@ export const calendarRange = (currentDate: string) => {
 
 export const WEEK_OPTIONS = { weekStartsOn: 1 } as const;
 
-const minuteOfDay = (date: Date) => date.getHours() * 60 + date.getMinutes();
+export const minuteOfDay = (date: Date) => date.getHours() * 60 + date.getMinutes();
 
 export function earliestStartInView(
   events: { start: Date; end: Date }[],
