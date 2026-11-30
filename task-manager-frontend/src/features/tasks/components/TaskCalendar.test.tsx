@@ -50,6 +50,7 @@ function renderCalendar(tasks: Task[]) {
   renderWithProviders(
     <TaskCalendar
       tasks={tasks}
+      isLoadingTasks={false}
       currentDate={new Date("2026-03-02T00:00:00Z")}
       setCurrentDate={() => {}}
     />,

@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import {
   Calendar,
   dateFnsLocalizer,
@@ -30,6 +30,7 @@ import CustomToolbar from "./CustomToolbar";
 import { useBreakpoint } from "../../../hooks/useBreakpoint";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import useRescheduleTask from "../hooks/useRescheduleTask";
+import { useScrollToEarliest } from "../hooks/useScrollToEarliest";
 import { useTheme } from "../../users/ThemeContext";
 import { trackEvent } from "../../../services/analytics";
 
@@ -39,7 +40,6 @@ import {
   getEventClassName,
   getEventStyle,
   mapTasksToCalendarEvents,
-  earliestStartInView,
   WEEK_OPTIONS,
 } from "../utils";
 import MobileTaskSection from "./MobileTaskSelection";
@@ -65,12 +65,14 @@ interface MovedTask {
 
 interface TaskCalendarProps {
   tasks: Task[];
+  isLoadingTasks: boolean;
   currentDate: Date;
   setCurrentDate: (newDate: Date) => void;
 }
 
 export default function TaskCalendar({
   tasks,
+  isLoadingTasks,
   currentDate,
   setCurrentDate,
 }: TaskCalendarProps) {
@@ -118,6 +120,14 @@ export default function TaskCalendar({
     () => mapTasksToCalendarEvents(allTasks, isMobile, view),
     [allTasks, isMobile, view],
   );
+
+  const calendarRef = useRef<HTMLDivElement>(null);
+  useScrollToEarliest(calendarRef, {
+    events,
+    view,
+    currentDate,
+    isLoadingTasks,
+  });
 
   const tasksForSelectedDay = allTasks.filter(
     (t) => !!t.startAt && isSameDay(new Date(t.startAt), currentDate),
@@ -186,12 +196,12 @@ export default function TaskCalendar({
           Could not move the task
         </p>
       )}
-      <div className="card px-0 md:px-2 h-112.5 md:h-175">
+      <div ref={calendarRef} className="card px-0 md:px-2 h-112.5 md:h-175">
         <DnDCalendar
           localizer={localizer}
           events={events}
           date={currentDate}
-          scrollToTime={earliestStartInView(events, view, currentDate)}
+          enableAutoScroll={false}
           onDrillDown={drillDown}
           onNavigate={(date) => setCurrentDate(date)}
           onSelectSlot={({ start, end, action }) => {

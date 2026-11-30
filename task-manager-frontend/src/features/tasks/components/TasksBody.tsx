@@ -15,6 +15,7 @@ interface TasksBodyProps {
   projectId: number | null;
   /** The calendar draws these; the other layouts load their own. */
   calendarTasks: Task[];
+  isLoadingCalendarTasks: boolean;
   totalTasks: number;
   isInbox: boolean;
   currentDate: string;
@@ -28,6 +29,7 @@ export default function TasksBody({
   view,
   projectId,
   calendarTasks,
+  isLoadingCalendarTasks,
   totalTasks,
   isInbox,
   currentDate,
@@ -37,6 +39,7 @@ export default function TasksBody({
     return (
       <TaskCalendar
         tasks={calendarTasks}
+        isLoadingTasks={isLoadingCalendarTasks}
         currentDate={new Date(currentDate)}
         setCurrentDate={setCurrentDate}
       />

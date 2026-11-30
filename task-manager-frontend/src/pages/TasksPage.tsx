@@ -18,6 +18,7 @@ export default function TasksPage() {
     isLoading,
     error,
     isStale,
+    isPlaceholderData,
     isSearching,
     filters,
     search,
@@ -45,6 +46,7 @@ export default function TasksPage() {
       view={view}
       projectId={projectId}
       calendarTasks={tasks}
+      isLoadingCalendarTasks={isPlaceholderData}
       totalTasks={data?.totalTasks ?? 0}
       isInbox={view === "inbox" && !isSearching}
       currentDate={filters.currentDate}
