@@ -120,6 +120,18 @@ describe("inbox and projects", () => {
     expect(params.has("limit")).toBe(false);
   });
 
+  it("does not open the calendar on the list layout's data", async () => {
+    mock.onGet(/start_date/).reply(200, emptyPage);
+    mock.onGet(/limit=1/).reply(200, { ...emptyPage, totalTasks: 3 });
+    const { result } = renderHookWithProviders(() => useTasks());
+    await waitFor(() => expect(result.current.data?.totalTasks).toBe(3));
+
+    act(() => result.current.selectLayout("calendar"));
+
+    expect(result.current.data).toBeUndefined();
+    await waitFor(() => expect(result.current.data?.totalTasks).toBe(0));
+  });
+
   it("asks the matrix layout for one task, only to total it", async () => {
     mock.onGet(/\/tasks/).reply(200, emptyPage);
 
