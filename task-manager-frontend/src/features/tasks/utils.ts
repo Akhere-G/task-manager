@@ -55,6 +55,8 @@ export const calendarRange = (currentDate: string) => {
   };
 };
 
+export const WEEK_OPTIONS = { weekStartsOn: 1 } as const;
+
 export const formatDateRelative = (date = "") => {
   const dateVal = parseISO(date);
   const today = new Date();

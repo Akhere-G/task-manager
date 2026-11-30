@@ -39,6 +39,7 @@ import {
   getEventClassName,
   getEventStyle,
   mapTasksToCalendarEvents,
+  WEEK_OPTIONS,
 } from "../utils";
 import MobileTaskSection from "./MobileTaskSelection";
 import useProjects from "../../projects/hooks/useProjects";
@@ -47,7 +48,7 @@ const locales = { "en-GB": enGB };
 const localizer = dateFnsLocalizer({
   format,
   parse,
-  startOfWeek: () => startOfWeek(new Date(), { weekStartsOn: 1 }),
+  startOfWeek: () => startOfWeek(new Date(), WEEK_OPTIONS),
   getDay,
   locales,
 });
