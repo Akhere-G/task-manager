@@ -39,6 +39,7 @@ import {
   getEventClassName,
   getEventStyle,
   mapTasksToCalendarEvents,
+  earliestStartInView,
   WEEK_OPTIONS,
 } from "../utils";
 import MobileTaskSection from "./MobileTaskSelection";
@@ -190,6 +191,7 @@ export default function TaskCalendar({
           localizer={localizer}
           events={events}
           date={currentDate}
+          scrollToTime={earliestStartInView(events, view, currentDate)}
           onDrillDown={drillDown}
           onNavigate={(date) => setCurrentDate(date)}
           onSelectSlot={({ start, end, action }) => {
