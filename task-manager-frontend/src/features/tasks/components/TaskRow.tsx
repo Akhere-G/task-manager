@@ -125,18 +125,21 @@ export function TaskRow({
               {recurrence}
             </span>
           )}
-          {minutes > 0 && (
-            <span className="inline-flex items-center gap-1">
-              <Clock aria-hidden size={11} />
-              {formatMinutes(minutes)}
-            </span>
-          )}
-          <time
-            className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 font-medium ${isOverdue ? "bg-failure/10 text-failure" : "text-text-main"}`}
-          >
-            {isOverdue && <AlertCircle aria-hidden size={12} />}
-            {formatDateRange(task.startAt, task.endAt)}
-          </time>
+
+          <div className="flex-1 flex items-center justify-end gap-2">
+            {minutes > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <Clock aria-hidden size={11} />
+                {formatMinutes(minutes)}
+              </span>
+            )}
+            <time
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 font-medium ${isOverdue ? "bg-failure/10 text-failure" : "text-text-main"}`}
+            >
+              {isOverdue && <AlertCircle aria-hidden size={12} />}
+              {formatDateRange(task.startAt, task.endAt)}
+            </time>
+          </div>
         </div>
       </div>
 
