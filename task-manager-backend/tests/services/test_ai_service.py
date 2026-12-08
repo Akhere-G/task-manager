@@ -160,18 +160,20 @@ def test_decompose_shows_the_model_existing_subtasks_and_keeps_its_whole_answer(
     assert "- Pack: Light bag" in prompt
 
 
-def test_generation_falls_back_to_groq_when_gemini_is_empty() -> None:
+def test_generation_falls_back_to_bedrock_when_the_others_are_empty() -> None:
     with (
         mock.patch.object(ai_service, "_ask_gemini", return_value=""),
-        mock.patch.object(ai_service, "_ask_groq", return_value="from groq"),
+        mock.patch.object(ai_service, "_ask_groq", return_value=None),
+        mock.patch.object(ai_service, "_ask_bedrock", return_value="from bedrock"),
     ):
-        assert ai_service.get_generated_text("hi") == "from groq"
+        assert ai_service.get_generated_text("hi") == "from bedrock"
 
 
 def test_generation_is_unavailable_when_every_provider_fails() -> None:
     with (
         mock.patch.object(ai_service, "_ask_gemini", side_effect=RuntimeError),
         mock.patch.object(ai_service, "_ask_groq", side_effect=RuntimeError),
+        mock.patch.object(ai_service, "_ask_bedrock", side_effect=RuntimeError),
         pytest.raises(AIUnavailable),
     ):
         ai_service.get_generated_text("hi")

@@ -10,6 +10,7 @@ from groq import Groq
 from marshmallow import ValidationError
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
+from app import aws
 from app.constants import DEFAULT_PRIORITY, INBOX_NAME, MAX_TASKS_TO_PRIORITISE
 from app.database import db
 from app.exceptions import AIUnavailable
@@ -32,6 +33,7 @@ class ExistingSubtask(TypedDict):
 GEMINI_TIMEOUT_MS = 15_000
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+BEDROCK_MODEL = os.getenv("BEDROCK_CHAT_MODEL_ID", "eu.amazon.nova-micro-v1:0")
 SYSTEM_PROMPT = (
     "You are an encouraging, positive and grounded productivity coach "
     "who uses British English."
@@ -68,8 +70,23 @@ def _ask_groq(prompt: str) -> str | None:
     return completion.choices[0].message.content
 
 
+def _ask_bedrock(prompt: str) -> str | None:
+    response = aws.bedrock_runtime_client().converse(
+        modelId=BEDROCK_MODEL,
+        system=[{"text": SYSTEM_PROMPT}],
+        messages=[{"role": "user", "content": [{"text": prompt}]}],
+    )
+    blocks = response["output"]["message"]["content"]
+    return next((block["text"] for block in blocks if "text" in block), None)
+
+
 def get_generated_text(prompt: str) -> str:
-    for name, ask in (("Gemini", _ask_gemini), ("Groq", _ask_groq)):
+    providers = (
+        ("Gemini", _ask_gemini),
+        ("Groq", _ask_groq),
+        ("Bedrock", _ask_bedrock),
+    )
+    for name, ask in providers:
         try:
             text = ask(prompt)
             if text:
