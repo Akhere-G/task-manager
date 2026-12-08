@@ -29,7 +29,7 @@ class ExistingSubtask(TypedDict):
     description: str | None
 
 
-GEMINI_TIMEOUT_MS = 10_000
+GEMINI_TIMEOUT_MS = 15_000
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 SYSTEM_PROMPT = (
