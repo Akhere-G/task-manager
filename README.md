@@ -76,7 +76,7 @@ flowchart LR
   UI -- "REST + cookie JWT" --> R
   M --> PG[("PostgreSQL")]
   SV --> RD[("Redis<br/>rate limits")]
-  SV --> AI["Gemini / Groq"]
+  SV --> AI["Gemini / Groq / Bedrock"]
   CRON["Reminder job<br/>(external scheduler)"] --> PG
   CRON --> PUSH["Web push"]
   CLAUDE["Claude / MCP clients"] -- "Bearer token" --> MCP
@@ -85,7 +85,7 @@ flowchart LR
 * **Frontend:** React and TypeScript with Tailwind CSS. TanStack Query handles fetching and caching. Moving tasks and cards update the screen instantly, and other changes refetch. Axios refreshes the sign-in token in the background, and concurrent requests share one refresh. Recharts draws the statistics.
 * **Backend:** Flask with the application factory pattern. About 59 routes call services, which call models. SQLAlchemy 2.0 and Alembic manage 13 tables on PostgreSQL. Marshmallow validates requests.
 * **Auth:** JWT in HTTP-only cookies with rotating refresh tokens that are stored hashed.
-* **AI:** Gemini with Groq as a fallback, behind timeouts and a daily per-user quota.
+* **AI:** Gemini with Groq, then Amazon Bedrock, as fallbacks, behind timeouts and a daily per-user quota.
 * **Delivery:** Docker Compose locally, GitHub Actions, and Google Cloud Run in production.
 
 ## Key decisions
@@ -128,7 +128,7 @@ Reminders are sent by `python -m app.run_reminders` (run from `task-manager-back
 
 ### AI features and data
 
-The Daily Brief, AI quick-add, task breakdown and priority suggestions send task titles, descriptions and project names to the configured AI providers (Google Gemini, with Groq as a fallback). Nothing is sent unless you use those features.
+The Daily Brief, AI quick-add, task breakdown and priority suggestions send task titles, descriptions and project names to the configured AI providers (Google Gemini, with Groq, then Amazon Bedrock, as fallbacks). Nothing is sent unless you use those features.
 
 ### Connect Claude (MCP)
 
@@ -170,7 +170,7 @@ The frontend sends custom product-usage events to PostHog. Before analytics-cook
 
 The root `Dockerfile` is the supported build: it builds the frontend and serves it from the Flask app on port 8080. On start it runs the database migrations (`migrate.py`, Alembic) and stops if a required step fails, then starts gunicorn (`WEB_CONCURRENCY`, `GUNICORN_THREADS` and `GUNICORN_TIMEOUT` tune it; `WEB_CONCURRENCY x 15` should stay below the database connection limit).
 
-For local development `docker compose up --build` starts PostgreSQL, Redis and the app on http://localhost:8080 with development-only defaults; export `GEMINI_API_KEY`, `GROQ_API_KEY`, `MAIL_SEND_API_KEY` and `MAIL_SEND_EMAIL` first if you want AI and email features. Compose reads a `.env` file in the repository root if one exists, so keep it to `KEY=value` lines.
+For local development `docker compose up --build` starts PostgreSQL, Redis and the app on http://localhost:8080 with development-only defaults; export `GEMINI_API_KEY`, `GROQ_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `MAIL_SEND_API_KEY` and `MAIL_SEND_EMAIL` first if you want AI and email features. Compose reads a `.env` file in the repository root if one exists, so keep it to `KEY=value` lines.
 
 
 ### PostgreSQL / Neon

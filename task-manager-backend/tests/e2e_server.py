@@ -42,6 +42,8 @@ def configure_environment() -> None:
         RATELIMIT_ENABLED="False",
         GEMINI_API_KEY="",
         GROQ_API_KEY="",
+        AWS_ACCESS_KEY_ID="",
+        AWS_SECRET_ACCESS_KEY="",
         MAIL_SEND_API_KEY="",
         MAIL_SEND_EMAIL="noreply@example.com",
         CONTACT_TO_EMAIL="owner@example.com",
