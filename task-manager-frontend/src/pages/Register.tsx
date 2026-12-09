@@ -214,11 +214,7 @@ export default function Register() {
           </div>
           <button
             aria-label="Register"
-            className={
-              isLoading || !formData.acceptedTerms
-                ? "self-end btn-primary-disabled"
-                : "self-end btn-primary"
-            }
+            className="self-end btn-primary"
             disabled={isLoading || !formData.acceptedTerms}
           >
             Register

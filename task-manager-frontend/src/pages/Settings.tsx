@@ -239,7 +239,7 @@ export default function SettingsPage() {
               aria-label="Export data"
               onClick={exportData}
               disabled={isLoading}
-              className={isLoading ? "btn-primary-disabled" : "btn-primary"}
+              className="btn-primary"
             >
               Export
             </button>

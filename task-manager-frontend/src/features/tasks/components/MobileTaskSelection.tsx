@@ -20,7 +20,7 @@ export default function MobileTaskSection({
 
   return (
     <div className="md:hidden space-y-4">
-      <div className="flex items-center justify-between border-b border-border-light pb-2 px-1">
+      <div className="flex items-center justify-between border-b border-border pb-2 px-1">
         <p className="text-sm font-bold text-text-sub uppercase tracking-widest">
           {format(currentDate, "E do MMMM")}
         </p>

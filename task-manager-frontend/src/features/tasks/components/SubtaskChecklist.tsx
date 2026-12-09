@@ -95,7 +95,7 @@ export default function SubtaskChecklist({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           maxLength={255}
-          className="grow p-2 rounded-xl border border-border-light focus:outline-none focus:border-brand bg-bg-secondary text-text-main"
+          className="grow p-2 rounded-xl border border-border focus:outline-none focus:border-brand bg-surface text-text-main"
         />
         <button
           type="submit"

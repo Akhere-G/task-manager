@@ -12,7 +12,7 @@ export default function SubtaskProgress({ done, total }: SubtaskProgressProps) {
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={done}
-      className="h-2 w-full rounded-full bg-border-light overflow-hidden"
+      className="h-2 w-full rounded-full bg-surface-muted overflow-hidden"
     >
       <div
         className="h-full bg-brand transition-all"

@@ -23,7 +23,7 @@ export default function PriorityPicker({
       <legend className="mb-2 text-sm font-bold text-text-main">
         Priority
       </legend>
-      <div className="grid grid-cols-4 gap-1 rounded-xl border border-border-light bg-surface-muted p-1">
+      <div className="grid grid-cols-4 gap-1 rounded-xl border border-border bg-surface-muted p-1">
         {priorityOptions.map(({ name, value: optionValue }) => {
           const priority = Number(optionValue);
           const selected = value === priority;

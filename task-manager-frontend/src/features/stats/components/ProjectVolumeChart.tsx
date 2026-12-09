@@ -57,7 +57,7 @@ export default function ProjectVolumeChart() {
           <Tooltip
             contentStyle={{
               backgroundColor: "var(--color-surface)",
-              borderColor: "var(--color-border-light)",
+              borderColor: "var(--color-border)",
               borderRadius: "12px",
               color: "var(--color-text-main)",
               boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",

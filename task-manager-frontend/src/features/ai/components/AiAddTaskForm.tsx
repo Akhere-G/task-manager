@@ -49,14 +49,14 @@ export default function AiAddTaskForm({ onParsed }: AiAddTaskFormProps) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="e.g. Fix the leaking tap in the kitchen tomorrow morning"
-          className="w-full p-4 pr-12 rounded-xl border border-slate-300 focus:outline-none focus:border-brand bg-bg-secondary text-text-main transition-all placeholder:text-text-sub/50"
+          className="w-full p-4 pr-12 rounded-xl border border-slate-300 focus:outline-none focus:border-brand bg-surface text-text-main transition-all placeholder:text-text-sub/50"
           disabled={isProcessing}
         />
         <button
           aria-label="Generate new task with AI"
           type="submit"
           disabled={isProcessing || !input.trim()}
-          className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-brand text-white rounded-lg hover:bg-brand/50 disabled:hover:bg-brand disabled:opacity-50 "
+          className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-brand text-text-inverse rounded-lg hover:bg-brand/50 disabled:hover:bg-brand disabled:opacity-50 "
         >
           {isProcessing ? (
             <Loader2 className="animate-spin" size={20} />

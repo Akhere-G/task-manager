@@ -104,13 +104,13 @@ export default function ProjectCombobox({
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
-        className="w-full rounded-xl border border-border-light bg-bg-secondary p-3 text-text-main transition-all placeholder:text-text-sub/50 focus:border-brand focus:outline-none"
+        className="w-full rounded-xl border border-border bg-surface p-3 text-text-main transition-all placeholder:text-text-sub/50 focus:border-brand focus:outline-none"
       />
       {open && optionCount > 0 && (
         <ul
           id={listId}
           role="listbox"
-          className="absolute top-full z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-border-light bg-surface p-1 shadow-md"
+          className="absolute top-full z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-md"
         >
           {matches.map((node, index) => (
             <li

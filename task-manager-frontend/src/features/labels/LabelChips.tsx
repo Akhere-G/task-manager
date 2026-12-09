@@ -17,7 +17,7 @@ export default function LabelChips({
       {chosen.map((label) => (
         <li
           key={label.id}
-          className="inline-flex items-center gap-1 rounded-full border border-border-light px-2 text-[10px] font-semibold text-text-sub"
+          className="inline-flex items-center gap-1 rounded-full border border-border px-2 text-[10px] font-semibold text-text-sub"
         >
           <span
             aria-hidden

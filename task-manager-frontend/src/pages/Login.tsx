@@ -149,11 +149,7 @@ export default function Login() {
           </Link>
           <button
             aria-label="Login"
-            className={
-              isLoading
-                ? "self-end btn-primary-disabled"
-                : "self-end btn-primary"
-            }
+            className="self-end btn-primary"
             disabled={isLoading}
           >
             Login

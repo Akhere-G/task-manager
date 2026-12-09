@@ -498,11 +498,11 @@ export default function TaskForm({
           />
         </SettingsSection>
       )}
-      <footer className="flex justify-end gap-4 border-t border-border-light pt-4">
+      <footer className="flex justify-end gap-4 border-t border-border pt-4">
         {close && (
           <button
             aria-label="cancel"
-            className={isLoading ? "btn-secondary-disabled" : "btn-secondary"}
+            className="btn-secondary"
             type="button"
             onClick={close}
             disabled={isLoading}
@@ -512,7 +512,7 @@ export default function TaskForm({
         )}
         <button
           aria-label={confirmButtonText}
-          className={isLoading ? "btn-primary-disabled" : "btn-primary"}
+          className="btn-primary"
           disabled={isLoading}
         >
           {confirmButtonText}

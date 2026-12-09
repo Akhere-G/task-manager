@@ -135,7 +135,7 @@ export default function ResetPassword() {
         />
         <button
           aria-label="Update password"
-          className={isLoading ? "btn-primary-disabled" : "btn-primary"}
+          className="btn-primary"
           disabled={isLoading}
         >
           {isLoading ? "Updating..." : "Update Password"}

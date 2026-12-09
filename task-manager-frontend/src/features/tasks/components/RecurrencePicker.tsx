@@ -24,11 +24,11 @@ const dayButtonClass = (selected: boolean) =>
   `rounded-md border px-2 py-1 text-sm transition-colors cursor-pointer ${
     selected
       ? "bg-brand text-text-inverse border-brand"
-      : "bg-bg-secondary text-text-main border-border-light hover:border-brand"
+      : "bg-surface text-text-main border-border hover:border-brand"
   }`;
 
 const inputClass =
-  "p-2 rounded-xl border border-border-light focus:outline-none focus:border-brand bg-bg-secondary text-text-main transition-all";
+  "p-2 rounded-xl border border-border focus:outline-none focus:border-brand bg-surface text-text-main transition-all";
 
 const errorClass =
   "mt-2 text-failure bg-failure/10 p-1 pl-4 rounded-md border-l-failure border-l-4";
@@ -66,7 +66,7 @@ export default function RecurrencePicker({
   const yearlyMaxDay = new Date(2024, yearlyMonth, 0).getDate();
 
   return (
-    <fieldset className="flex flex-col gap-3 rounded-xl border border-border-light p-3">
+    <fieldset className="flex flex-col gap-3 rounded-xl border border-border p-3">
       <legend className="px-1 text-sm font-bold text-text-main">
         Repeat pattern
       </legend>

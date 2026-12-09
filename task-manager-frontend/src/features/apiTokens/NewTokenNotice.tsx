@@ -31,7 +31,7 @@ export function NewTokenNotice({ created, onDismiss }: NewTokenNoticeProps) {
         <strong>{created.name}</strong> is ready. Run this in your terminal to
         connect Claude Code. The token is shown only once.
       </p>
-      <pre className="whitespace-pre-wrap break-all rounded-lg bg-bg-secondary p-3 text-sm text-text-main">
+      <pre className="whitespace-pre-wrap break-all rounded-lg bg-surface p-3 text-sm text-text-main">
         <code>{command}</code>
       </pre>
       <div className="text-sm text-text-main">

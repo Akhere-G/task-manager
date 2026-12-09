@@ -41,7 +41,7 @@ export default function WeekOverviewChart() {
         <CartesianGrid
           strokeDasharray="3 3"
           vertical={false}
-          stroke="var(--color-border-light)"
+          stroke="var(--color-border)"
         />
         <XAxis
           dataKey="date"
