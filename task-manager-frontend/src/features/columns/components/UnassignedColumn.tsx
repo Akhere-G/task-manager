@@ -1,6 +1,5 @@
 import { useDroppable } from "@dnd-kit/core";
 
-import TotalsChip from "../../../components/ui/TotalsChip";
 import type { CategoryQuery } from "../../tasks/taskParams";
 import { useCategoryTasks } from "../../tasks/hooks/useCategoryTasks";
 import type { Task } from "../../tasks/types";
@@ -10,6 +9,7 @@ import GroupActionsMenu from "../../tasks/components/GroupActionsMenu";
 import useBulkResult from "../../tasks/hooks/useBulkResult";
 import type { ColumnChoice } from "../../tasks/components/GroupActionItems";
 import ColumnCards from "./ColumnCards";
+import ColumnTitle from "./ColumnTitle";
 import QuickAddCard from "./QuickAddCard";
 
 export const UNASSIGNED_DRAG_ID = "column-unassigned";
@@ -47,17 +47,18 @@ export default function UnassignedColumn({
     <section
       ref={setNodeRef}
       aria-label="Unassigned"
-      className={`flex max-h-[75vh] w-72 shrink-0 flex-col gap-2 rounded-xl border border-t-[3px] border-t-slate-400 bg-surface-muted/50 pt-3 ${isOver ? "ring-2 ring-brand/40" : ""}`}
+      className={`flex max-h-[75vh] min-w-64 flex-1 flex-col gap-2 rounded-lg border border-t-[3px] border-t-slate-400 bg-surface-muted/50 pt-3 ${isOver ? "ring-2 ring-brand/40" : ""}`}
     >
       <header className="flex items-center gap-2 px-3">
         <span
           aria-hidden
           className="h-2.5 w-2.5 shrink-0 rounded-full border border-slate-400"
         />
-        <h2 className="flex-1 truncate text-sm font-semibold text-text-main">
-          Unassigned
-        </h2>
-        <TotalsChip total={feed.total} totalMinutes={feed.totalMinutes} />
+        <ColumnTitle
+          name="Unassigned"
+          total={feed.total}
+          totalMinutes={feed.totalMinutes}
+        />
         {banner}
         <GroupActionsMenu
           name="Unassigned"
