@@ -12,8 +12,13 @@ import {
 } from "date-fns";
 import type { CSSProperties } from "react";
 import { DEFAULT_PRIORITY, type Priority, type Task } from "./types";
-import { DEFAULT_PROJECT_COLOUR, type Project } from "../projects/types";
+import {
+  DEFAULT_PROJECT_COLOUR,
+  INBOX_NAME,
+  type Project,
+} from "../projects/types";
 import { Views, type Event, type View } from "react-big-calendar";
+import type { TaskView } from "./views";
 
 export const formatDate = (dateStr?: string) => {
   const date = dateStr ? parseISO(dateStr) : new Date();
@@ -250,3 +255,6 @@ export const formatTaskTotals = (total: number, totalMinutes: number) => {
   const tasks = `${total} ${total === 1 ? "task" : "tasks"}`;
   return totalMinutes > 0 ? `${tasks} · ${formatMinutes(totalMinutes)}` : tasks;
 };
+
+export const tasksTitle = (view: TaskView, projectName: string | null) =>
+  projectName ?? (view === "inbox" ? INBOX_NAME : "All tasks");

@@ -46,7 +46,7 @@ export default function FilterToolbar({
           placeholder="Search tasks..."
           value={filters.search}
           onChange={(event) => updateFilters("search", event.target.value)}
-          className="w-full rounded-lg border bg-surface py-2 pl-9 pr-3 text-sm text-text-main placeholder:text-text-sub/60 focus:border-brand focus:outline-none"
+          className="w-full rounded-md border border-border bg-surface py-1.5 pl-9 pr-3 text-sm text-text-main placeholder:text-text-sub/60 focus:border-brand"
         />
       </label>
 
@@ -56,7 +56,7 @@ export default function FilterToolbar({
         aria-label="Show filters"
         aria-expanded={isOpen}
         onClick={onToggle}
-        className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium ${isOpen || activeFilters.length > 0 ? "border-brand/40 bg-brand/10 text-brand" : "bg-surface text-text-main hover:bg-brand/10"}`}
+        className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium ${isOpen || activeFilters.length > 0 ? "border-brand/40 bg-brand/10 text-brand" : "border-border bg-surface text-text-main hover:bg-surface-muted"}`}
       >
         <SlidersHorizontal aria-hidden size={16} />
         Filter

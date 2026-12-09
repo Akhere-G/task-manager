@@ -34,7 +34,7 @@ test("working through a Pomodoro session completes the task and updates the stat
   await page.getByRole("button", { name: "Confirm" }).click();
 
   await expect(
-    page.getByRole("button", { name: "Add new task" }),
+    page.getByRole("heading", { level: 1, name: "All tasks" }),
   ).toBeVisible();
   await expect
     .poll(async () => (await signedIn.tasks()).map((t) => t.isCompleted))

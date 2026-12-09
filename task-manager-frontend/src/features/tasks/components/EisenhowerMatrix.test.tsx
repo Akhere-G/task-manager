@@ -86,6 +86,15 @@ describe("EisenhowerMatrix", () => {
     ).toBeVisible();
   });
 
+  it("has no urgency legend above the quadrants", async () => {
+    serveTasks(tasks);
+    renderMatrix();
+    await within(quadrant("Eliminate")).findByText("Browse news");
+
+    expect(screen.queryByText(/Requires immediate/)).toBeNull();
+    expect(screen.queryByText(/Plan\s+intentionally/)).toBeNull();
+  });
+
   it("asks for ten tasks per quadrant, not the whole list", async () => {
     serveTasks(tasks);
     renderMatrix();

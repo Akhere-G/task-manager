@@ -5,8 +5,7 @@ import { Popup } from "../../../components/ui";
 import { trackEvent } from "../../../services/analytics";
 import { useGetDailyBrief } from "../hooks";
 
-const buttonClass =
-  "flex items-center gap-1 rounded-lg bg-surface px-3 py-1.5 text-sm text-brand hover:bg-brand/20";
+const buttonClass = "btn-ghost flex items-center gap-1.5 text-sm text-brand";
 
 function BriefModal({ onClose }: { onClose: () => void }) {
   const {

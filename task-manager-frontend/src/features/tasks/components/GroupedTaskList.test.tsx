@@ -99,6 +99,18 @@ describe("GroupedTaskList", () => {
     expect(screen.queryByRole("region", { name: "Upcoming" })).toBeNull();
   });
 
+  it("shows the hours scheduled in a group and no note beside it", async () => {
+    serveGroups({ overdue: pageOf(["Late"], 30) });
+    renderWithProviders(<GroupedTaskList query={query} sortable={false} />);
+
+    const overdue = await screen.findByRole("region", { name: "Overdue" });
+
+    expect(within(overdue).getByText("15h scheduled")).toBeVisible();
+    expect(
+      screen.queryByText("Needs rescheduling or completion"),
+    ).not.toBeInTheDocument();
+  });
+
   it("collapses a group", async () => {
     serveGroups({ today: pageOf(["Standup"]) });
     renderWithProviders(<GroupedTaskList query={query} sortable={false} />);

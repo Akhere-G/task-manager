@@ -1,14 +1,15 @@
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ErrorState, LoadingState } from "../components/ui";
-import { DailyBrief } from "../features/ai/components";
-import { TasksHeader } from "../features/tasks/components";
-import LayoutToggle from "../features/tasks/components/LayoutToggle";
+import { TasksToolbar } from "../features/tasks/components";
 import { BulkActionBar } from "../features/tasks/components/BulkActionBar";
 import TasksBody from "../features/tasks/components/TasksBody";
 import QuickCapture from "../features/tasks/components/QuickCapture";
 import TaskPopups from "../features/tasks/components/TaskPopups";
+import useProjects from "../features/projects/hooks/useProjects";
 import { useTasks } from "../features/tasks/hooks/useTasks";
+import { findActiveFilters } from "../features/tasks/activeFilters";
+import { tasksTitle } from "../features/tasks/utils";
 import { SelectionProvider } from "../features/tasks/selection/SelectionProvider";
 
 export default function TasksPage() {
@@ -19,6 +20,7 @@ export default function TasksPage() {
     isStale,
     isPlaceholderData,
     isSearching,
+    refetch,
     filters,
     search,
     view,
@@ -28,12 +30,19 @@ export default function TasksPage() {
     updateFilters,
   } = useTasks();
   const navigate = useNavigate();
+  const { data: projects = [] } = useProjects();
 
   const tasks = data?.tasks ?? [];
   const projectId = filters.project ? Number(filters.project) : null;
+  const projectName =
+    projects.find((project) => project.id === projectId)?.name ?? null;
   const isCalendar = layout === "calendar";
   const isKanban = layout === "kanban";
   const hasTasks = tasks.length > 0;
+  const canFilterCompleted = !["list", "kanban"].includes(layout);
+  const hasFilters =
+    filters.search.trim() !== "" ||
+    findActiveFilters(filters, [], canFilterCompleted).length > 0;
 
   let content = (
     <TasksBody
@@ -46,6 +55,8 @@ export default function TasksPage() {
       isLoadingCalendarTasks={isPlaceholderData}
       totalTasks={data?.totalTasks ?? 0}
       isInbox={view === "inbox" && !isSearching}
+      hasFilters={hasFilters}
+      resetFilters={resetFilters}
       currentDate={filters.currentDate}
       setCurrentDate={(date) =>
         updateFilters("currentDate", date.toISOString())
@@ -53,7 +64,7 @@ export default function TasksPage() {
     />
   );
   if (error) {
-    content = <ErrorState error={error} />;
+    content = <ErrorState error={error} onRetry={() => void refetch()} />;
   } else if (isLoading && !hasTasks) {
     content = <LoadingState loadMessage="Getting tasks..." />;
   }
@@ -61,41 +72,32 @@ export default function TasksPage() {
   return (
     <SelectionProvider scope={JSON.stringify([layout, view, filters, search])}>
       <section className="flex min-h-full min-w-0 flex-col gap-3">
-        <TasksHeader
-          filters={filters}
-          resetFilters={resetFilters}
+        <TasksToolbar
+          title={tasksTitle(view, projectName)}
           totalTasks={data?.totalTasks ?? 0}
+          filters={filters}
           updateFilters={updateFilters}
+          resetFilters={resetFilters}
+          layout={layout}
+          hasProject={projectId !== null}
+          onSelectLayout={selectLayout}
           sortable={!isCalendar && !isKanban}
-          canFilterCompleted={!["list", "kanban"].includes(layout)}
+          canFilterCompleted={canFilterCompleted}
         />
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="mr-2 max-w-full self-end overflow-x-auto md:mr-0">
-            <LayoutToggle
-              layout={layout}
-              hasProject={projectId !== null}
-              onSelect={selectLayout}
-            >
-              <DailyBrief />
-            </LayoutToggle>
-          </div>
-          <div className="flex min-w-0 flex-col gap-3 md:pb-12">
-            {view === "inbox" && <QuickCapture />}
+        {view === "inbox" && <QuickCapture />}
 
-            <section
-              className={`transition-opacity duration-150 ${isStale ? "opacity-75" : "opacity-100"}`}
-            >
-              {content}
-            </section>
+        <section
+          className={`min-w-0 transition-opacity duration-150 ${isStale ? "opacity-75" : "opacity-100"}`}
+        >
+          {content}
+        </section>
 
-            <TaskPopups />
-            <BulkActionBar />
-          </div>
-        </div>
+        <TaskPopups />
+        <BulkActionBar />
 
         <button
           aria-label="Add new task"
-          className="z-1 fixed bottom-5 right-5 btn-primary rounded-full w-15 h-15 flex items-center justify-center shadow-xl"
+          className="z-1 fixed bottom-5 right-5 btn-primary rounded-full w-15 h-15 flex items-center justify-center md:hidden"
           onClick={() =>
             navigate("/addtask", {
               state: isCalendar

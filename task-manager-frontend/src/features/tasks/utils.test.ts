@@ -9,6 +9,7 @@ import {
   taskTargetId,
   mapTasksToCalendarEvents,
   parsePriority,
+  tasksTitle,
 } from "./utils";
 
 // Wednesday 11 March 2026, midday UTC (vitest.config.ts pins TZ to UTC).
@@ -158,4 +159,17 @@ describe("daysUntilPurge", () => {
   ])("counts %s as %i day(s) left", (purgeAt, expected) => {
     expect(daysUntilPurge(purgeAt)).toBe(expected);
   });
+});
+
+describe("tasksTitle", () => {
+  it.each([
+    ["all", null, "All tasks"],
+    ["inbox", null, "Inbox"],
+    ["all", "Work", "Work"],
+  ] as const)(
+    "titles the %s view with project %s as %s",
+    (view, projectName, title) => {
+      expect(tasksTitle(view, projectName)).toBe(title);
+    },
+  );
 });
