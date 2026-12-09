@@ -8,7 +8,7 @@ import {
   isSameYear,
   startOfWeek,
 } from "date-fns";
-import { CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Views, type View } from "react-big-calendar";
 import { FormInput } from "../../../components/ui";
 import { WEEK_OPTIONS } from "../utils";
@@ -19,6 +19,13 @@ interface CustomToolbarInterface {
   setCurrentDate: (newDate: Date) => void;
   setView: (view: View) => void;
 }
+
+const UNIT_NAMES: Partial<Record<View, string>> = {
+  [Views.MONTH]: "month",
+  [Views.WEEK]: "week",
+  [Views.DAY]: "day",
+};
+
 export default function CustomToolbar({
   view,
   currentDate,
@@ -48,17 +55,13 @@ export default function CustomToolbar({
   if (view === Views.DAY) {
     dateStr = format(currentDate, "do MMM yyyy");
   }
+  const unit = UNIT_NAMES[view] ?? "day";
 
   return (
-    <div className="flex justify-between items-center mb-4 flex-col gap-2 md:flex-row">
-      <div className="flex items-center gap-2">
-        <CalendarIcon className="text-brand" size={20} />
-        <h2 className="text-lg md:text-2xl font-bold text-text-main">
-          {dateStr}
-        </h2>
-      </div>
+    <div className="mb-4 flex flex-col items-center justify-between gap-2 md:flex-row">
+      <h2 className="text-base font-semibold text-text-main">{dateStr}</h2>
 
-      <div className="flex gap-4 items ">
+      <div className="flex items-center gap-2">
         <FormInput
           value={view}
           handleChange={(e) => setView(e.target.value as View)}
@@ -70,27 +73,30 @@ export default function CustomToolbar({
           ]}
         />
 
-        <div className="flex h-11.5  bg-brand px-1 rounded-lg border border-border shadow-sm text-text-inverse">
+        <div className="flex items-center gap-1">
           <button
-            aria-label={`Go to previous ${view === Views.MONTH ? "month" : view === Views.WEEK ? "week" : "day"}`}
+            type="button"
+            aria-label={`Go to previous ${unit}`}
             onClick={goToBack}
-            className="btn-primary"
+            className="btn-secondary"
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft aria-hidden size={16} />
           </button>
           <button
+            type="button"
             aria-label="Go to current date"
             onClick={() => setCurrentDate(new Date())}
-            className="btn-primary rounded-none  border-x"
+            className="btn-secondary text-sm"
           >
             Today
           </button>
           <button
-            aria-label={`Go to next ${view === Views.MONTH ? "month" : view === Views.WEEK ? "week" : "day"}`}
+            type="button"
+            aria-label={`Go to next ${unit}`}
             onClick={goToNext}
-            className="btn-primary"
+            className="btn-secondary"
           >
-            <ChevronRight size={18} />
+            <ChevronRight aria-hidden size={16} />
           </button>
         </div>
       </div>

@@ -88,7 +88,7 @@ export const formatDateRelative = (date = "") => {
   const sameDay = isSameDay(dateVal, today);
   const sameYear = isSameYear(dateVal, today);
 
-  if (sameDay) return format(dateVal, "p");
+  if (sameDay) return format(dateVal, "HH:mm");
   if (sameYear) return format(dateVal, "dd MMM");
   return format(dateVal, "dd MMM yyyy");
 };
@@ -104,15 +104,24 @@ export const daysUntilPurge = (purgeAt: string, now = new Date()) =>
 export const taskTargetId = (task: Task): number =>
   task.isGhost ? task.seriesId : task.id;
 
+const clock = (date: Date) => format(date, "HH:mm");
+
+const clockRange = ({ start, end }: { start: Date; end: Date }) =>
+  `${clock(start)} – ${clock(end)}`;
+
 export const calendarFormats = (isMobile: boolean) => ({
   dayFormat: (date: Date) =>
     isMobile ? format(date, "dd") : format(date, "EEE dd/MM"),
   timeGutterFormat: (date: Date) =>
-    isMobile ? format(date, "HH") : format(date, "p"),
+    isMobile ? format(date, "HH") : clock(date),
   eventTimeRangeFormat: ({ start, end }: { start: Date; end: Date }) =>
     isMobile
       ? `${format(start, "H")} - ${format(end, "H")}`
-      : `${format(start, "p")} - ${format(end, "p")}`,
+      : clockRange({ start, end }),
+  eventTimeRangeStartFormat: ({ start }: { start: Date }) =>
+    `${clock(start)} – `,
+  eventTimeRangeEndFormat: ({ end }: { end: Date }) => ` – ${clock(end)}`,
+  selectRangeFormat: clockRange,
 });
 
 export function getDayClassName(date: Date, currentDate: Date): string {
@@ -136,6 +145,13 @@ export function getDayClassName(date: Date, currentDate: Date): string {
   return classes.join(" ");
 }
 
+const SHORT_EVENT_MINUTES = 30;
+const LIGHT_TINT_PERCENT = 22;
+const DARK_TINT_PERCENT = 30;
+
+export const isShortTask = (task: Task) =>
+  taskMinutes(task) <= SHORT_EVENT_MINUTES;
+
 export function getEventClassName(
   event: Event,
   isMobile: boolean,
@@ -146,21 +162,14 @@ export function getEventClassName(
   }
 
   const task = event.resource as Task;
-  const statusClasses = task.isCompleted
-    ? "!bg-slate-200 !text-slate-500 !line-through"
-    : "";
+  const status = task.isCompleted
+    ? "!border-none !bg-surface-muted !text-text-sub !line-through"
+    : "!border-0 !border-l-[3px]";
+  const size = isShortTask(task)
+    ? "!py-0 !leading-none [&_.rbc-event-label]:hidden"
+    : "!py-1";
 
-  return `!border-none !shadow-sm !rounded-md !px-1 !py-1 !text-xs !font-bold transition-all ${statusClasses}`;
-}
-
-const DARK_MODE_FACTOR = 0.7;
-
-function darken(hex: string): string {
-  const channel = (start: number) =>
-    Math.round(parseInt(hex.slice(start, start + 2), 16) * DARK_MODE_FACTOR)
-      .toString(16)
-      .padStart(2, "0");
-  return `#${channel(1)}${channel(3)}${channel(5)}`;
+  return `!rounded-md !px-1.5 !text-xs !font-medium !shadow-none transition-colors ${size} ${status}`;
 }
 
 export function getEventStyle(
@@ -178,9 +187,13 @@ export function getEventStyle(
   const colour =
     projects.find((p) => p.id === task.projectId)?.colour ??
     DEFAULT_PROJECT_COLOUR;
-  const backgroundColor = darkMode ? darken(colour) : colour;
+  const tint = darkMode ? DARK_TINT_PERCENT : LIGHT_TINT_PERCENT;
 
-  return { backgroundColor, color: "#ffffff" };
+  return {
+    backgroundColor: `color-mix(in srgb, ${colour} ${tint}%, var(--color-surface))`,
+    borderLeftColor: colour,
+    color: "var(--color-text-main)",
+  };
 }
 
 export function mapTasksToCalendarEvents(

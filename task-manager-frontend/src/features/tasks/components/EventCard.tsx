@@ -1,5 +1,6 @@
 import { Views, type Event, type View } from "react-big-calendar";
 import type { Task } from "../types";
+import { isShortTask } from "../utils";
 import PriorityFlag from "./PriorityFlag";
 
 interface EventCardProps {
@@ -26,7 +27,9 @@ export default function EventCard({
   }
   const task = event.resource as Task | undefined;
   return (
-    <div className="flex items-center gap-1 text-[0.7rem]">
+    <div
+      className={`flex items-center gap-1 ${task && isShortTask(task) ? "text-[11px] leading-none" : "text-xs"}`}
+    >
       <PriorityFlag priority={task?.priority} size={10} />
       <span className="truncate">{title}</span>
     </div>
