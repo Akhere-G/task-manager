@@ -1,9 +1,7 @@
 import { Link } from "react-router-dom";
-import { useAuthContext } from "../../context/AuthContext";
 import { useCookieConsent } from "../../context/CookieConsentContext";
 
 const Footer = () => {
-  const { isAuthenticated } = useAuthContext();
   const { openPreferences } = useCookieConsent();
   const year = new Date().getFullYear();
 
@@ -37,43 +35,6 @@ const Footer = () => {
                   Dashboard
                 </Link>
               </li>
-              {isAuthenticated && (
-                <>
-                  <li>
-                    <Link
-                      onClick={() =>
-                        window.scrollTo({ top: 0, behavior: "smooth" })
-                      }
-                      to="/calendar"
-                      className="text-text-sub hover:text-brand transition-colors"
-                    >
-                      Calendar View
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      onClick={() =>
-                        window.scrollTo({ top: 0, behavior: "smooth" })
-                      }
-                      to="/stats"
-                      className="text-text-sub hover:text-brand transition-colors"
-                    >
-                      Performance Stats
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      onClick={() =>
-                        window.scrollTo({ top: 0, behavior: "smooth" })
-                      }
-                      to="/addtask"
-                      className="text-text-sub hover:text-brand transition-colors"
-                    >
-                      Quick Add
-                    </Link>
-                  </li>
-                </>
-              )}
             </ul>
           </div>
 
@@ -82,68 +43,50 @@ const Footer = () => {
               Account
             </h3>
             <ul className="space-y-2 text-sm">
-              {isAuthenticated ? (
-                <>
-                  <li>
-                    <Link
-                      onClick={() =>
-                        window.scrollTo({ top: 0, behavior: "smooth" })
-                      }
-                      to="/settings"
-                      className="text-text-sub hover:text-brand transition-colors"
-                    >
-                      User Settings
-                    </Link>
-                  </li>
-                </>
-              ) : (
-                <>
-                  <li>
-                    <Link
-                      onClick={() =>
-                        window.scrollTo({ top: 0, behavior: "smooth" })
-                      }
-                      to="/login"
-                      className="text-text-sub hover:text-brand transition-colors"
-                    >
-                      Sign In
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      onClick={() =>
-                        window.scrollTo({ top: 0, behavior: "smooth" })
-                      }
-                      to="/register"
-                      className="text-text-sub hover:text-brand transition-colors"
-                    >
-                      Create Account
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      onClick={() =>
-                        window.scrollTo({ top: 0, behavior: "smooth" })
-                      }
-                      to="/demo"
-                      className="text-text-sub hover:text-brand transition-colors"
-                    >
-                      Try demo
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      onClick={() =>
-                        window.scrollTo({ top: 0, behavior: "smooth" })
-                      }
-                      to="/login/request-password-reset"
-                      className="text-text-sub hover:text-brand transition-colors"
-                    >
-                      Reset Password
-                    </Link>
-                  </li>
-                </>
-              )}
+            <li>
+              <Link
+                onClick={() =>
+                  window.scrollTo({ top: 0, behavior: "smooth" })
+                }
+                to="/login"
+                className="text-text-sub hover:text-brand transition-colors"
+              >
+                Sign In
+              </Link>
+            </li>
+            <li>
+              <Link
+                onClick={() =>
+                  window.scrollTo({ top: 0, behavior: "smooth" })
+                }
+                to="/register"
+                className="text-text-sub hover:text-brand transition-colors"
+              >
+                Create Account
+              </Link>
+            </li>
+            <li>
+              <Link
+                onClick={() =>
+                  window.scrollTo({ top: 0, behavior: "smooth" })
+                }
+                to="/demo"
+                className="text-text-sub hover:text-brand transition-colors"
+              >
+                Try demo
+              </Link>
+            </li>
+            <li>
+              <Link
+                onClick={() =>
+                  window.scrollTo({ top: 0, behavior: "smooth" })
+                }
+                to="/login/request-password-reset"
+                className="text-text-sub hover:text-brand transition-colors"
+              >
+                Reset Password
+              </Link>
+            </li>
             </ul>
           </div>
 
