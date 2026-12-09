@@ -8,15 +8,20 @@ interface SnoozeMenuProps {
   task?: Task;
   label?: string;
   actionText?: string;
+  triggerClassName?: string;
   disabled?: boolean;
   onSnooze: (preset: SnoozePreset, day?: string) => void;
 }
+
+const ICON_TRIGGER =
+  "cursor-pointer rounded-md p-1.5 text-text-sub transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function SnoozeMenu({
   task,
   label,
   onSnooze,
   actionText = "",
+  triggerClassName = ICON_TRIGGER,
   disabled,
 }: SnoozeMenuProps) {
   return (
@@ -24,11 +29,11 @@ export default function SnoozeMenu({
       label={label ?? `Snooze task: ${task?.title}`}
       placement="above"
       disabled={disabled}
-      triggerClassName="p-1.5 rounded-md hover:bg-slate-500/10 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+      triggerClassName={triggerClassName}
       trigger={
-        <span className="flex gap-2 items-center text-sm">
-          <AlarmClockPlus aria-hidden className="w-5 h-5 text-slate-500/70" />
-          <span>{actionText}</span>
+        <span className="flex items-center gap-2 text-sm">
+          <AlarmClockPlus aria-hidden size={16} />
+          {actionText && <span>{actionText}</span>}
         </span>
       }
     >

@@ -1,5 +1,4 @@
 import TaskDetails from "./TaskDetails";
-import { Popup } from "../../../components/ui";
 import {
   PopupModes,
   useTaskContext,
@@ -11,8 +10,9 @@ import useDeleteTask from "../hooks/useDeleteTask";
 import useGetTask from "../hooks/useGetTask";
 import useEditTask from "../hooks/useEditTask";
 import useSetIsCompleted from "../hooks/useSetIsCompleted";
-import type { CreateTaskInput, Task } from "../types";
-import TaskForm from "./TaskForm";
+import useSnoozeTask from "../hooks/useSnoozeTask";
+import type { CreateTaskInput, SnoozePreset, Task } from "../types";
+import EditTaskDialog from "./EditTaskDialog";
 
 interface TaskPopupsProps {
   handleDelete: (task: Task) => void;
@@ -26,6 +26,7 @@ interface TaskPopupsProps {
     isCompleted: boolean,
     task?: Task,
   ) => Promise<boolean>;
+  snoozeTask: (task: Task, preset: SnoozePreset, day?: string) => void;
 }
 function TaskPopups({
   handleDelete,
@@ -35,6 +36,7 @@ function TaskPopups({
   closePopup,
   openPopup,
   setIsCompleted,
+  snoozeTask,
 }: TaskPopupsProps) {
   if (!selectedTask) return <></>;
 
@@ -43,37 +45,27 @@ function TaskPopups({
       return <></>;
     case PopupModes.Edit:
       return (
-        <Popup
-          title={`Edit task '${selectedTask.title}'?`}
+        <EditTaskDialog
+          task={selectedTask}
+          onSubmit={handleEdit}
           close={closePopup}
-          showCloseButton={false}
-        >
-          <TaskForm
-            confirmButtonText="Edit Task"
-            initialData={selectedTask}
-            submitAction={handleEdit}
-            close={closePopup}
-          />
-        </Popup>
+        />
       );
     case PopupModes.View:
       return (
-        <Popup title="" close={closePopup} showCloseButton={false} sleek>
-          <TaskDetails
-            task={selectedTask}
-            onDelete={(task) => {
-              handleDelete(task);
-              closePopup();
-            }}
-            onEdit={(task) => {
-              openPopup(task, PopupModes.Edit);
-            }}
-            setIsCompleted={(id, isCompleted, task) => {
-              setIsCompleted(id, isCompleted, task);
-              closePopup();
-            }}
-          />
-        </Popup>
+        <TaskDetails
+          task={selectedTask}
+          close={closePopup}
+          onDelete={(task) => {
+            handleDelete(task);
+            closePopup();
+          }}
+          onEdit={(task) => openPopup(task, PopupModes.Edit)}
+          setIsCompleted={async (id, isCompleted, task) => {
+            if (await setIsCompleted(id, isCompleted, task)) closePopup();
+          }}
+          snoozeTask={snoozeTask}
+        />
       );
   }
 }
@@ -114,6 +106,7 @@ export default function TaskPopupsConnected() {
   const handleEdit = useEditTask({ onSuccess: closePopup });
 
   const { setIsCompleted } = useSetIsCompleted();
+  const { mutate: snooze } = useSnoozeTask({ onSnooze: closePopup });
 
   return (
     <TaskPopups
@@ -124,6 +117,7 @@ export default function TaskPopupsConnected() {
       selectedTask={selectedTask}
       openPopup={openPopup}
       setIsCompleted={setIsCompleted}
+      snoozeTask={(task, preset, day) => snooze({ task, preset, day })}
     />
   );
 }

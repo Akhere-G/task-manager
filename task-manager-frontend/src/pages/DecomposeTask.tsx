@@ -5,8 +5,8 @@ import TaskCard from "../features/tasks/components/TaskCard";
 import type { CreateTaskInput, Subtask, Task } from "../features/tasks/types";
 import useGetTask from "../features/tasks/hooks/useGetTask";
 import axios from "axios";
-import { ErrorState, LoadingState, Popup } from "../components/ui";
-import { TaskForm } from "../features/tasks/components";
+import { ErrorState, LoadingState } from "../components/ui";
+import EditTaskDialog from "../features/tasks/components/EditTaskDialog";
 import { PopupModes, useTaskContext } from "../context/TaskContext";
 import useReplaceSubtasks from "../features/tasks/hooks/useReplaceSubtasks";
 import { aiService } from "../features/ai/api";
@@ -298,18 +298,11 @@ export default function DecomposeTask() {
         length={stagedTasks.length}
       />
       {popupMode === PopupModes.Edit && selectedTask && (
-        <Popup
-          title={`Edit task '${selectedTask.title}'?`}
+        <EditTaskDialog
+          task={selectedTask}
+          onSubmit={handleEdit}
           close={closePopup}
-          showCloseButton={false}
-        >
-          <TaskForm
-            confirmButtonText="Edit Task"
-            initialData={selectedTask}
-            submitAction={handleEdit}
-            close={closePopup}
-          />
-        </Popup>
+        />
       )}
     </div>
   );
