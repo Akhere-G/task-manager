@@ -1,6 +1,4 @@
 import {
-  AlertCircle,
-  Clock,
   Pencil,
   Play,
   Repeat,
@@ -14,22 +12,18 @@ import LabelChips from "../../labels/LabelChips";
 import ProjectLabel from "../../projects/ProjectLabel";
 import { priorityRingClasses } from "../constants";
 import usePendingWrite from "../hooks/usePendingWrite";
+import useDeleteTask from "../hooks/useDeleteTask";
 import useSetIsCompleted from "../hooks/useSetIsCompleted";
 import useSnoozeTask from "../hooks/useSnoozeTask";
 import { describeRecurrence } from "../recurrence";
 import type { SnoozePreset, Task } from "../types";
-import {
-  formatDateRange,
-  formatMinutes,
-  isTaskOverdue,
-  taskMinutes,
-  taskTargetId,
-} from "../utils";
-import PriorityBadge from "./PriorityBadge";
+import { taskTargetId } from "../utils";
+import PriorityFlag from "./PriorityFlag";
 import SavingSpinner from "./SavingSpinner";
 import { SelectBox } from "./SelectBox";
 import SnoozeMenu from "./SnoozeMenu";
 import SubtaskCount from "./SubtaskCount";
+import TaskTime from "./TaskTime";
 
 interface TaskRowProps {
   task: Task;
@@ -46,7 +40,7 @@ const actionClass =
 
 const actionsClass = [
   "pointer-events-none absolute right-2 top-1/2 z-10 flex -translate-y-1/2 items-center gap-0.5",
-  "rounded-lg border bg-surface px-1 opacity-0 shadow-sm transition-opacity",
+  "rounded-lg border border-border bg-surface px-1 opacity-0 transition-opacity",
   "group-hover:pointer-events-auto group-hover:opacity-100",
   "group-focus-within:pointer-events-auto group-focus-within:opacity-100",
   "[@media(hover:none)]:hidden",
@@ -64,8 +58,6 @@ export function TaskRow({
   const navigate = useNavigate();
   const { seriesId, isGhost, title, isCompleted, description } = task;
   const taskId = taskTargetId(task);
-  const isOverdue = isTaskOverdue(task);
-  const minutes = taskMinutes(task);
   const recurrence = task.isRepeating ? describeRecurrence(task) : "";
 
   const complete = () => {
@@ -74,7 +66,7 @@ export function TaskRow({
 
   return (
     <article
-      className={`group relative flex min-h-14 items-start gap-3 rounded-md border-b border-surface-muted px-2 py-2.5 transition-colors hover:bg-surface-muted/60 focus-within:bg-surface-muted/60 ${isCompleted ? "opacity-60" : ""}`}
+      className={`group relative flex min-h-12 items-center gap-3 border-b border-border px-2 py-2 transition-colors hover:bg-surface-muted/60 focus-within:bg-surface-muted/60 ${isCompleted ? "opacity-60" : ""}`}
     >
       <SelectBox task={task} />
       <button
@@ -85,13 +77,12 @@ export function TaskRow({
         aria-label={
           isCompleted ? "Mark task as pending" : "Mark task as completed"
         }
-        className={`mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-md border-2 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isCompleted ? "border-success bg-success" : priorityRingClasses[task.priority]}`}
+        className={`h-5 w-5 shrink-0 cursor-pointer rounded-md border-2 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isCompleted ? "border-success bg-success" : priorityRingClasses[task.priority]}`}
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div
           className={`flex min-w-0 items-center gap-2 text-sm font-medium ${isCompleted ? "line-through" : ""}`}
         >
-          <PriorityBadge priority={task.priority} />
           <h3 className="min-w-0 shrink">
             <button
               type="button"
@@ -102,46 +93,29 @@ export function TaskRow({
               {title}
             </button>
           </h3>
-          {description && (
-            <span className="hidden min-w-0 truncate text-xs font-normal text-text-sub md:inline">
-              — {description}
-            </span>
-          )}
+          <PriorityFlag priority={task.priority} size={12} />
+          {isSaving && <SavingSpinner className="text-text-sub" />}
+        </div>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-text-sub">
+          <ProjectLabel projectId={task.projectId} />
+          <LabelChips labelIds={task.labelIds} />
           <SubtaskCount
             done={task.subtaskCompletedCount}
             total={task.subtaskCount}
           />
-          {isSaving && <SavingSpinner className="text-text-sub" />}
-        </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-sub">
-          <ProjectLabel
-            projectId={task.projectId}
-            className="rounded-full border px-2 py-0.5 text-[11px] font-medium text-text-main"
-          />
-          <LabelChips labelIds={task.labelIds} />
           {recurrence && (
             <span className="inline-flex items-center gap-1">
-              <Repeat aria-hidden size={11} />
+              <Repeat aria-hidden size={12} />
               {recurrence}
             </span>
           )}
-
-          <div className="flex-1 flex items-center justify-end gap-2">
-            {minutes > 0 && (
-              <span className="inline-flex items-center gap-1">
-                <Clock aria-hidden size={11} />
-                {formatMinutes(minutes)}
-              </span>
-            )}
-            <time
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 font-medium ${isOverdue ? "bg-failure/10 text-failure" : "text-text-main"}`}
-            >
-              {isOverdue && <AlertCircle aria-hidden size={12} />}
-              {formatDateRange(task.startAt, task.endAt)}
-            </time>
-          </div>
+          {description && (
+            <span className="min-w-0 truncate">{description}</span>
+          )}
         </div>
       </div>
+
+      <TaskTime task={task} />
 
       <div className={actionsClass}>
         {!isCompleted && (
@@ -202,6 +176,7 @@ export function TaskRow({
 export default function TaskRowConnected({ task }: { task: Task }) {
   const { openPopup, closePopup } = useTaskContext();
   const { setIsCompleted } = useSetIsCompleted();
+  const deleteTask = useDeleteTask();
   const { mutate: snooze } = useSnoozeTask({ onSnooze: closePopup });
   const { shown, isSaving, isRemoved } = usePendingWrite(
     taskTargetId(task),
@@ -214,7 +189,7 @@ export default function TaskRowConnected({ task }: { task: Task }) {
       task={shown}
       setIsCompleted={setIsCompleted}
       isSaving={isSaving}
-      onDelete={(target) => openPopup(target, PopupModes.Delete)}
+      onDelete={deleteTask}
       onEdit={(target) => openPopup(target, PopupModes.Edit)}
       onOpen={() => openPopup(task, PopupModes.View)}
       snoozeTask={(target, preset, day) =>

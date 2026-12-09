@@ -22,7 +22,6 @@ export interface TaskContextType {
 const TaskContext = createContext<TaskContextType | null>(null);
 export const PopupModes = {
   Edit: "Edit",
-  Delete: "Delete",
   View: "View",
   Closed: "Closed",
 } as const;
