@@ -26,7 +26,7 @@ test.describe("labels", () => {
       endAt: "2026-03-11 08:30:00",
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Add new task" }).click();
+    await page.getByRole("link", { name: "Add task", exact: true }).click();
     await page.getByLabel("Title").fill("Pay invoice");
     await page
       .getByRole("group", { name: "Labels" })

@@ -4,11 +4,7 @@ import { useNavigate } from "react-router-dom";
 import CategoryFooter from "../../../components/ui/CategoryFooter";
 import ScrollFeed from "../../../components/ui/ScrollFeed";
 import TotalsChip from "../../../components/ui/TotalsChip";
-import {
-  matrixQuadrants,
-  priorityBadgeSolidClasses,
-  quadrantPanelClasses,
-} from "../constants";
+import { matrixQuadrants, priorityBadgeClasses } from "../constants";
 import { useCategoryTasks } from "../hooks/useCategoryTasks";
 import type { CategoryQuery, TaskFilters } from "../taskParams";
 import type { Priority, Task } from "../types";
@@ -70,14 +66,14 @@ export default function MatrixQuadrant({
   return (
     <section
       aria-label={title}
-      className={`flex h-[26rem] min-w-0 flex-col rounded-xl border ${quadrantPanelClasses[priority]}`}
+      className={`flex h-[26rem] min-w-0 flex-col rounded-lg border border-border bg-surface`}
       onDragOver={(event) => event.preventDefault()}
       onDrop={() => onDropTask(priority)}
     >
-      <header className="flex items-center justify-between gap-2 px-3 py-2.5">
+      <header className="flex items-center justify-between gap-2 border-b border-border px-3 py-2.5">
         <h2 className="flex min-w-0 items-center gap-2 text-sm">
           <span
-            className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${priorityBadgeSolidClasses[priority]}`}
+            className={`rounded px-1.5 py-0.5 text-xs font-medium ${priorityBadgeClasses[priority]}`}
           >
             P{priority}
           </span>
@@ -93,7 +89,7 @@ export default function MatrixQuadrant({
             aria-label={`Add a P${priority} task`}
             title={`Add a P${priority} task`}
             onClick={() => navigate("/addtask", { state: { priority } })}
-            className="cursor-pointer rounded-md border bg-surface p-1 text-text-sub hover:bg-surface-muted"
+            className="cursor-pointer rounded-md p-1 text-text-sub hover:bg-surface-muted"
           >
             <Plus aria-hidden size={14} />
           </button>
@@ -114,7 +110,7 @@ export default function MatrixQuadrant({
         hasNextPage={hasNextPage}
         isFetchingNextPage={isFetchingNextPage}
         fetchNextPage={fetchNextPage}
-        className="min-h-0 flex-1 bg-surface"
+        className="min-h-0 flex-1"
         emptyMessage={
           <p className="m-3 rounded-lg border border-dashed p-4 text-center text-xs text-text-sub">
             Drop tasks here to assign P{priority} ({description})
@@ -135,7 +131,7 @@ export default function MatrixQuadrant({
           shown={tasks.length}
           total={total}
           label={`tasks in ${title}`}
-          className="rounded-b-xl border-t bg-surface px-3 py-1.5"
+          className="border-t border-border px-3 py-1.5"
         />
       )}
     </section>

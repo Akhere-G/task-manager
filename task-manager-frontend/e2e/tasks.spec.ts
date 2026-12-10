@@ -15,10 +15,10 @@ test.describe("task management", () => {
   }) => {
     await page.goto("/");
     await expect(
-      page.getByText("No tasks found. Time to relax!"),
+      page.getByRole("heading", { level: 1, name: "All tasks" }),
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "Add new task" }).click();
+    await page.getByRole("button", { name: "Add task", exact: true }).click();
     await page.getByLabel("Title").fill("Write quarterly report");
     await page.getByRole("button", { name: "Add Task", exact: true }).click();
 

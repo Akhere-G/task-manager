@@ -18,7 +18,6 @@ import {
 } from "../../test/render";
 import { taskService } from "./api";
 import TaskCard from "./components/TaskCard";
-import TaskPopups from "./components/TaskPopups";
 import useDeleteSubtask from "./hooks/useDeleteSubtask";
 import useMoveTask from "./hooks/useMoveTask";
 import useReorderSubtasks from "./hooks/useReorderSubtasks";
@@ -291,19 +290,13 @@ describe("deleting a task", () => {
   it("hides it at once and brings it back with the reason if that fails", async () => {
     const held = heldReply(500, { error: "Database is busy" });
     mock.onDelete("/tasks/1").reply(held.reply);
-    renderWithProviders(
-      <>
-        <TaskCard {...makeTask()} />
-        <TaskPopups />
-      </>,
-    );
+    renderWithProviders(<TaskCard {...makeTask()} />);
     const open = () =>
       screen.queryByRole("button", { name: "Open task: Write report" });
 
     await userEvent.click(
       screen.getByRole("button", { name: "Delete task: Write report" }),
     );
-    await userEvent.click(screen.getByRole("button", { name: "Delete Task" }));
 
     expect(open()).not.toBeInTheDocument();
     held.release();
@@ -312,6 +305,51 @@ describe("deleting a task", () => {
       "Database is busy",
     );
     expect(open()).toBeInTheDocument();
+  });
+
+  it("offers Undo, which restores the task on every screen", async () => {
+    const task = makeTask();
+    mock.onDelete("/tasks/1").reply(() => {
+      tasksOnServer = [];
+      return [200, {}];
+    });
+    mock.onPost("/tasks/1/restore").reply(() => {
+      tasksOnServer = [task];
+      return [200, task];
+    });
+    renderCard(task);
+    expect(await screen.findByText("Write report (open)")).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Delete task: Write report" }),
+    );
+
+    await waitFor(() => expect(mock.history.delete).toHaveLength(1), {
+      timeout: 1000,
+    });
+    expect(await screen.findByText("Task deleted")).toBeVisible();
+    await waitFor(() =>
+      expect(screen.queryByText("Write report (open)")).not.toBeInTheDocument(),
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+
+    expect(await screen.findByText("Write report (open)")).toBeInTheDocument();
+  });
+
+  it("tells the user why Undo failed", async () => {
+    mock.onDelete("/tasks/1").reply(200, {});
+    mock.onPost("/tasks/1/restore").reply(500, { error: "Database is busy" });
+    renderWithProviders(<TaskCard {...makeTask()} />);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Delete task: Write report" }),
+    );
+
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Database is busy",
+    );
   });
 });
 

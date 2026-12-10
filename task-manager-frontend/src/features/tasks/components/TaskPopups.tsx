@@ -15,7 +15,7 @@ import type { CreateTaskInput, Task } from "../types";
 import TaskForm from "./TaskForm";
 
 interface TaskPopupsProps {
-  handleDelete: (id: number) => void;
+  handleDelete: (task: Task) => void;
   handleEdit: (task: CreateTaskInput) => Promise<void>;
   selectedTask: Task | null;
   popupMode: PopupMode;
@@ -41,20 +41,6 @@ function TaskPopups({
   switch (popupMode) {
     case PopupModes.Closed:
       return <></>;
-    case PopupModes.Delete:
-      return (
-        <Popup
-          title="Delete Task"
-          close={closePopup}
-          handleConfirm={() => {
-            handleDelete(selectedTask.id);
-            closePopup();
-          }}
-          actionText="Delete Task"
-        >
-          {`Delete task '${selectedTask.title}'? You can restore it from Trash for 30 days.`}
-        </Popup>
-      );
     case PopupModes.Edit:
       return (
         <Popup
@@ -76,7 +62,8 @@ function TaskPopups({
           <TaskDetails
             task={selectedTask}
             onDelete={(task) => {
-              openPopup(task, PopupModes.Delete);
+              handleDelete(task);
+              closePopup();
             }}
             onEdit={(task) => {
               openPopup(task, PopupModes.Edit);

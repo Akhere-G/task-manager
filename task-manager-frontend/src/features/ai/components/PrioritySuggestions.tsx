@@ -52,7 +52,7 @@ export default function PrioritySuggestions() {
           type="button"
           onClick={requestSuggestions}
           disabled={suggest.isPending}
-          className="btn-primary flex items-center gap-2 self-start ml-4 md:ml-0"
+          className="btn-secondary flex items-center gap-2 self-start"
         >
           <Flag size={16} aria-hidden />
           {suggest.isPending ? "Thinking..." : "Suggest priorities"}

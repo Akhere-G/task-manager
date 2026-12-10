@@ -71,7 +71,6 @@ export default function Trash() {
           Deleted tasks can be restored for 30 days.
         </p>
       </header>
-      {restore.isError && <ErrorState error="Could not restore the task" />}
       {content}
       <Pagination
         currentPage={page}

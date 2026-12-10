@@ -1,31 +1,22 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 
-import CountChip from "../../../components/ui/CountChip";
 import { formatMinutes } from "../utils";
 
 interface TaskGroupHeaderProps {
   title: string;
   count: number;
   totalMinutes: number;
-  hint?: string;
   isUrgent?: boolean;
   isOpen: boolean;
   onToggle: () => void;
-  /** Controls shown at the right edge, such as the group's menu. */
   actions?: ReactNode;
 }
-
-const summaryOf = (hint: string | undefined, totalMinutes: number) => {
-  if (hint) return hint;
-  return totalMinutes > 0 ? `${formatMinutes(totalMinutes)} scheduled` : "";
-};
 
 export default function TaskGroupHeader({
   title,
   count,
   totalMinutes,
-  hint,
   isUrgent = false,
   isOpen,
   onToggle,
@@ -35,7 +26,7 @@ export default function TaskGroupHeader({
   const tone = isUrgent ? "text-failure" : "text-text-main";
 
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-surface-muted pb-1.5 pt-4">
+    <div className="flex items-center justify-between gap-3 border-b border-border pb-1.5 pt-4">
       <button
         type="button"
         onClick={onToggle}
@@ -45,12 +36,14 @@ export default function TaskGroupHeader({
       >
         <Chevron aria-hidden size={16} />
         {title}
-        <CountChip count={count} />
+        <span className="font-normal text-text-sub tabular-nums">{count}</span>
       </button>
       <div className="flex items-center gap-2">
-        <span className="text-xs text-text-sub">
-          {summaryOf(hint, totalMinutes)}
-        </span>
+        {totalMinutes > 0 && (
+          <span className="text-xs text-text-sub tabular-nums">
+            {formatMinutes(totalMinutes)} scheduled
+          </span>
+        )}
         {actions}
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { AlertCircle, GripVertical, Repeat } from "lucide-react";
+import { GripVertical, Repeat } from "lucide-react";
 
 import { PopupModes, useTaskContext } from "../../../context/TaskContext";
 import ProjectLabel from "../../projects/ProjectLabel";
@@ -8,14 +8,9 @@ import usePendingWrite from "../hooks/usePendingWrite";
 import useSetIsCompleted from "../hooks/useSetIsCompleted";
 import { describeRecurrence } from "../recurrence";
 import type { Task } from "../types";
-import {
-  formatDateRange,
-  formatMinutes,
-  isTaskOverdue,
-  taskMinutes,
-  taskTargetId,
-} from "../utils";
+import { taskTargetId } from "../utils";
 import SavingSpinner from "./SavingSpinner";
+import TaskTime from "./TaskTime";
 
 interface MatrixTaskRowProps {
   task: Task;
@@ -32,9 +27,6 @@ export function MatrixTaskRow({
   isSaving = false,
   onOpen,
 }: MatrixTaskRowProps) {
-  const isOverdue = isTaskOverdue(task);
-  const minutes = taskMinutes(task);
-
   const complete = () => {
     setIsCompleted(taskTargetId(task), !task.isCompleted, task);
   };
@@ -44,7 +36,7 @@ export function MatrixTaskRow({
       draggable={!isSaving}
       onDragStart={() => onDragTask(task)}
       onDragEnd={() => onDragTask(null)}
-      className={`group flex cursor-grab items-center gap-2 border-b border-surface-muted px-2 py-2 hover:bg-surface-muted/60 focus-within:bg-surface-muted/60 ${task.isCompleted ? "opacity-60" : ""}`}
+      className={`group flex cursor-grab items-center gap-2 border-b border-border px-2 py-2 hover:bg-surface-muted/60 focus-within:bg-surface-muted/60 ${task.isCompleted ? "opacity-60" : ""}`}
     >
       <GripVertical
         aria-hidden
@@ -62,12 +54,12 @@ export function MatrixTaskRow({
         title={task.isCompleted ? "Mark as pending" : "Mark as complete"}
         className={`h-4.5 w-4.5 shrink-0 cursor-pointer rounded-md border-2 disabled:cursor-not-allowed disabled:opacity-50 ${task.isCompleted ? "border-success bg-success" : priorityRingClasses[task.priority]}`}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 items-baseline gap-2">
         <button
           type="button"
           aria-label={`Open task: ${task.title}`}
           onClick={() => onOpen(task)}
-          className={`flex cursor-pointer items-center gap-1.5 truncate text-left text-sm font-medium hover:underline ${task.isCompleted ? "line-through" : ""}`}
+          className={`flex min-w-0 shrink-0 max-w-[70%] cursor-pointer items-center gap-1.5 text-left text-sm font-medium hover:underline ${task.isCompleted ? "line-through" : ""}`}
         >
           <span className="truncate">{task.title}</span>
           {task.isRepeating && (
@@ -76,21 +68,15 @@ export function MatrixTaskRow({
             </Repeat>
           )}
         </button>
-        <span className="flex min-w-0 items-center gap-1 text-[11px] text-text-sub">
+        <span className="flex min-w-0 items-center gap-1 text-xs text-text-sub">
           <ProjectLabel projectId={task.projectId} />
-          {minutes > 0 && <span>· {formatMinutes(minutes)}</span>}
           {task.description && (
             <span className="truncate">· {task.description}</span>
           )}
         </span>
       </div>
       {isSaving && <SavingSpinner className="text-text-sub" />}
-      <time
-        className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] ${isOverdue ? "bg-failure/10 font-medium text-failure" : "text-text-sub"}`}
-      >
-        {isOverdue && <AlertCircle aria-hidden size={11} />}
-        {formatDateRange(task.startAt, task.endAt)}
-      </time>
+      <TaskTime task={task} />
     </article>
   );
 }

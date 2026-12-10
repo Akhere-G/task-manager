@@ -12,7 +12,9 @@ test("registers, signs out, and signs back in", async ({ page }) => {
   await page.getByRole("checkbox", { name: /I agree to the/ }).check();
   await page.getByRole("button", { name: "Register" }).click();
 
-  await expect(page.getByText("No tasks found. Time to relax!")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "All tasks" }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Maybe later" }).click();
   await page.getByRole("button", { name: "Log out" }).click();
@@ -22,7 +24,9 @@ test("registers, signs out, and signs back in", async ({ page }) => {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Login" }).click();
-  await expect(page.getByText("No tasks found. Time to relax!")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "All tasks" }),
+  ).toBeVisible();
 });
 
 test("one user cannot open another user's task", async ({

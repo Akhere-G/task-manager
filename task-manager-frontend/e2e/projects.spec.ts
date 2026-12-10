@@ -31,7 +31,7 @@ test.describe("projects", () => {
       endAt: "2026-03-11 08:30:00",
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Add new task" }).click();
+    await page.getByRole("link", { name: "Add task", exact: true }).click();
     await page.getByLabel("Title").fill("Quarterly numbers");
     await page.getByRole("combobox", { name: "Project" }).click();
     await page.getByRole("option", { name: "Work / Reports" }).click();

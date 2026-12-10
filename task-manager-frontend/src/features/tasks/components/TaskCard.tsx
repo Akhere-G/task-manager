@@ -19,6 +19,7 @@ import { PopupModes, useTaskContext } from "../../../context/TaskContext";
 import { useNavigate } from "react-router-dom";
 import { formatDateRange, formatDateRelative, taskTargetId } from "../utils";
 import usePendingWrite from "../hooks/usePendingWrite";
+import useDeleteTask from "../hooks/useDeleteTask";
 import useSetIsCompleted from "../hooks/useSetIsCompleted";
 import useSnoozeTask from "../hooks/useSnoozeTask";
 import SnoozeMenu from "./SnoozeMenu";
@@ -287,6 +288,7 @@ interface TaskCardConnectedProps extends Task {
 export default function TaskCardConnected(props: TaskCardConnectedProps) {
   const { openPopup, closePopup } = useTaskContext();
   const { setIsCompleted } = useSetIsCompleted();
+  const deleteTask = useDeleteTask();
   const { mutate: snooze } = useSnoozeTask({ onSnooze: closePopup });
   const { shown, isSaving, isRemoved } = usePendingWrite(
     taskTargetId(props),
@@ -298,7 +300,7 @@ export default function TaskCardConnected(props: TaskCardConnectedProps) {
     <TaskCard
       setIsCompleted={setIsCompleted}
       isSaving={isSaving}
-      onDelete={(task) => openPopup(task, PopupModes.Delete)}
+      onDelete={deleteTask}
       onEdit={(task) => openPopup(task, PopupModes.Edit)}
       onOpen={() => openPopup(props, PopupModes.View)}
       snoozeTask={(task, preset, day) => snooze({ task, preset, day })}

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { EmptyState } from "../../../components/ui";
 import KanbanBoard from "../../columns/components/KanbanBoard";
 import type { TaskFilters } from "../taskParams";
@@ -13,11 +14,12 @@ interface TasksBodyProps {
   search: string;
   view: TaskView;
   projectId: number | null;
-  /** The calendar draws these; the other layouts load their own. */
   calendarTasks: Task[];
   isLoadingCalendarTasks: boolean;
   totalTasks: number;
   isInbox: boolean;
+  hasFilters: boolean;
+  resetFilters: () => void;
   currentDate: string;
   setCurrentDate: (date: Date) => void;
 }
@@ -32,9 +34,13 @@ export default function TasksBody({
   isLoadingCalendarTasks,
   totalTasks,
   isInbox,
+  hasFilters,
+  resetFilters,
   currentDate,
   setCurrentDate,
 }: TasksBodyProps) {
+  const navigate = useNavigate();
+
   if (layout === "calendar") {
     return (
       <TaskCalendar
@@ -62,10 +68,27 @@ export default function TasksBody({
     return <EisenhowerMatrix filters={filters} search={search} view={view} />;
   }
   if (totalTasks === 0) {
-    const emptyMessage = isInbox
-      ? "Your inbox is empty. Capture something above."
-      : "No tasks found. Time to relax!";
-    return <EmptyState searchMessage={emptyMessage} />;
+    if (hasFilters) {
+      return (
+        <EmptyState
+          searchMessage="No tasks match your filters."
+          action={{ label: "Clear filters", onClick: resetFilters }}
+        />
+      );
+    }
+    const emptyListMessage = projectId
+      ? "This project has no tasks yet."
+      : "You have no tasks yet.";
+    return (
+      <EmptyState
+        searchMessage={
+          isInbox
+            ? "Your inbox is empty. Capture something above."
+            : emptyListMessage
+        }
+        action={{ label: "Add task", onClick: () => navigate("/addtask") }}
+      />
+    );
   }
   const isManualOrder = filters.sortBy === "manual" && filters.order === "asc";
   return (

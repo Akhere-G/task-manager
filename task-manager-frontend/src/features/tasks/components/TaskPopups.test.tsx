@@ -1,4 +1,5 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { mockApi } from "../../../test/api";
@@ -61,5 +62,31 @@ describe("task details", () => {
     await expect
       .poll(() => screen.getByTestId("search").textContent)
       .toBe("?sort_by=title");
+  });
+
+  it("deletes the task from its details without asking and restores it from Undo", async () => {
+    mock.onGet("tasks/1").reply(200, makeTask({ id: 1, title: "Write report" }));
+    mock.onGet("/projects").reply(200, { projects: [] });
+    mock.onGet("/labels").reply(200, { labels: [] });
+    mock.onDelete("/tasks/1").reply(200, {});
+    mock.onPost("/tasks/1/restore").reply(200, {});
+    renderWithProviders(<TaskPopups />, { route: "/?task=1" });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Delete task: Write report" }),
+    );
+
+    await waitFor(() => expect(mock.history.delete).toHaveLength(1), {
+      timeout: 1000,
+    });
+    expect(await screen.findByText("Task deleted")).toBeVisible();
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+
+    await waitFor(() => expect(mock.history.post).toHaveLength(1));
+    expect(mock.history.post[0].url).toBe("/tasks/1/restore");
   });
 });

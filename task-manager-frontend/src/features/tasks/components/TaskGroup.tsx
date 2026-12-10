@@ -51,7 +51,6 @@ export default function TaskGroup({
         title={definition.title}
         count={feed.total}
         totalMinutes={feed.totalMinutes}
-        hint={definition.hint}
         isUrgent={definition.isUrgent}
         isOpen={isOpen}
         onToggle={() => setIsOpen(!isOpen)}

@@ -47,18 +47,8 @@ export default function EisenhowerMatrix({
   };
 
   return (
-    <div className="flex max-w-mn flex-col gap-3">
+    <div className="flex flex-col gap-3">
       <PrioritySuggestions />
-      <div className="hidden grid-cols-2 gap-3 px-1 text-[11px] font-semibold uppercase tracking-wide text-text-sub lg:grid">
-        <p>
-          <span className="text-failure">● Urgent</span> — Requires immediate
-          focus
-        </p>
-        <p>
-          <span className="text-text-main">● Not urgent</span> — Plan
-          intentionally or eliminate
-        </p>
-      </div>
       <div className="grid gap-3 lg:grid-cols-2">
         {matrixQuadrants.map((quadrant) => (
           <MatrixQuadrant
