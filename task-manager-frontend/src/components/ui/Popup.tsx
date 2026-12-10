@@ -13,8 +13,7 @@ interface PopupProps {
   showCloseButton?: boolean;
   actionText?: string;
   sleek?: boolean;
-  actionButtonVariant?:
-    "primary" | "secondary" | "warning" | "success" | "failure";
+  actionButtonVariant?: "primary" | "secondary" | "failure";
 }
 
 export default function Popup({
