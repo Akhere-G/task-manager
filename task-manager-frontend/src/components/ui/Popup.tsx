@@ -10,8 +10,7 @@ interface PopupProps {
   showCloseButton?: boolean;
   actionText?: string;
   sleek?: boolean;
-  actionButtonVariant?:
-    "primary" | "secondary" | "warning" | "success" | "failure";
+  actionButtonVariant?: "primary" | "secondary" | "failure";
 }
 
 function makeOthersInert(dialog: HTMLElement | null) {
