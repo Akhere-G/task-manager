@@ -122,6 +122,12 @@ export const test = base.extend<{ api: Api; signedIn: Api }>({
   // Analytics is not under test and must never send real events from a test run.
   context: async ({ context }, provide) => {
     await context.route(/posthog\.com/, (route) => route.abort());
+    await context.addInitScript(() =>
+      localStorage.setItem(
+        "taskflow_cookie_preferences",
+        JSON.stringify({ analytics: false, version: 1 }),
+      ),
+    );
     await provide(context);
   },
   api: async ({ context }, provide) => {
