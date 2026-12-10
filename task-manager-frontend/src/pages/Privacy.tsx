@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 
 export default function PrivacyPage() {
   return (
-    <article className="card mx-auto max-w-4xl p-5 md:p-8">
-      <header className="mb-8 border-b border-slate-200 pb-6 dark:border-slate-700">
-        <h1 className="text-4xl font-bold text-text-main">Privacy Policy</h1>
+    <article className="mx-auto w-full max-w-[65ch] py-4">
+      <header className="mb-8 border-b border-border pb-6">
+        <h1 className="text-2xl font-semibold text-text-main">
+          Privacy Policy
+        </h1>
         <p className="mt-2 text-sm text-text-sub">
           Last updated: 15 November 2026
         </p>
@@ -51,8 +53,9 @@ export default function PrivacyPage() {
             If you allow analytics cookies, PostHog stores identifiers in a
             cookie and local storage so activity can be connected across visits.
             You can withdraw consent at any time from Settings or the Cookie
-            settings link in the footer. Withdrawing consent removes PostHog&apos;s
-            browser persistence and returns analytics to cookieless mode.
+            settings link in the footer. Withdrawing consent removes
+            PostHog&apos;s browser persistence and returns analytics to
+            cookieless mode.
           </p>
         </LegalSection>
 
@@ -69,15 +72,18 @@ export default function PrivacyPage() {
 
         <LegalSection title="Your choices and rights">
           <p>
-            You can change analytics-cookie consent at any time, export task data
-            from Settings, and contact us to ask about access, correction or
-            deletion of your personal information. Rights vary by location.
+            You can change analytics-cookie consent at any time, export task
+            data from Settings, and contact us to ask about access, correction
+            or deletion of your personal information. Rights vary by location.
           </p>
         </LegalSection>
 
         <LegalSection title="Contact us">
           <p>
-            Use the <Link className="text-link underline" to="/contact">contact page</Link>{" "}
+            Use the{" "}
+            <Link className="text-link underline" to="/contact">
+              contact page
+            </Link>{" "}
             for privacy questions or requests.
           </p>
         </LegalSection>
@@ -95,7 +101,7 @@ function LegalSection({
 }) {
   return (
     <section className="grid gap-3">
-      <h2 className="text-2xl font-bold text-text-main">{title}</h2>
+      <h2 className="text-base font-semibold text-text-main">{title}</h2>
       {children}
     </section>
   );
