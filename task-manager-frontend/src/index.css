@@ -391,16 +391,21 @@
 }
 
 .daily-brief p {
-  @apply text-sm mb-4 tracking-tighter;
+  @apply text-sm mb-4;
 }
 .daily-brief p:last-child {
   @apply mb-0;
 }
 
+.daily-brief h1,
 .daily-brief h2,
 .daily-brief h3,
+.daily-brief h4 {
+  @apply text-sm font-semibold mb-1;
+}
+
 .daily-brief strong {
-  @apply text-accent font-bold;
+  @apply font-semibold;
 }
 
 .dark ::-webkit-calendar-picker-indicator {
