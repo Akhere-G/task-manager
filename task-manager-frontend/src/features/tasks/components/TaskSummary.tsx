@@ -22,10 +22,11 @@ export default function TaskSummary({
 }: TaskSummaryProps) {
   const [showMore, setShowMore] = useState(false);
   const description = task.description ?? "";
-  const isLong = description.length > PREVIEW_LENGTH;
+  const characters = Array.from(description);
+  const isLong = characters.length > PREVIEW_LENGTH;
   const shownDescription =
     isLong && !showMore && !fullDescription
-      ? `${description.substring(0, PREVIEW_LENGTH)}...`
+      ? `${characters.slice(0, PREVIEW_LENGTH).join("")}...`
       : description;
   const ShowMoreIcon = showMore ? ChevronUp : ChevronDown;
 
