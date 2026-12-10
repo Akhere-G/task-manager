@@ -10,7 +10,13 @@ const mock = mockApi();
 
 vi.setConfig({ testTimeout: 15_000 });
 
-const work = { id: 3, name: "Work", colour: "#2563eb", parentId: null, position: 0 };
+const work = {
+  id: 3,
+  name: "Work",
+  colour: "#2563eb",
+  parentId: null,
+  position: 0,
+};
 
 const emptyPage = {
   tasks: [],
@@ -101,7 +107,9 @@ describe("tasks toolbar", () => {
     serve();
     renderPage();
 
-    await userEvent.click(await screen.findByRole("button", { name: "Matrix" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Matrix" }),
+    );
 
     expect(location()).toContain("layout=matrix");
     expect(screen.getByRole("button", { name: "Matrix" })).toHaveAttribute(
@@ -125,9 +133,7 @@ describe("tasks toolbar", () => {
 
     renderPage("/?project=3");
 
-    expect(
-      await screen.findByRole("button", { name: "Board" }),
-    ).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Board" })).toBeVisible();
   });
 
   it("offers the daily brief beside the view switch", async () => {
@@ -158,8 +164,9 @@ describe("tasks page states", () => {
     renderPage("/?project=3");
 
     expect(
-      await screen.findByRole("button", { name: "Add task" }),
+      await screen.findByText("This project has no tasks yet."),
     ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Add task" })).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "Clear filters" }),
     ).not.toBeInTheDocument();
@@ -197,7 +204,9 @@ describe("tasks page states", () => {
     );
 
     await waitFor(() =>
-      expect(screen.queryByText("Something went wrong")).not.toBeInTheDocument(),
+      expect(
+        screen.queryByText("Something went wrong"),
+      ).not.toBeInTheDocument(),
     );
     expect(await screen.findByText("5")).toBeVisible();
   });
