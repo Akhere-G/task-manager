@@ -13,7 +13,6 @@ interface SidebarLinkProps {
   icon?: LucideIcon;
   variant?: "item" | "foot" | "primary";
   onNavigate?: () => void;
-  current?: boolean;
 }
 
 export function SidebarLink({
@@ -22,10 +21,9 @@ export function SidebarLink({
   icon: Icon,
   variant = "item",
   onNavigate,
-  current: currentOverride,
 }: SidebarLinkProps) {
   const { pathname } = useLocation();
-  const current = currentOverride ?? pathname === to;
+  const current = pathname === to;
   const className =
     variant === "primary"
       ? sidebarPrimaryClass

@@ -1,6 +1,5 @@
 import {
   BarChart3,
-  ListChecks,
   LogOut,
   Moon,
   Plus,
@@ -37,9 +36,6 @@ export function SidebarNav({ onNavigate }: SidebarNavProps) {
 
   const onTasksPage = pathname === "/";
   const taskParams = onTasksPage ? searchParams : new URLSearchParams();
-  const allTasksCurrent =
-    onTasksPage && !taskParams.has("view") && !taskParams.has("project");
-
   const openTasks = (params: URLSearchParams) => {
     navigate({ pathname: "/", search: params.toString() });
     onNavigate?.();
@@ -73,14 +69,6 @@ export function SidebarNav({ onNavigate }: SidebarNavProps) {
           onNavigate={onNavigate}
         >
           Add task
-        </SidebarLink>
-        <SidebarLink
-          to="/"
-          icon={ListChecks}
-          current={allTasksCurrent}
-          onNavigate={onNavigate}
-        >
-          All tasks
         </SidebarLink>
         <ProjectNav
           selected={onTasksPage ? (taskParams.get("project") ?? "") : null}
