@@ -45,11 +45,9 @@ export default function NotificationsPrompt() {
   };
 
   return (
-    <div className="card p-4 fixed top-4 right-4 z-50">
-      <header className="text-sm font-bold mb-2">
-        <h1 className="w-max">Want notifications?</h1>
-      </header>
-      <div className="flex gap-4 text-xs">
+    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-b border-border bg-surface px-4 py-2">
+      <p className="text-sm font-semibold">Want notifications?</p>
+      <div className="flex gap-2 text-xs">
         <button className="btn-primary" onClick={handleSubscribe}>
           Subscribe
         </button>
