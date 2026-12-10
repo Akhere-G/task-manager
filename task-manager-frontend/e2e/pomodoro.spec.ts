@@ -15,16 +15,16 @@ test("working through a Pomodoro session completes the task and updates the stat
   await page.getByRole("article").filter({ hasText: "Deep work" }).hover();
   await page.getByRole("button", { name: "Start task: Deep work" }).click();
   await expect(
-    page.getByRole("heading", { name: "Pomodoro Mode", exact: true }),
+    page.getByRole("heading", { level: 1, name: "Focus", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("25:00")).toBeVisible();
 
-  await page.getByRole("button", { name: "Play Timer" }).click();
-  await expect(page.getByRole("button", { name: "Pause Timer" })).toBeVisible();
-  await page.getByRole("button", { name: "Pause Timer" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
 
   for (const session of [1, 2, 3]) {
-    await expect(page.getByText(`Session ${session} of 3`)).toBeVisible();
+    await expect(page.getByText(new RegExp(`^Focus\\W+session ${session} of 3$`, "i"))).toBeVisible();
     await page.getByRole("button", { name: "Finish early" }).click();
     if (session < 3)
       await page.getByRole("button", { name: "Skip rest" }).click();

@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   DEFAULT_PRIORITY,
   type CreateTaskInput,
   type Priority,
   type Task,
 } from "../../../features/tasks/types";
-import { Bell, CalendarDays, Repeat } from "lucide-react";
-import { FormInput, SettingsSection } from "../../../components/ui";
+import {
+  FormInput,
+  InlineError,
+  SettingsSection,
+} from "../../../components/ui";
 import axios from "axios";
 import { validateTask } from "../schemas";
 import { trackEvent } from "../../../services/analytics";
@@ -137,7 +140,7 @@ interface TaskFormProps {
 export default function TaskForm({
   submitAction,
   close,
-  confirmButtonText = "Add Task",
+  confirmButtonText = "Add task",
   initialData,
 }: TaskFormProps) {
   const [hasDate, setHasDate] = useState(initialData?.startAt !== null);
@@ -199,6 +202,8 @@ export default function TaskForm({
   };
 
   const [isLoading, setIsloading] = useState(false);
+  const labelErrorId = useId();
+  const labelError = errorMessages.labelNames || errorMessages.labelIds;
 
   const validateForm = (data: FormState, withDate = hasDate) => {
     setErrorMessages({
@@ -368,9 +373,7 @@ export default function TaskForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {errorMessages.general && (
-        <p className="mt-4 text-failure bg-failure/10 p-1 pl-4 rounded-md border-l-failure border-l-4">
-          {errorMessages.general}
-        </p>
+        <InlineError>{errorMessages.general}</InlineError>
       )}
       <FormInput
         label="Title"
@@ -418,17 +421,14 @@ export default function TaskForm({
           onChange={(labelIds) => updateFormState({ labelIds })}
           newNames={formState.labelNames ?? []}
           onNewNamesChange={(labelNames) => updateFormState({ labelNames })}
+          errorId={labelError ? labelErrorId : undefined}
         />
-        {errorMessages.labelNames && (
-          <p className="text-sm text-failure">{errorMessages.labelNames}</p>
-        )}
-        {errorMessages.labelIds && (
-          <p className="text-sm text-failure">{errorMessages.labelIds}</p>
+        {labelError && (
+          <InlineError id={labelErrorId}>{labelError}</InlineError>
         )}
       </div>
       {!isSeriesOccurrence && (
         <SettingsSection
-          icon={CalendarDays}
           title="Schedule"
           description={
             hasDate ? "When this task starts and ends" : "No dates set"
@@ -452,7 +452,6 @@ export default function TaskForm({
       )}
       {hasDate && (
         <SettingsSection
-          icon={Bell}
           title="Reminders"
           description={
             reminders.length
@@ -471,7 +470,6 @@ export default function TaskForm({
       )}
       {hasDate && (
         <SettingsSection
-          icon={Repeat}
           title="Repeat"
           description={
             formState.isRepeating
@@ -510,11 +508,7 @@ export default function TaskForm({
             Cancel
           </button>
         )}
-        <button
-          aria-label={confirmButtonText}
-          className="btn-primary"
-          disabled={isLoading}
-        >
+        <button className="btn-primary" disabled={isLoading}>
           {confirmButtonText}
         </button>
       </footer>

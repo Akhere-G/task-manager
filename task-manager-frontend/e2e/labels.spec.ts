@@ -32,7 +32,7 @@ test.describe("labels", () => {
       .getByRole("group", { name: "Labels" })
       .getByRole("button", { name: "urgent" })
       .click();
-    await page.getByRole("button", { name: "Add Task", exact: true }).click();
+    await page.getByRole("button", { name: "Add task", exact: true }).click();
 
     await expect(card(page, "Pay invoice")).toContainText("urgent");
     await expect(card(page, "Untagged")).not.toContainText("urgent");

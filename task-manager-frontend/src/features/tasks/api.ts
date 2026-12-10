@@ -71,7 +71,7 @@ export const taskService = {
     return response.data;
   },
   create: async (taskData: CreateTaskInput) => {
-    const response = await apiClient.post("/tasks", taskData);
+    const response = await apiClient.post<Task>("/tasks", taskData);
     return response.data;
   },
   addSubtasks: async (

@@ -5,7 +5,13 @@ import TaskCard from "../features/tasks/components/TaskCard";
 import type { CreateTaskInput, Subtask, Task } from "../features/tasks/types";
 import useGetTask from "../features/tasks/hooks/useGetTask";
 import axios from "axios";
-import { ErrorState, LoadingState } from "../components/ui";
+import {
+  ErrorState,
+  InlineError,
+  LoadingState,
+  PageHeader,
+} from "../components/ui";
+import { formatDateRange } from "../features/tasks/utils";
 import EditTaskDialog from "../features/tasks/components/EditTaskDialog";
 import { PopupModes, useTaskContext } from "../context/TaskContext";
 import useReplaceSubtasks from "../features/tasks/hooks/useReplaceSubtasks";
@@ -192,96 +198,76 @@ export default function DecomposeTask() {
     return <ErrorState error="Sorry, this task doesn't exist..." />;
 
   return (
-    <div className="space-y-8">
-      <section className="flex flex-col gap-6 min-h-full card">
-        <header>
-          <h1 className="text-3xl font-bold text-text-main transition-colors">
-            Breakdown task
-          </h1>
-          <p className="text-text-sub">
-            Turn one large goal into manageable steps.
-          </p>
-        </header>
-      </section>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <PageHeader title="Break down task" />
 
-      <section className="space-y-4">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-text-sub">
-          Source Task
-        </h2>
-        <div className="opacity-80 pointer-events-none grayscale-[0.2]">
-          {parentTask && (
-            <TaskCard
-              {...parentTask}
-              showOpen={false}
-              showSetIsComplete={false}
-              showDelete={false}
-              showEdit={false}
-              showPomodoro={false}
-              showDecompose={false}
-              showSnooze={false}
-              fullDescription
-            />
+      {parentTask && (
+        <div className="flex flex-col gap-1 border-b border-border pb-4">
+          <p className="flex flex-wrap items-baseline gap-x-3">
+            <span className="font-semibold">{parentTask.title}</span>
+            <span className="text-sm text-text-sub">
+              {formatDateRange(parentTask.startAt, parentTask.endAt)}
+            </span>
+          </p>
+          {parentTask.description && (
+            <p className="whitespace-pre-wrap text-sm text-text-sub">
+              {parentTask.description}
+            </p>
           )}
         </div>
-      </section>
+      )}
 
-      <section className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-200 rounded-xl bg-surface">
-        {!hasStaged ? (
-          <div className="text-center space-y-4 flex flex-col items-center">
-            <div className="p-4 bg-brand/10 rounded-full">
-              <Sparkles className="text-brand" size={32} />
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-lg font-semibold">Break this task down</h3>
-              <p className="text-text-sub text-sm">
-                Let AI identify smaller, actionable steps.
-              </p>
-            </div>
-            <button
-              aria-label="Break down tasks into subtasks"
-              onClick={handleDecompose}
-              disabled={isBusy}
-              className="btn-primary flex items-center gap-2"
-            >
-              {isDecomposing ? (
-                <>
-                  <Loader2 className="animate-spin" /> Analysing...
-                </>
-              ) : (
-                <>
-                  <Sparkles size={18} /> Generate Sub-tasks
-                </>
-              )}
-            </button>
-          </div>
-        ) : (
-          <div className="w-full flex justify-between items-center">
-            <p className="text-text-sub italic text-sm">
-              {stagedTasks.length} steps. Saving replaces the existing subtasks.
-            </p>
-            <button
-              aria-label="Regenerate sub tasks"
-              onClick={handleDecompose}
-              disabled={isBusy}
-              className="text-brand text-sm font-semibold hover:underline flex items-center gap-1 disabled:opacity-50 disabled:no-underline"
-            >
-              <Sparkles size={14} /> Regenerate
-            </button>
-          </div>
-        )}
-
-        {decomposeError && (
-          <div className="w-full mt-4 text-failure bg-failure/10 p-2 pl-4 rounded-md border-l-4 border-failure text-sm">
-            {decomposeError}
-          </div>
-        )}
-      </section>
-
-      {bulkAddErrors && (
-        <div className="whitespace-pre-wrap w-full text-failure bg-failure/10 p-3 rounded-md border-l-failure border-l-4 text-sm mt-2">
-          <p className="font-bold mb-1">Upload Failed:</p>
-          {bulkAddErrors}
+      {!hasStaged ? (
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p className="font-semibold">No subtasks yet</p>
+          <p className="text-sm text-text-sub">
+            Generate steps with AI, or add them yourself.
+          </p>
+          <button
+            type="button"
+            onClick={handleDecompose}
+            disabled={isBusy}
+            className="btn-primary flex items-center gap-2"
+          >
+            {isDecomposing ? (
+              <>
+                <Loader2
+                  className="animate-spin"
+                  size={16}
+                  aria-hidden="true"
+                />
+                Analysing...
+              </>
+            ) : (
+              <>
+                <Sparkles size={16} aria-hidden="true" />
+                Generate subtasks
+              </>
+            )}
+          </button>
         </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-text-sub">
+            {stagedTasks.length} steps. Saving replaces the existing subtasks.
+          </p>
+          <button
+            type="button"
+            aria-label="Regenerate sub tasks"
+            onClick={handleDecompose}
+            disabled={isBusy}
+            className="btn-ghost flex items-center gap-1 text-sm"
+          >
+            <Sparkles size={14} aria-hidden="true" /> Regenerate
+          </button>
+        </div>
+      )}
+
+      {decomposeError && <InlineError>{decomposeError}</InlineError>}
+      {bulkAddErrors && (
+        <InlineError>
+          <span className="whitespace-pre-wrap">{bulkAddErrors}</span>
+        </InlineError>
       )}
       {parentTask && stagedTasks.length > 0 && (
         <TaskList
@@ -320,7 +306,7 @@ function TaskList({
   handleDeleteStaged,
 }: TaskListProps) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {stagedTasks.map((task, i) => (
         <div
           className="relative"
@@ -371,35 +357,33 @@ function AddTaskFooter({
 }: AddTaskFooterProps) {
   const isDisabled = isSubmitting || length === 0;
   return (
-    <footer className="sticky bottom-6 flex justify-end gap-4 bg-surface/80 backdrop-blur-md p-4 rounded-xl border shadow-lg">
+    <footer className="flex flex-wrap justify-end gap-3 border-t border-border pt-4">
       <button
-        aria-label="Add new task"
+        type="button"
         className="btn-secondary flex items-center gap-2"
         onClick={handleAdd}
         disabled={isSubmitting}
       >
-        <Plus size={18} /> Add task
+        <Plus size={16} aria-hidden="true" /> Add subtask
       </button>
       <button
-        aria-label="Clear all tasks"
+        type="button"
         onClick={handleClear}
-        className="btn-secondary"
+        className="btn-ghost"
         disabled={isDisabled}
       >
-        Clear All
+        Clear all
       </button>
       <button
-        aria-label="Save all subtasks"
+        type="button"
         onClick={handleConfirmAll}
         className="btn-primary flex items-center gap-2"
         disabled={isDisabled}
       >
-        {isSubmitting ? (
-          <Loader2 className="animate-spin" />
-        ) : (
-          <Plus size={18} />
+        {isSubmitting && (
+          <Loader2 className="animate-spin" size={16} aria-hidden="true" />
         )}
-        Save {length} Subtasks
+        Save {length} {length === 1 ? "subtask" : "subtasks"}
       </button>
     </footer>
   );

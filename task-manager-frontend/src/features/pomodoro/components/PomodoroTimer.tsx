@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pause, Play, RotateCcw, Settings } from "lucide-react";
+import { Pause, Play, RotateCcw } from "lucide-react";
 import { Popup } from "../../../components/ui";
 import { trackEvent } from "../../../services/analytics";
 import { requestNotificationPermission } from "../alerts";
@@ -17,6 +17,7 @@ interface PomodoroTimerProps {
   taskTitle: string;
   settings: PomodoroSettings;
   totalSessions: number;
+  showSettings: boolean;
   onSettingsChange: (changes: Partial<PomodoroSettings>) => void;
   onCompleteTask: () => void;
   isCompleting: boolean;
@@ -27,11 +28,11 @@ export function PomodoroTimer({
   taskTitle,
   settings,
   totalSessions,
+  showSettings,
   onSettingsChange,
   onCompleteTask,
   isCompleting,
 }: PomodoroTimerProps) {
-  const [showSettings, setShowSettings] = useState(false);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const session = usePomodoroSession(taskId, settings);
   const { state, remaining, isDue, isRunning } = session;
@@ -69,23 +70,6 @@ export function PomodoroTimer({
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="flex w-full items-center justify-between text-sm text-text-sub">
-        <span>
-          {isWork
-            ? `Session ${state.session} of ${Math.max(totalSessions, state.session)}`
-            : `${phaseLabel} after session ${state.completedSessions}`}
-        </span>
-        <button
-          type="button"
-          aria-label="Timer settings"
-          aria-expanded={showSettings}
-          onClick={() => setShowSettings((open) => !open)}
-          className="p-1 cursor-pointer hover:text-brand"
-        >
-          <Settings className="w-5 h-5" aria-hidden />
-        </button>
-      </div>
-
       {showSettings && (
         <div className="w-full">
           <PomodoroSettingsForm
@@ -105,8 +89,12 @@ export function PomodoroTimer({
         >
           {clock}
         </p>
-        <p className="text-xs text-text-sub">
-          {isDue ? `${phaseLabel} overtime` : phaseLabel}
+        <p className="px-4 text-center text-xs text-text-sub">
+          {isDue
+            ? `${phaseLabel} overtime`
+            : isWork
+              ? `${phaseLabel} · session ${state.session} of ${Math.max(totalSessions, state.session)}`
+              : `${phaseLabel} after session ${state.completedSessions}`}
         </p>
       </TimerRing>
 
@@ -115,19 +103,19 @@ export function PomodoroTimer({
       <div className="flex gap-2 justify-center flex-wrap">
         <button
           type="button"
-          aria-label={isRunning ? "Pause Timer" : "Play Timer"}
           onClick={togglePlaying}
-          className="btn-secondary"
+          className="btn-primary flex items-center gap-2"
         >
-          <PlayIcon className="w-5 h-5" aria-hidden />
+          <PlayIcon className="w-4 h-4" aria-hidden />
+          {isRunning ? "Pause" : "Start"}
         </button>
         <button
           type="button"
-          aria-label="Reset timer"
           onClick={session.reset}
-          className="btn-secondary"
+          className="btn-ghost flex items-center gap-2"
         >
-          <RotateCcw className="w-5 h-5" aria-hidden />
+          <RotateCcw className="w-4 h-4" aria-hidden />
+          Reset
         </button>
         {isWork ? (
           <button type="button" onClick={finishFocus} className={primaryClass}>

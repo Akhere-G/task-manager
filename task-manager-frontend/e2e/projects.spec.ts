@@ -35,7 +35,7 @@ test.describe("projects", () => {
     await page.getByLabel("Title").fill("Quarterly numbers");
     await page.getByRole("combobox", { name: "Project" }).click();
     await page.getByRole("option", { name: "Work / Reports" }).click();
-    await page.getByRole("button", { name: "Add Task", exact: true }).click();
+    await page.getByRole("button", { name: "Add task", exact: true }).click();
 
     await expect(card(page, "Quarterly numbers")).toBeVisible();
     await expect(card(page, "Quarterly numbers")).toContainText(

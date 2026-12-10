@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { mockApi } from "../test/api";
 import { makeQueryClient, makeTask, renderWithProviders } from "../test/render";
 import type { Subtask } from "../features/tasks/types";
+import { formatDateRange } from "../features/tasks/utils";
 import DecomposeTask from "./DecomposeTask";
 
 const mock = mockApi();
@@ -50,17 +51,62 @@ function renderPage(queryClient = makeQueryClient()) {
 }
 
 describe("DecomposeTask", () => {
-  it("starts empty for a task without subtasks", async () => {
+  it("starts with one empty state and a compact summary of the source task", async () => {
     mockParent();
     renderPage();
 
     expect(
-      await screen.findByRole("button", {
-        name: "Break down tasks into subtasks",
-      }),
+      await screen.findByRole("button", { name: "Generate subtasks" }),
     ).toBeEnabled();
+    expect(screen.getByText("No subtasks yet")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Save all subtasks" }),
+      screen.getByText("Generate steps with AI, or add them yourself."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Plan trip")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        formatDateRange("2026-03-02T09:00:00Z", "2026-03-02T10:00:00Z"),
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Break down task" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  });
+
+  it("offers adding, clearing and saving in a footer, with nothing to save or clear at first", async () => {
+    mockParent();
+    renderPage();
+
+    expect(
+      await screen.findByRole("button", { name: "Add subtask" }),
+    ).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Clear all" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Save 0 subtasks" }),
+    ).toBeDisabled();
+  });
+
+  it("adds blank steps by hand and clears them back to the empty state", async () => {
+    mockParent();
+    renderPage();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Add subtask" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Add subtask" }));
+
+    expect(
+      screen.getByRole("button", { name: "Save 2 subtasks" }),
+    ).toBeEnabled();
+    expect(screen.queryByText("No subtasks yet")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Clear all" }));
+
+    expect(screen.getByText("No subtasks yet")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Save 0 subtasks" }),
     ).toBeDisabled();
   });
 
@@ -73,9 +119,10 @@ describe("DecomposeTask", () => {
 
     expect(await screen.findByText("Pack")).toBeInTheDocument();
     expect(screen.getByText("Book flights")).toBeInTheDocument();
+    expect(screen.queryByText("No subtasks yet")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Save all subtasks" }),
-    ).toHaveTextContent("Save 2 Subtasks");
+      screen.getByRole("button", { name: "Save 2 subtasks" }),
+    ).toBeEnabled();
   });
 
   it("cannot decompose until the task has finished loading", async () => {
@@ -97,7 +144,7 @@ describe("DecomposeTask", () => {
     renderPage(queryClient);
 
     const button = await screen.findByRole("button", {
-      name: "Break down tasks into subtasks",
+      name: "Generate subtasks",
     });
     expect(button).toBeDisabled();
 
@@ -147,7 +194,7 @@ describe("DecomposeTask", () => {
     );
     await screen.findByText("Book flights");
     await userEvent.click(
-      screen.getByRole("button", { name: "Save all subtasks" }),
+      screen.getByRole("button", { name: "Save 2 subtasks" }),
     );
 
     await waitFor(() => expect(mock.history.put).toHaveLength(1));

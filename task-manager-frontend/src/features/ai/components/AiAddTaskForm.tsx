@@ -4,6 +4,7 @@ import type { CreateTaskInput } from "../../../features/tasks/types";
 import { aiService } from "../api";
 import { getRateLimitMessage } from "../../../utils/errors";
 import { getErrorType, trackEvent } from "../../../services/analytics";
+import { InlineError } from "../../../components/ui";
 
 interface AiAddTaskFormProps {
   onParsed: (data: CreateTaskInput) => void;
@@ -33,7 +34,8 @@ export default function AiAddTaskForm({ onParsed }: AiAddTaskFormProps) {
       setInput("");
     } catch (err) {
       setError(
-        getRateLimitMessage(err) ?? "Could not turn that into a task. Try again.",
+        getRateLimitMessage(err) ??
+          "Could not turn that into a task. Try again.",
       );
       trackEvent("ai_task_parse_failed", { error_type: getErrorType(err) });
     } finally {
@@ -43,33 +45,30 @@ export default function AiAddTaskForm({ onParsed }: AiAddTaskFormProps) {
 
   return (
     <form onSubmit={handleAiSubmit} className="w-full">
-      <div className="relative">
+      <div className="flex gap-2">
         <input
           type="text"
+          aria-label="Describe the task"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="e.g. Fix the leaking tap in the kitchen tomorrow morning"
-          className="w-full p-4 pr-12 rounded-xl border border-slate-300 focus:outline-none focus:border-brand bg-surface text-text-main transition-all placeholder:text-text-sub/50"
+          placeholder="Describe the task, e.g. fix the leaking tap tomorrow morning"
+          className="field min-w-0 flex-1"
           disabled={isProcessing}
         />
         <button
-          aria-label="Generate new task with AI"
           type="submit"
           disabled={isProcessing || !input.trim()}
-          className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-brand text-text-inverse rounded-lg hover:bg-brand/50 disabled:hover:bg-brand disabled:opacity-50 "
+          className="btn-secondary flex items-center gap-2 whitespace-nowrap"
         >
           {isProcessing ? (
-            <Loader2 className="animate-spin" size={20} />
+            <Loader2 className="animate-spin" size={16} aria-hidden="true" />
           ) : (
-            <Sparkles size={20} />
+            <Sparkles size={16} aria-hidden="true" />
           )}
+          Fill form
         </button>
       </div>
-      {error && (
-        <p role="alert" className="mt-2 text-failure">
-          {error}
-        </p>
-      )}
+      {error && <InlineError>{error}</InlineError>}
     </form>
   );
 }

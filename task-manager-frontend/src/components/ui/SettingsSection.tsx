@@ -1,8 +1,6 @@
-import type { LucideIcon } from "lucide-react";
 import Toggle from "./Toggle";
 
 interface SettingsSectionProps {
-  icon: LucideIcon;
   title: string;
   description: string;
   enabled: boolean;
@@ -12,7 +10,6 @@ interface SettingsSectionProps {
 }
 
 export default function SettingsSection({
-  icon: Icon,
   title,
   description,
   enabled,
@@ -21,11 +18,8 @@ export default function SettingsSection({
   children,
 }: SettingsSectionProps) {
   return (
-    <section className="rounded-xl border border-border bg-surface">
-      <div className="flex items-center gap-3 p-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
-          <Icon size={18} aria-hidden="true" />
-        </span>
+    <section className="flex flex-col gap-4 border-t border-border pt-4">
+      <div className="flex items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col">
           <strong className="text-sm text-text-main">{title}</strong>
           <span className="truncate text-xs text-text-sub">{description}</span>
@@ -36,11 +30,7 @@ export default function SettingsSection({
           label={toggleLabel}
         />
       </div>
-      {enabled && children && (
-        <div className="flex flex-col gap-4 border-t border-border p-3">
-          {children}
-        </div>
-      )}
+      {enabled && children}
     </section>
   );
 }

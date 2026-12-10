@@ -12,7 +12,7 @@ export default function useCreateTask() {
         startAt: task.startAt ? toFormattedUTCDate(task.startAt) : null,
         endAt: task.endAt ? toFormattedUTCDate(task.endAt) : null,
       };
-      await taskService.create(formattedData);
+      return taskService.create(formattedData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
