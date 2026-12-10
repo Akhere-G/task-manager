@@ -202,12 +202,19 @@ export default function DecomposeTask() {
       <PageHeader title="Break down task" />
 
       {parentTask && (
-        <p className="flex flex-wrap items-baseline gap-x-3 border-b border-border pb-4">
-          <span className="font-semibold">{parentTask.title}</span>
-          <span className="text-sm text-text-sub">
-            {formatDateRange(parentTask.startAt, parentTask.endAt)}
-          </span>
-        </p>
+        <div className="flex flex-col gap-1 border-b border-border pb-4">
+          <p className="flex flex-wrap items-baseline gap-x-3">
+            <span className="font-semibold">{parentTask.title}</span>
+            <span className="text-sm text-text-sub">
+              {formatDateRange(parentTask.startAt, parentTask.endAt)}
+            </span>
+          </p>
+          {parentTask.description && (
+            <p className="whitespace-pre-wrap text-sm text-text-sub">
+              {parentTask.description}
+            </p>
+          )}
+        </div>
       )}
 
       {!hasStaged ? (

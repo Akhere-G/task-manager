@@ -32,13 +32,14 @@ export default function PriorityPicker({
         Priority
       </legend>
       <div className="grid grid-cols-4 gap-1 rounded-md border border-border p-1">
-        {priorityOptions.map(({ value: optionValue }) => {
+        {priorityOptions.map(({ name, value: optionValue }) => {
           const priority = Number(optionValue);
           return (
             <label key={optionValue} className="cursor-pointer">
               <input
                 type="radio"
                 name={id}
+                aria-label={name.replace(" · ", ", ")}
                 className="peer sr-only"
                 checked={value === priority}
                 onChange={() => onChange(priority)}
