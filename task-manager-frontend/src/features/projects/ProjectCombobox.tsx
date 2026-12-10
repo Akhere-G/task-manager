@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import useProjects from "./hooks/useProjects";
+import { InlineError } from "../../components/ui";
 import { projectTree } from "./utils";
 
 export interface ProjectChoice {
@@ -97,6 +98,8 @@ export default function ProjectCombobox({
         aria-expanded={open && optionCount > 0}
         aria-controls={listId}
         aria-autocomplete="list"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${listId}-error` : undefined}
         autoComplete="off"
         placeholder="Search or create a project"
         value={text}
@@ -104,7 +107,7 @@ export default function ProjectCombobox({
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
-        className="w-full rounded-xl border border-border bg-surface p-3 text-text-main transition-all placeholder:text-text-sub/50 focus:border-brand focus:outline-none"
+        className="field"
       />
       {open && optionCount > 0 && (
         <ul
@@ -148,11 +151,7 @@ export default function ProjectCombobox({
         </ul>
       )}
       {hint && <p className="mt-1 text-xs text-text-sub">{hint}</p>}
-      {error && (
-        <p className="mt-2 rounded-md border-l-4 border-l-failure bg-failure/10 p-1 pl-4 text-failure">
-          {error}
-        </p>
-      )}
+      {error && <InlineError id={`${listId}-error`}>{error}</InlineError>}
     </div>
   );
 }

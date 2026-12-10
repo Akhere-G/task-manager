@@ -1,4 +1,3 @@
-import { Tag } from "lucide-react";
 import { useState } from "react";
 import useLabels from "./hooks/useLabels";
 import { MAX_LABELS_PER_TASK } from "./types";
@@ -12,6 +11,7 @@ interface LabelPickerProps {
   newNames?: string[];
   /** Passing this lets the user type new labels. */
   onNewNamesChange?: (names: string[]) => void;
+  errorId?: string;
 }
 
 const chipClass = (selected: boolean) =>
@@ -26,6 +26,7 @@ export default function LabelPicker({
   onChange,
   newNames = [],
   onNewNamesChange,
+  errorId,
 }: LabelPickerProps) {
   const { data: labels = [] } = useLabels();
   const [draft, setDraft] = useState("");
@@ -61,27 +62,22 @@ export default function LabelPicker({
     <div className="flex flex-col gap-2">
       {onNewNamesChange && (
         <div className="flex gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-surface px-3 focus-within:border-brand">
-            <Tag
-              size={16}
-              aria-hidden="true"
-              className="shrink-0 text-text-sub"
-            />
-            <input
-              aria-label="New label"
-              placeholder="Type a label and press Enter"
-              maxLength={MAX_LABEL_NAME_LENGTH}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addDraft();
-                }
-              }}
-              className="w-full bg-transparent py-3 text-text-main outline-none placeholder:text-text-sub/50"
-            />
-          </div>
+          <input
+            aria-label="New label"
+            aria-invalid={errorId ? true : undefined}
+            aria-describedby={errorId}
+            placeholder="Type a label and press Enter"
+            maxLength={MAX_LABEL_NAME_LENGTH}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addDraft();
+              }
+            }}
+            className="field min-w-0 flex-1"
+          />
           <button
             type="button"
             className="btn-secondary"

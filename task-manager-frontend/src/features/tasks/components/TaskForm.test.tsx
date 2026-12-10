@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTask, renderWithProviders } from "../../../test/render";
 import TaskForm from "./TaskForm";
 import { mockApi } from "../../../test/api";
+import { comesBefore } from "../../../test/dom";
 
 const mock = mockApi();
 const projects = [
@@ -52,7 +53,10 @@ async function fillValidTask() {
   });
 }
 
-const addButton = () => screen.getByRole("button", { name: "Add Task" });
+const addButton = () => screen.getByRole("button", { name: "Add task" });
+
+const priorityOption = (priority: number) =>
+  screen.getByRole("radio", { name: new RegExp(`^P${priority}\\b`) });
 
 describe("TaskForm", () => {
   it("sends no dates when the task has none", async () => {
@@ -75,19 +79,59 @@ describe("TaskForm", () => {
     });
   });
 
-  it("opens an undated task without date fields", async () => {
+  it("opens an undated task without date fields and reveals them, with reminders and repeat, once scheduled", async () => {
     renderWithProviders(
       <TaskForm
         submitAction={submit}
-        confirmButtonText="Save"
+        confirmButtonText="Save changes"
         initialData={makeTask({ startAt: null, endAt: null })}
       />,
     );
 
-    expect(
-      await screen.findByRole("switch", { name: "Add dates" }),
-    ).toHaveAttribute("aria-checked", "false");
+    const schedule = await screen.findByRole("switch", { name: "Add dates" });
+    expect(schedule).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByText("No dates set")).toBeInTheDocument();
     expect(screen.queryByLabelText("Start At")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("switch", { name: "Add reminders" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("switch", { name: "Repeat task" }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(schedule);
+
+    expect(
+      screen.getByText("When this task starts and ends"),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Start At")).toBeInTheDocument();
+    expect(screen.getByLabelText("End At")).toBeInTheDocument();
+    expect(
+      screen.getByRole("switch", { name: "Add reminders" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("switch", { name: "Repeat task" }),
+    ).toBeInTheDocument();
+  });
+
+  it("lists the fields as title, description, project, priority, labels, then schedule", async () => {
+    renderWithProviders(<TaskForm submitAction={submit} />);
+
+    const fields = [
+      screen.getByLabelText("Title"),
+      screen.getByLabelText("Description"),
+      await projectBox(),
+      screen.getByRole("radiogroup", { name: "Priority" }),
+      screen.getByLabelText("New label"),
+      screen.getByRole("switch", { name: "Add dates" }),
+    ];
+
+    fields.slice(1).forEach((field, index) => {
+      expect(comesBefore(fields[index], field)).toBe(true);
+    });
+    expect(
+      screen.getByRole("button", { name: "Add label" }),
+    ).toBeInTheDocument();
   });
 
   it("submits the chosen labels", async () => {
@@ -148,13 +192,25 @@ describe("TaskForm", () => {
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
     expect(submit.mock.calls[0][0].priority).toBe(4);
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Priority P1, Urgent" }),
-    );
+    await userEvent.click(priorityOption(1));
     await userEvent.click(addButton());
 
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
     expect(submit.mock.calls[1][0].priority).toBe(1);
+  });
+
+  it("moves the priority with the arrow keys", async () => {
+    renderWithProviders(<TaskForm submitAction={submit} />);
+    await fillValidTask();
+
+    await userEvent.click(priorityOption(4));
+    await userEvent.keyboard("{ArrowLeft}");
+
+    expect(priorityOption(3)).toBeChecked();
+    expect(priorityOption(4)).not.toBeChecked();
+    await userEvent.click(addButton());
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+    expect(submit.mock.calls[0][0].priority).toBe(3);
   });
 
   it("explains a missing title once the field has been left", async () => {
@@ -164,7 +220,13 @@ describe("TaskForm", () => {
     await userEvent.clear(screen.getByLabelText("Title"));
     await userEvent.tab();
 
-    expect(await screen.findByText("Title is mandatory.")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Title is mandatory.",
+    );
+    expect(screen.getByLabelText("Title")).toBeInvalid();
+    expect(screen.getByLabelText("Title")).toHaveAccessibleDescription(
+      "Title is mandatory.",
+    );
   });
 
   it("does not submit while a field is invalid", async () => {
@@ -250,11 +312,37 @@ describe("TaskForm", () => {
     await fillValidTask();
 
     await userEvent.click(addButton());
-    expect(await screen.findByText("Could not send data")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not send data",
+    );
 
     await userEvent.click(addButton());
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
   });
+
+  it.each([
+    ["project", "projectName", () => projectBox()],
+    ["label", "labelNames", () => screen.findByLabelText("New label")],
+  ])(
+    "announces a %s error from the server and ties it to its field",
+    async (_name, key, field) => {
+      submit.mockRejectedValue(
+        badRequest(400, { errors: { [key]: "That one is not allowed." } }),
+      );
+      renderWithProviders(<TaskForm submitAction={submit} />);
+      await fillValidTask();
+
+      await userEvent.click(addButton());
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "That one is not allowed.",
+      );
+      expect(await field()).toBeInvalid();
+      expect(await field()).toHaveAccessibleDescription(
+        "That one is not allowed.",
+      );
+    },
+  );
 
   it("drops the server's earlier field errors when the next attempt fails differently", async () => {
     submit
@@ -285,7 +373,7 @@ describe("TaskForm", () => {
       <TaskForm
         submitAction={submit}
         initialData={task}
-        confirmButtonText="Save"
+        confirmButtonText="Save changes"
       />,
     );
 
@@ -295,10 +383,13 @@ describe("TaskForm", () => {
     expect(
       await screen.findByRole("button", { name: "later" }),
     ).toHaveAttribute("aria-pressed", "true");
+    expect(priorityOption(2)).toBeChecked();
     expect(
-      screen.getByRole("button", { name: "Priority P2, High" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+      screen.getByRole("button", { name: "Save changes" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Add task" }),
+    ).not.toBeInTheDocument();
   });
 
   it("hides the dates when editing a ghost so the series keeps its own", async () => {
