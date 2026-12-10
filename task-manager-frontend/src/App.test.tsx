@@ -119,7 +119,10 @@ describe("route protection", () => {
     renderApp("/about");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: /Visualise Your/ }),
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Plan your tasks around the time you have",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Log in" }),
@@ -157,7 +160,9 @@ describe("navigation", () => {
     expect(
       within(sidebar).getByRole("button", { name: "Log out" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Open menu" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Open menu" }),
+    ).toBeInTheDocument();
     for (const name of ["Create account", "Log in", "Try demo", "Tasks"]) {
       expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
     }
@@ -174,10 +179,9 @@ describe("navigation", () => {
     const sidebar = (
       await screen.findAllByRole("navigation", { name: "Main" })
     )[0];
-    expect(within(sidebar).getByRole("link", { name: "About" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(
+      within(sidebar).getByRole("link", { name: "About" }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
   it("gives a signed-out visitor the header with the account links", async () => {
@@ -243,7 +247,9 @@ describe("signing in", () => {
     mock.onGet("/auth/me").reply(401);
 
     renderApp("/login");
-    await userEvent.click(await screen.findByRole("button", { name: "Log in" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Log in" }),
+    );
 
     expect(await screen.findByText("Email is required.")).toBeInTheDocument();
     expect(screen.getByText("Password is required.")).toBeInTheDocument();

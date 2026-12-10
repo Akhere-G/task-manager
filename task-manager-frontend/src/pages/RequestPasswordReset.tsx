@@ -44,7 +44,7 @@ export default function RequestPasswordReset() {
             "Unable to process request. Please check your email and try again.",
         );
       } else {
-        setError("Sorry, something went wrong. Please try again later.");
+        setError("Something went wrong. Please try again later.");
       }
     } finally {
       setIsLoading(false);

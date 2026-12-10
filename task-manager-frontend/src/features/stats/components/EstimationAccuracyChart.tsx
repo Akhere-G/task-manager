@@ -30,7 +30,7 @@ export default function EstimationAccuracyChart() {
   if (isLoading) return <LoadingState />;
   if (isError) return <StatsError />;
   if (!accuracyData || !accuracyData.length)
-    return <EmptyState searchMessage="No tasked completed recently." />;
+    return <EmptyState searchMessage="No completed tasks recently." />;
 
   const allTasks = accuracyData.map((d) => ({
     ...d,

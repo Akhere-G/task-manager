@@ -194,8 +194,7 @@ export default function DecomposeTask() {
 
   if (loadingParent) return <LoadingState />;
 
-  if (isGetParentError)
-    return <ErrorState error="Sorry, this task doesn't exist..." />;
+  if (isGetParentError) return <ErrorState error="This task doesn't exist." />;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -249,7 +248,9 @@ export default function DecomposeTask() {
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-text-sub">
-            {stagedTasks.length} steps. Saving replaces the existing subtasks.
+            {stagedTasks.length}{" "}
+            {stagedTasks.length === 1 ? "subtask" : "subtasks"}. Saving replaces
+            the existing subtasks.
           </p>
           <button
             type="button"

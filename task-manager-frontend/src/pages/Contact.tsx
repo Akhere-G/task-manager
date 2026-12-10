@@ -1,8 +1,7 @@
 import { getRateLimitMessage } from "../utils/errors";
 import React, { useState } from "react";
-import { Send } from "lucide-react";
 import { isAxiosError } from "axios";
-import { FormInput } from "../components/ui";
+import { FormInput, InlineError, PageHeader } from "../components/ui";
 import { validateContact } from "../features/contact/schemas";
 import { contactService, type ContactEnquiry } from "../features/contact/api";
 
@@ -106,8 +105,7 @@ export default function ContactPage() {
       } else {
         setErrorMessages((prev) => ({
           ...prev,
-          general:
-            getRateLimitMessage(error) ?? "Sorry! Something went wrong...",
+          general: getRateLimitMessage(error) ?? "Something went wrong.",
         }));
       }
     }
@@ -121,26 +119,17 @@ export default function ContactPage() {
   ];
 
   return (
-    <div>
-      <section className="mb-10 px-2 md:px-0">
-        <h1 className="text-4xl font-extrabold text-text-main mb-3 tracking-tight">
-          Contact <span className="text-brand">Support.</span>
-        </h1>
-        <p className="text-text-sub text-lg leading-relaxed">
-          Need help <strong>optimising</strong> your workflow or have a feature{" "}
-          <strong>enquiry</strong>?
-        </p>
-      </section>
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-4 py-8">
+      <PageHeader title="Contact" />
+      <p className="text-sm text-text-sub">Questions, bugs or ideas.</p>
 
-      <form onSubmit={handleSubmit} className="card flex flex-col gap-6">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {errorMessages.general && (
-          <p className="mt-4 text-failure bg-failure/10 p-1 pl-4 rounded-md border-l-failure border-l-4">
-            {errorMessages.general}
-          </p>
+          <InlineError>{errorMessages.general}</InlineError>
         )}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormInput
-            label="Full Name"
+            label="Full name"
             name="fullName"
             formClassNames="w-full"
             value={formData.fullName}
@@ -150,7 +139,7 @@ export default function ContactPage() {
             handleBlur={handleBlur}
           />
           <FormInput
-            label="Email Address"
+            label="Email"
             name="email"
             type="email"
             formClassNames="w-full"
@@ -163,7 +152,7 @@ export default function ContactPage() {
         </div>
 
         <FormInput
-          label="Subject of Enquiry"
+          label="Subject"
           name="subject"
           value={formData.subject}
           handleChange={handleChange}
@@ -183,20 +172,15 @@ export default function ContactPage() {
           handleBlur={handleBlur}
         />
 
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-end">
           <button
-            aria-label="Send enquiry"
             type="submit"
             disabled={status !== "idle"}
-            className="w-full md:w-max px-12 py-3 bg-brand text-text-inverse font-bold rounded-xl flex items-center justify-center gap-2 hover:brightness-110 transition-all shadow-sm active:scale-95 disabled:opacity-50"
+            className="btn-primary"
           >
-            {status === "idle" && (
-              <>
-                <Send size={18} /> Send Enquiry
-              </>
-            )}
-            {status === "sending" && "Processing..."}
-            {status === "success" && "Message Sent!"}
+            {status === "idle" && "Send message"}
+            {status === "sending" && "Sending..."}
+            {status === "success" && "Message sent"}
           </button>
         </div>
       </form>
