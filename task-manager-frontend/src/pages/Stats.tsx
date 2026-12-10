@@ -49,16 +49,31 @@ export default function Stats() {
 
       <StatsOverview />
 
-      <ChartCard title="Activity" width="lg:col-span-4" height="">
+      <ChartCard
+        title="Activity"
+        description="Activity this year."
+        width="lg:col-span-4"
+        height=""
+      >
         <ActivityHeatMap />
       </ChartCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <ChartCard title="Task Status" width="lg:col-span-4" height="h-96">
+        <ChartCard
+          title="Task Status"
+          description="Current completion progress."
+          width="lg:col-span-4"
+          height="h-96"
+        >
           <BacklogHealthChart />
         </ChartCard>
 
-        <ChartCard title="Productivity" width="lg:col-span-8" height="h-96">
+        <ChartCard
+          title="Productivity"
+          description="Tasks completed daily."
+          width="lg:col-span-8"
+          height="h-96"
+        >
           <ProductivityChart />
         </ChartCard>
       </div>
@@ -66,6 +81,7 @@ export default function Stats() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <ChartCard
           title="Upcoming Deadlines"
+          description="Workload over the next week."
           width="lg:col-span-12"
           height="h-96"
         >
@@ -75,6 +91,7 @@ export default function Stats() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <ChartCard
           title="Deadline Proximity"
+          description="Average time until deadlines per project."
           width="lg:col-span-7"
           height="h-96"
         >
@@ -83,6 +100,7 @@ export default function Stats() {
 
         <ChartCard
           title="Overdue Task Distribution"
+          description="How overdue your tasks are."
           width="lg:col-span-5"
           height="h-96"
         >
@@ -93,6 +111,7 @@ export default function Stats() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <ChartCard
           title="Project Overview"
+          description="Task status by project."
           width="lg:col-span-5"
           height="h-90 md:h-125"
         >
@@ -101,6 +120,7 @@ export default function Stats() {
 
         <ChartCard
           title="Time spent"
+          description="Total time spent per project."
           width="lg:col-span-7"
           height="h-90 md:h-125"
         >
@@ -108,17 +128,28 @@ export default function Stats() {
         </ChartCard>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <ChartCard title="Weekly Flow" width="lg:col-span-12" height="h-96">
+        <ChartCard
+          title="Weekly Flow"
+          description="A breakdown of completed tasks by project over the last seven days."
+          width="lg:col-span-12"
+          height="h-96"
+        >
           <DistributionTrendChart />
         </ChartCard>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <ChartCard title="Turnaround" width="lg:col-span-7" height="h-96">
+        <ChartCard
+          title="Turnaround"
+          description="Days taken to complete tasks."
+          width="lg:col-span-7"
+          height="h-96"
+        >
           <TurnaroundChart />
         </ChartCard>
         <ChartCard
           title="Estimation Accuracy"
+          description="Comparing scheduled deadlines vs. actual completion."
           width="lg:col-span-5"
           height="h-96"
         >
@@ -129,6 +160,7 @@ export default function Stats() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <ChartCard
           title="Hourly Productivity"
+          description="See when you are most productive."
           width="lg:col-span-12"
           height="h-90 md:h-125"
         >
