@@ -65,19 +65,19 @@ test.describe("grouped list", () => {
 });
 
 test.describe("sidebar", () => {
-  test("has no views and lists the inbox first", async ({ page, signedIn }) => {
+  test("opens the inbox from another page", async ({ page, signedIn }) => {
     await signedIn.createTask({ title: "Loose" });
     const projectId = await signedIn.createProject("Work");
     await signedIn.createTask({ title: "Filed", projectId });
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/stats");
 
     const nav = page.getByRole("navigation", { name: "Projects" });
     await expect(page.getByText("Views", { exact: true })).toBeHidden();
     await expect(nav.getByRole("button").first()).toHaveText("Inbox");
 
     await nav.getByRole("button", { name: "Inbox" }).click();
-    await expect(page).toHaveURL(/view=inbox/);
+    await expect(page).toHaveURL(/\/\?view=inbox$/);
     await expect(
       page.getByRole("article").filter({ hasText: "Loose" }),
     ).toBeVisible();

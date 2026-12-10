@@ -2,8 +2,7 @@ import useProjects from "./hooks/useProjects";
 import { projectTree } from "./utils";
 
 interface ProjectNavProps {
-  /** The selected project id as a string, or "" for all projects. */
-  selected: string;
+  selected: string | null;
   isInboxSelected: boolean;
   onSelect: (projectId: string) => void;
   onSelectInbox: () => void;
