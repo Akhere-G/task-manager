@@ -163,7 +163,10 @@ export default function SettingsPage() {
             </button>
           ))}
         </div>
-        <div className="flex justify-start">
+        <div className="flex items-center gap-2">
+          <span className="text-sm sm:hidden" aria-hidden="true">
+            Dark mode
+          </span>
           <Toggle
             checked={darkMode}
             onChange={toggleDarkMode}
