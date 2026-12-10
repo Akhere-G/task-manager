@@ -22,7 +22,10 @@ test.describe("priority", () => {
 
     await page.getByRole("link", { name: "Add task", exact: true }).click();
     await page.getByLabel("Title").fill("Fix the outage");
-    await page.getByRole("radio", { name: /^P1\b/ }).click();
+    await page
+      .getByRole("radiogroup", { name: "Priority" })
+      .getByText("P1")
+      .click();
     await page.getByRole("button", { name: "Add task", exact: true }).click();
 
     await expect(card(page, "Fix the outage")).toBeVisible();
