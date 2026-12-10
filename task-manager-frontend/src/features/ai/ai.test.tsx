@@ -24,7 +24,7 @@ describe("natural-language quick add", () => {
   async function ask(text: string) {
     await userEvent.type(screen.getByRole("textbox"), text);
     await userEvent.click(
-      screen.getByRole("button", { name: "Generate new task with AI" }),
+      screen.getByRole("button", { name: "Fill form" }),
     );
   }
 
@@ -51,7 +51,7 @@ describe("natural-language quick add", () => {
     renderWithProviders(<AiAddTaskForm onParsed={vi.fn()} />);
 
     expect(
-      screen.getByRole("button", { name: "Generate new task with AI" }),
+      screen.getByRole("button", { name: "Fill form" }),
     ).toBeDisabled();
   });
 
@@ -68,7 +68,7 @@ describe("natural-language quick add", () => {
 
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Generate new task with AI" }),
+        screen.getByRole("button", { name: "Fill form" }),
       ).toBeEnabled(),
     );
     expect(onParsed).not.toHaveBeenCalled();

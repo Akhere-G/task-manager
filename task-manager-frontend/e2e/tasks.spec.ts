@@ -18,11 +18,14 @@ test.describe("task management", () => {
       page.getByRole("heading", { level: 1, name: "All tasks" }),
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "Add task", exact: true }).click();
+    await page.getByRole("link", { name: "Add task", exact: true }).click();
     await page.getByLabel("Title").fill("Write quarterly report");
-    await page.getByRole("button", { name: "Add Task", exact: true }).click();
+    await page.getByRole("button", { name: "Add task", exact: true }).click();
 
     await expect(card(page, "Write quarterly report")).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Task added" }),
+    ).toBeVisible();
     await card(page, "Write quarterly report")
       .getByRole("button", { name: "Mark task as completed" })
       .click();
@@ -40,6 +43,20 @@ test.describe("task management", () => {
       .toEqual([["Write quarterly report", true]]);
   });
 
+  test("the toast after adding a task opens its details", async ({ page }) => {
+    await page.goto("/addtask");
+    await page.getByLabel("Title").fill("Renew passport");
+    await page.getByRole("button", { name: "Add task", exact: true }).click();
+
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Task added" })
+      .getByRole("button", { name: "View" })
+      .click();
+
+    await expect(page).toHaveURL(/\/\?task=\d+/);
+  });
+
   test("quick-add turns a sentence into a task the user can review and save", async ({
     page,
     signedIn,
@@ -48,17 +65,17 @@ test.describe("task management", () => {
     await page.goto("/addtask");
 
     await page
-      .getByPlaceholder(/Fix the leaking tap/)
+      .getByPlaceholder(/Describe the task/)
       .fill("Dentist tomorrow at 3pm");
     await page
-      .getByRole("button", { name: "Generate new task with AI" })
+      .getByRole("button", { name: "Fill form" })
       .click();
 
     await expect(page.getByLabel("Title")).toHaveValue("Dentist appointment");
     await expect(page.getByRole("combobox", { name: "Project" })).toHaveValue(
       "Health",
     );
-    await page.getByRole("button", { name: "Add Task", exact: true }).click();
+    await page.getByRole("button", { name: "Add task", exact: true }).click();
 
     await expect
       .poll(async () => (await signedIn.tasks()).map((t) => t.title))
