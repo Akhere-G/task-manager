@@ -48,7 +48,7 @@ function App() {
       <div className="flex min-w-0 grow flex-col">
         {isDemo && <DemoBanner onExit={handleLogout} />}
         {isAuthenticated && !isDemo && <NotificationsPrompt />}
-        <main className="grow max-w-7xl mx-auto w-full px-0 py-3 md:px-8 md:py-6">
+        <main className="grow max-w-7xl mx-auto w-full px-4 py-3 md:px-8 md:py-6">
           <ErrorBoundary onRetry={() => window.location.reload()}>
             <Routes>
               <Route
