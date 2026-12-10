@@ -17,39 +17,37 @@ function BriefModal({ onClose }: { onClose: () => void }) {
   } = useGetDailyBrief();
 
   return (
-    <Popup title="Daily Brief" close={onClose} showCloseButton={false} sleek>
-      <div className="card flex flex-col gap-4 rounded-xl">
-        <div className="flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-xl font-semibold text-accent">
-            <Sparkles aria-hidden size={20} fill="currentColor" />
-            Daily Brief
-          </h2>
-          <button
-            type="button"
-            aria-label="Reload daily brief"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="cursor-pointer rounded-full bg-brand/10 p-2 hover:brightness-125 disabled:opacity-50"
+    <Popup
+      title="Daily brief"
+      close={onClose}
+      footer={
+        <button
+          type="button"
+          aria-label="Reload daily brief"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="btn-secondary ml-auto flex items-center gap-1.5 text-sm"
+        >
+          <RefreshCw
+            aria-hidden
+            size={16}
+            className={isFetching ? "animate-spin" : ""}
+          />
+          Refresh
+        </button>
+      }
+    >
+      {isLoading && <p className="text-text-sub">Writing your brief...</p>}
+      {isError && <p className="text-failure">Error loading brief...</p>}
+      {brief && (
+        <div className="daily-brief">
+          <ReactMarkdown
+            allowedElements={["h1", "h2", "h3", "h4", "p", "strong"]}
           >
-            <RefreshCw
-              aria-hidden
-              size={18}
-              className={isFetching ? "animate-spin" : ""}
-            />
-          </button>
+            {brief}
+          </ReactMarkdown>
         </div>
-        {isLoading && <p className="text-text-sub">Writing your brief...</p>}
-        {isError && <p className="text-failure">Error loading brief...</p>}
-        {brief && (
-          <div className="daily-brief">
-            <ReactMarkdown
-              allowedElements={["h1", "h2", "h3", "h4", "p", "strong"]}
-            >
-              {brief}
-            </ReactMarkdown>
-          </div>
-        )}
-      </div>
+      )}
     </Popup>
   );
 }

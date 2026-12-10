@@ -47,9 +47,9 @@ export default function UnassignedColumn({
     <section
       ref={setNodeRef}
       aria-label="Unassigned"
-      className={`flex max-h-[75vh] min-w-64 flex-1 flex-col gap-2 rounded-lg border border-t-[3px] border-t-slate-400 bg-surface-muted/50 pt-3 ${isOver ? "ring-2 ring-brand/40" : ""}`}
+      className={`flex max-h-[75vh] min-w-56 flex-1 flex-col gap-2 rounded-lg ${isOver ? "ring-2 ring-brand/40" : ""}`}
     >
-      <header className="flex items-center gap-2 px-3">
+      <header className="flex items-center gap-2 border-b pb-1.5">
         <span
           aria-hidden
           className="h-2.5 w-2.5 shrink-0 rounded-full border border-slate-400"
@@ -69,7 +69,7 @@ export default function UnassignedColumn({
         />
       </header>
       <ColumnCards {...feed} tasks={droppedTasks ?? feed.tasks} />
-      <div className="px-2 pb-2">
+      <div>
         <QuickAddCard
           projectId={projectId}
           columnId={null}

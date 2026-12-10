@@ -10,7 +10,6 @@ import {
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Views, type View } from "react-big-calendar";
-import { FormInput } from "../../../components/ui";
 import { WEEK_OPTIONS } from "../utils";
 
 interface CustomToolbarInterface {
@@ -25,6 +24,9 @@ const UNIT_NAMES: Partial<Record<View, string>> = {
   [Views.WEEK]: "week",
   [Views.DAY]: "day",
 };
+
+const stepClass =
+  "cursor-pointer rounded px-2.5 py-1 text-sm text-text-main hover:bg-surface-muted";
 
 export default function CustomToolbar({
   view,
@@ -61,24 +63,24 @@ export default function CustomToolbar({
     <div className="mb-4 flex flex-col items-center justify-between gap-2 md:flex-row">
       <h2 className="text-base font-semibold text-text-main">{dateStr}</h2>
 
-      <div className="flex items-center gap-2">
-        <FormInput
+      <div className="flex items-stretch gap-2">
+        <select
+          aria-label="Calendar view"
           value={view}
-          handleChange={(e) => setView(e.target.value as View)}
-          name="view"
-          options={[
-            { value: Views.MONTH, name: "Month" },
-            { value: Views.WEEK, name: "Week" },
-            { value: Views.DAY, name: "Day" },
-          ]}
-        />
+          onChange={(e) => setView(e.target.value as View)}
+          className="rounded-md border border-border bg-surface px-2 text-sm text-text-main"
+        >
+          <option value={Views.MONTH}>Month</option>
+          <option value={Views.WEEK}>Week</option>
+          <option value={Views.DAY}>Day</option>
+        </select>
 
-        <div className="flex items-center gap-1">
+        <div className="flex gap-0.5 rounded-md border border-border bg-surface p-0.5">
           <button
             type="button"
             aria-label={`Go to previous ${unit}`}
             onClick={goToBack}
-            className="btn-secondary"
+            className={stepClass}
           >
             <ChevronLeft aria-hidden size={16} />
           </button>
@@ -86,7 +88,7 @@ export default function CustomToolbar({
             type="button"
             aria-label="Go to current date"
             onClick={() => setCurrentDate(new Date())}
-            className="btn-secondary text-sm"
+            className={stepClass}
           >
             Today
           </button>
@@ -94,7 +96,7 @@ export default function CustomToolbar({
             type="button"
             aria-label={`Go to next ${unit}`}
             onClick={goToNext}
-            className="btn-secondary"
+            className={stepClass}
           >
             <ChevronRight aria-hidden size={16} />
           </button>

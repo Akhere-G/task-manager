@@ -36,7 +36,7 @@ export default function ColumnCards({
         hasNextPage={hasNextPage}
         isFetchingNextPage={isFetchingNextPage}
         fetchNextPage={fetchNextPage}
-        className="min-h-12 flex-1 px-2"
+        className="min-h-12 flex-1"
         emptyMessage={
           <p className="rounded-lg border border-dashed p-3 text-center text-xs text-text-sub">
             No tasks
@@ -50,7 +50,7 @@ export default function ColumnCards({
         </ul>
       </ScrollFeed>
       {tasks.length > 0 && (
-        <CategoryFooter shown={tasks.length} total={total} className="px-3" />
+        <CategoryFooter shown={tasks.length} total={total} className="px-1" />
       )}
     </SortableContext>
   );

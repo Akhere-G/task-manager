@@ -100,7 +100,6 @@ describe("AppSidebar navigation", () => {
       ),
     ).toEqual([
       "Add task",
-      "All tasks",
       "Inbox",
       "All projects",
       "Work",
@@ -122,7 +121,6 @@ describe("AppSidebar navigation", () => {
 
     const destinations = {
       "Add task": "/addtask",
-      "All tasks": "/",
       Stats: "/stats",
       Trash: "/trash",
       Settings: "/settings",
@@ -140,8 +138,7 @@ describe("AppSidebar navigation", () => {
   });
 
   it.each([
-    ["/", "All tasks", "Stats"],
-    ["/stats", "Stats", "All tasks"],
+    ["/stats", "Stats", "Trash"],
     ["/trash", "Trash", "Settings"],
   ])(
     "on %s marks %s as the current page and not %s",
@@ -157,25 +154,6 @@ describe("AppSidebar navigation", () => {
       ).not.toHaveAttribute("aria-current");
     },
   );
-
-  it.each(["/?view=inbox", "/?project=1"])(
-    "does not mark all tasks as the current page on %s",
-    async (route) => {
-      const nav = await setup(route);
-
-      expect(
-        within(nav).getByRole("link", { name: "All tasks" }),
-      ).not.toHaveAttribute("aria-current");
-    },
-  );
-
-  it("keeps all tasks current when only other filters or the layout are set", async () => {
-    const nav = await setup("/?layout=calendar&label=2");
-
-    expect(
-      within(nav).getByRole("link", { name: "All tasks" }),
-    ).toHaveAttribute("aria-current", "page");
-  });
 
   it.each([
     ["/", "true"],

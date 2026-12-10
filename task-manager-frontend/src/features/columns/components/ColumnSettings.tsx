@@ -13,8 +13,7 @@ interface ColumnSettingsProps {
   onDelete: () => void;
 }
 
-const fieldClass =
-  "rounded-lg border border-slate-300 bg-canvas px-2 py-1 text-sm text-text-main dark:border-slate-700";
+const fieldClass = "field px-2 py-1 text-sm";
 
 export default function ColumnSettings({
   column,
