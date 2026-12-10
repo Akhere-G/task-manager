@@ -5,10 +5,11 @@
   --color-canvas: var(--color-slate-50);
   --color-surface: var(--color-white);
   --color-surface-muted: var(--color-slate-100);
+  --color-border: #dee1e5;
 
   /* --- Content (Typography) --- */
   --color-text-main: var(--color-slate-900);
-  --color-text-sub: var(--color-slate-500);
+  --color-text-sub: #606f85;
   --color-text-inverse: var(--color-white);
 
   /* --- Brand & Action --- */
@@ -19,9 +20,9 @@
   --color-link-hover: var(--color-blue-700);
 
   /* --- Semantic Status --- */
-  --color-success: var(--color-emerald-500);
-  --color-warning: var(--color-amber-500);
-  --color-failure: var(--color-rose-500);
+  --color-success: #047857;
+  --color-warning: #b45309;
+  --color-failure: #be123c;
   --color-info: var(--color-sky-500);
 
   /* --- Interactive States --- */
@@ -41,8 +42,9 @@
     --color-canvas: var(--color-emerald-50);
     --color-surface: var(--color-white);
     --color-surface-muted: var(--color-emerald-100);
-    --color-brand: var(--color-emerald-600);
+    --color-brand: #047854;
     --color-accent: var(--color-teal-500);
+    --color-text-sub: #5c6b80;
   }
 
   /* --- 2. Rose Gold Theme --- */
@@ -50,16 +52,18 @@
     --color-canvas: var(--color-rose-50);
     --color-surface: var(--color-white);
     --color-surface-muted: var(--color-rose-100);
-    --color-brand: var(--color-rose-500);
+    --color-brand: #be3149;
     --color-accent: var(--color-pink-400);
+    --color-text-sub: #5c6b80;
   }
 
   .theme-bubblegum {
     --color-canvas: var(--color-pink-50);
     --color-surface: var(--color-white);
     --color-surface-muted: var(--color-pink-100);
-    --color-brand: var(--color-pink-500);
+    --color-brand: #b33774;
     --color-accent: var(--color-pink-400);
+    --color-text-sub: #5c6b80;
   }
 
   /* --- 3. Ocean Blue Theme --- */
@@ -67,8 +71,9 @@
     --color-canvas: var(--color-blue-50);
     --color-surface: var(--color-white);
     --color-surface-muted: var(--color-blue-100);
-    --color-brand: var(--color-blue-600);
+    --color-brand: #235ddd;
     --color-accent: var(--color-sky-500);
+    --color-text-sub: #5a687d;
   }
 
   /* --- 4. Amber Sunset Theme --- */
@@ -76,8 +81,9 @@
     --color-canvas: var(--color-amber-50);
     --color-surface: var(--color-white);
     --color-surface-muted: var(--color-amber-100);
-    --color-brand: var(--color-amber-600);
+    --color-brand: #a15804;
     --color-accent: var(--color-orange-500);
+    --color-text-sub: #606f85;
   }
 
   /* --- 5. Slate Professional Theme --- */
@@ -85,37 +91,40 @@
     --color-canvas: var(--color-slate-100);
     --color-surface: var(--color-white);
     --color-surface-muted: var(--color-slate-200);
-    --color-brand: var(--color-slate-500);
+    --color-brand: #5a687d;
     --color-accent: var(--color-slate-400);
+    --color-text-sub: #5a687d;
   }
 
   .theme-midnight {
     --color-canvas: #0f172a;
     --color-surface: #1e293b;
     --color-surface-muted: #334155;
-    --color-brand: #6366f1;
+    --color-brand: #8588f4;
     --color-accent: #8588f3;
     --color-text-main: var(--color-white);
     --color-text-sub: var(--color-slate-300);
+    --color-text-inverse: #020617;
   }
 
   .theme-sandstone {
     --color-canvas: #fdf6e3;
     --color-surface: #fbf1c7;
     --color-surface-muted: #ebdbb2;
-    --color-brand: #d65d0e;
+    --color-brand: #ab4a0b;
     --color-accent: #e76e1f;
+    --color-text-sub: #546175;
   }
 
   .theme-vaporwave {
     --color-canvas: color-mix(in srgb, #240046, #000 20%);
     --color-surface: color-mix(in srgb, #3c096c, #000 5%);
     --color-surface-muted: color-mix(in srgb, #5a189a, #000 20%);
-    --color-brand: color-mix(in srgb, #ff00ea, #000 5%);
+    --color-brand: #f533e5;
     --color-accent: color-mix(in srgb, #00f2ff, #fff 70%);
     --color-text-main: color-mix(in srgb, #e0aaff, #fff 70%);
     --color-text-sub: #ccc;
-    --color-text-inverse: black;
+    --color-text-inverse: #020617;
   }
 
   /* --- Volcanic Theme (High-Contrast Red/Black) --- */
@@ -123,10 +132,11 @@
     --color-canvas: #1c1917;
     --color-surface: #292524;
     --color-surface-muted: #44403c;
-    --color-brand: #ef4444;
+    --color-brand: #f26666;
     --color-accent: #f97316;
     --color-text-main: var(--color-white);
     --color-text-sub: var(--color-slate-300);
+    --color-text-inverse: #020617;
   }
 
   /* --- Lavender Theme (Soft Purple) --- */
@@ -136,6 +146,7 @@
     --color-surface-muted: #f3e8ff;
     --color-brand: #7e22ce;
     --color-accent: #9333ea;
+    --color-text-sub: #5c6b80;
   }
 
   /* --- Arctic Theme (Cool Cyan) --- */
@@ -143,8 +154,9 @@
     --color-canvas: #ecfeff;
     --color-surface: #ffffff;
     --color-surface-muted: #cffafe;
-    --color-brand: #0891b2;
+    --color-brand: #06748e;
     --color-accent: #06b6d4;
+    --color-text-sub: #606f85;
   }
 
   .theme-chocolate-pistachio {
@@ -153,14 +165,16 @@
     --color-surface-muted: #f2ede4;
     --color-brand: #6c390a;
     --color-accent: #66c860;
+    --color-text-sub: #5a687d;
   }
 
   .theme-timber-dark {
     --color-canvas: #f5f1e8;
     --color-surface: #faf9f6;
     --color-surface-muted: #e9e2d5;
-    --color-brand: #ab825b;
+    --color-brand: #7f6043;
     --color-accent: #c3a380;
+    --color-text-sub: #58667a;
   }
 
   .theme-radioactive {
@@ -222,13 +236,51 @@
     --color-link: var(--color-blue-400);
     --color-link-hover: var(--color-blue-300);
 
-    --color-success: var(--color-emerald-400);
-    --color-warning: var(--color-amber-400);
-    --color-failure: var(--color-rose-400);
     --color-info: var(--color-sky-400);
 
     --color-disabled-bg: var(--color-slate-800);
     --color-disabled-text: var(--color-slate-500); /* Was slate-600 */
+  }
+
+  .dark,
+  .theme-midnight,
+  .theme-vaporwave,
+  .theme-volcanic,
+  .theme-radioactive,
+  .theme-cosmic,
+  .theme-midnight-gold {
+    --color-border: color-mix(in srgb, var(--color-text-main) 16%, transparent);
+    --color-success: var(--color-emerald-400);
+    --color-warning: var(--color-amber-400);
+    --color-failure: var(--color-rose-400);
+  }
+
+  .dark.theme-ocean {
+    --color-brand: #2563eb;
+  }
+  .dark.theme-arctic {
+    --color-brand: #0891b2;
+  }
+  .dark.theme-emerald {
+    --color-brand: #059669;
+  }
+  .dark.theme-amber {
+    --color-brand: #d97706;
+  }
+  .dark.theme-rose {
+    --color-brand: #f43f5e;
+  }
+  .dark.theme-bubblegum {
+    --color-brand: #ec4899;
+  }
+  .dark.theme-timber-dark {
+    --color-brand: #ab825b;
+  }
+  .dark.theme-slate {
+    --color-brand: #64748b;
+  }
+  .dark.theme-sandstone {
+    --color-brand: #d65d0e;
   }
 
   body {
@@ -236,39 +288,54 @@
   }
 
   * {
-    @apply border-slate-200 dark:border-slate-800;
+    border-color: var(--color-border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-failure {
+    @apply py-1.5 px-3 rounded-md cursor-pointer transition-all disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply text-text-inverse py-1.5 px-3 rounded-md bg-brand cursor-pointer hover:brightness-110;
-  }
-
-  .btn-primary-disabled {
-    @apply text-text-inverse py-1.5 px-3 rounded-md bg-brand/50 cursor-not-allowed;
+    @apply text-text-inverse bg-brand enabled:hover:brightness-110;
   }
 
   .btn-secondary {
-    @apply text-text-main py-1.5 px-3 rounded-md bg-surface-muted cursor-pointer hover:brightness-90;
+    @apply text-text-main bg-surface-muted enabled:hover:brightness-90;
   }
 
-  .btn-secondary-disabled {
-    @apply text-text-main py-1.5 px-3 rounded-md bg-surface-muted brightness-90 opacity-70 cursor-not-allowed;
+  .btn-ghost {
+    @apply text-text-main bg-transparent enabled:hover:bg-surface-muted;
   }
 
   .btn-failure {
-    @apply text-text-inverse py-1.5 px-3 rounded-md bg-failure font-bold hover:brightness-110 cursor-pointer transition-all shadow-sm;
+    @apply text-text-inverse bg-failure font-bold enabled:hover:brightness-110;
   }
 
-  .btn-success {
-    @apply text-text-inverse py-1.5 px-3 rounded-md bg-success font-bold hover:brightness-110 cursor-pointer transition-all shadow-sm;
-  }
-
-  .btn-warning {
-    @apply text-text-inverse py-1.5 px-3 rounded-md bg-warning font-bold hover:brightness-110 cursor-pointer transition-all shadow-sm;
+  .field {
+    @apply w-full p-3 rounded-md border border-border bg-surface text-text-main transition-colors placeholder:text-text-sub/50 focus:border-brand;
   }
 
   .card {
-    @apply shadow-sm bg-surface p-2 md:p-4  md:rounded-md;
+    @apply bg-surface border border-border p-2 md:p-4 md:rounded-lg;
   }
 
   .rbc-show-more {

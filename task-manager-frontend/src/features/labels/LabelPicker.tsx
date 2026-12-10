@@ -18,7 +18,7 @@ const chipClass = (selected: boolean) =>
   `inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm cursor-pointer ${
     selected
       ? "border-brand bg-brand/10 text-text-main"
-      : "border-border-light text-text-sub"
+      : "border-border text-text-sub"
   }`;
 
 export default function LabelPicker({
@@ -61,7 +61,7 @@ export default function LabelPicker({
     <div className="flex flex-col gap-2">
       {onNewNamesChange && (
         <div className="flex gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-border-light bg-bg-secondary px-3 focus-within:border-brand">
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-surface px-3 focus-within:border-brand">
             <Tag
               size={16}
               aria-hidden="true"

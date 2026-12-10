@@ -10,8 +10,18 @@ interface PopupProps {
   showCloseButton?: boolean;
   actionText?: string;
   sleek?: boolean;
-  actionButtonVariant?:
-    "primary" | "secondary" | "warning" | "success" | "failure";
+  actionButtonVariant?: "primary" | "secondary" | "failure";
+}
+
+function makeOthersInert(dialog: HTMLElement | null) {
+  const inerted = Array.from(document.body.children).filter(
+    (element) =>
+      !element.contains(dialog) &&
+      !element.hasAttribute("inert") &&
+      !element.hasAttribute("data-toast-region"),
+  );
+  inerted.forEach((element) => element.setAttribute("inert", ""));
+  return () => inerted.forEach((element) => element.removeAttribute("inert"));
 }
 
 export default function Popup({
@@ -34,7 +44,9 @@ export default function Popup({
     if (!dialog.current?.contains(document.activeElement)) {
       dialog.current?.focus();
     }
+    const restoreOthers = makeOthersInert(dialog.current);
     return () => {
+      restoreOthers();
       if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
     };
   }, []);
@@ -68,7 +80,7 @@ export default function Popup({
           className="w-10/11 md:max-w-4xl relative p-0 focus:outline-none"
         >
           <button
-            className="text-xl position absolute -top-4 -right-4 btn-secondary rounded-full w-10 h-10 z-1 shadow-sm"
+            className="text-xl position absolute -top-4 -right-4 btn-secondary rounded-full w-10 h-10 z-1"
             aria-label="close"
             onClick={close}
           >
@@ -93,9 +105,15 @@ export default function Popup({
         onClick={(e) => e.stopPropagation()}
         className="card p-0 w-9/10 md:w-4/5 md:max-w-2xl max-h-9/10 overflow-y-scroll focus:outline-none"
       >
-        <header className="bg-accent p-4 text-text-inverse flex justify-between items-center">
-          <h1 id={titleId}>{title}</h1>
-          <button className="text-xl" aria-label="close" onClick={close}>
+        <header className="p-4 border-b flex justify-between items-center">
+          <h1 id={titleId} className="text-lg font-semibold">
+            {title}
+          </h1>
+          <button
+            className="btn-ghost text-xl"
+            aria-label="close"
+            onClick={close}
+          >
             &times;
           </button>
         </header>

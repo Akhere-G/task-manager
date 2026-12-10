@@ -79,7 +79,7 @@ export default function Pomodoro() {
   return (
     <div className="flex flex-col gap-6">
       <header className="card">
-        <h1 className="text-3xl text-bold transition-colors">Pomodoro Mode</h1>
+        <h1 className="text-3xl font-semibold transition-colors">Pomodoro Mode</h1>
         <p className="text-text-sub">
           Boost focus and complete long tasks easier.
         </p>
@@ -111,7 +111,7 @@ export default function Pomodoro() {
               </p>
             </div>
           )}
-          <footer className="p-4 mt-auto border-t border-slate-100 dark:border-slate-800 bg-slate  rounded-b-md flex justify-between items-center">
+          <footer className="p-4 mt-auto border-t border-slate-100 dark:border-slate-800 bg-surface-muted  rounded-b-md flex justify-between items-center">
             <div className="flex items-center gap-2 text-text-sub">
               <Clock className="w-4 h-4" />
               <time

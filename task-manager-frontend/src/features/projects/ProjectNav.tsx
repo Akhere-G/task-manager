@@ -12,7 +12,7 @@ interface ProjectNavProps {
 const itemClass = (selected: boolean) =>
   `flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm ${
     selected
-      ? "bg-brand text-white"
+      ? "bg-brand text-text-inverse"
       : "bg-surface text-text-main hover:bg-brand/20"
   }`;
 

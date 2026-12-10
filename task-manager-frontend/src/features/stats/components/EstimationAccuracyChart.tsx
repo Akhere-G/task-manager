@@ -52,7 +52,7 @@ export default function EstimationAccuracyChart() {
         <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 0 }}>
           <CartesianGrid
             strokeDasharray="3 3"
-            stroke="var(--color-border-light)"
+            stroke="var(--color-border)"
             vertical={false}
           />
           <XAxis

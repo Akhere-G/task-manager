@@ -43,7 +43,7 @@ export default function LayoutToggle({
           type="button"
           aria-pressed={layout === value}
           onClick={() => onSelect(value)}
-          className={`flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm ${layout === value ? "bg-brand text-white" : "bg-surface text-text-main hover:bg-brand/20"}`}
+          className={`flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm ${layout === value ? "bg-brand text-text-inverse" : "bg-surface text-text-main hover:bg-brand/20"}`}
         >
           <Icon size={16} aria-hidden />
           {label}

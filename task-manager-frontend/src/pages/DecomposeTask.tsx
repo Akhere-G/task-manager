@@ -381,7 +381,7 @@ function AddTaskFooter({
     <footer className="sticky bottom-6 flex justify-end gap-4 bg-surface/80 backdrop-blur-md p-4 rounded-xl border shadow-lg">
       <button
         aria-label="Add new task"
-        className={`${isSubmitting ? "btn-secondary-disabled" : "btn-secondary"} flex items-center gap-2`}
+        className="btn-secondary flex items-center gap-2"
         onClick={handleAdd}
         disabled={isSubmitting}
       >
@@ -390,15 +390,15 @@ function AddTaskFooter({
       <button
         aria-label="Clear all tasks"
         onClick={handleClear}
-        className={isDisabled ? "btn-secondary-disabled" : "btn-secondary"}
-        disabled={isSubmitting}
+        className="btn-secondary"
+        disabled={isDisabled}
       >
         Clear All
       </button>
       <button
         aria-label="Save all subtasks"
         onClick={handleConfirmAll}
-        className={`btn-primary flex items-center gap-2 ${isDisabled ? "btn-primary-disabled" : ""}`}
+        className="btn-primary flex items-center gap-2"
         disabled={isDisabled}
       >
         {isSubmitting ? (

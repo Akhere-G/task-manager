@@ -35,7 +35,7 @@ export default function ButtonGroup({
             type="button"
             aria-pressed={value === option.value}
             onClick={() => onChange(option.value)}
-            className={`${optionClass} ${value === option.value ? "bg-brand text-white" : "bg-surface text-text-main hover:bg-brand/10"}`}
+            className={`${optionClass} ${value === option.value ? "bg-brand text-text-inverse" : "bg-surface text-text-main hover:bg-brand/10"}`}
           >
             {option.name}
           </button>

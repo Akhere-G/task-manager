@@ -61,7 +61,7 @@ export default function FilterToolbar({
         <SlidersHorizontal aria-hidden size={16} />
         Filter
         {activeFilters.length > 0 && (
-          <span className="rounded-full bg-brand px-1.5 text-xs text-white">
+          <span className="rounded-full bg-brand px-1.5 text-xs text-text-inverse">
             {activeFilters.length}
           </span>
         )}

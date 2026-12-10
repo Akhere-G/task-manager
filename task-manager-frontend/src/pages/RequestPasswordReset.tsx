@@ -89,11 +89,7 @@ export default function RequestPasswordReset() {
           />
           <button
             aria-label="Send reset link"
-            className={
-              isLoading
-                ? "self-end btn-primary-disabled"
-                : "self-end btn-primary"
-            }
+            className="self-end btn-primary"
             disabled={isLoading}
           >
             {isLoading ? "Sending..." : "Send Reset Link"}

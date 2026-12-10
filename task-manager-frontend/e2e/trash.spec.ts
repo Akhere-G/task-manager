@@ -27,10 +27,12 @@ test.describe("trash", () => {
     await expect(
       page.getByText(/restore it from Trash for 30 days/),
     ).toBeVisible();
+    await expect(page.locator("#root")).toHaveAttribute("inert", "");
     await page
       .getByRole("button", { name: "Delete Task", exact: true })
       .click();
     await expect(card(page, "Water the plants")).toBeHidden();
+    await expect(page.locator("#root")).not.toHaveAttribute("inert");
 
     await page.goto("/trash");
     await expect(page.getByText("Water the plants")).toBeVisible();

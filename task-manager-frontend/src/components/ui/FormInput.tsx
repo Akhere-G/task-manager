@@ -1,3 +1,6 @@
+import { useId } from "react";
+import InlineError from "./InlineError";
+
 export interface FormInputprops {
   label?: string;
   name: string;
@@ -37,6 +40,12 @@ export default function FormInput({
   textarea = false,
   optional = false,
 }: FormInputprops) {
+  const errorId = useId();
+  const hasError = Boolean(errorMessage) && touched;
+  const errorProps = hasError
+    ? { "aria-invalid": true, "aria-describedby": errorId }
+    : {};
+
   return (
     <div className={"group flex flex-col text-text-main " + formClassNames}>
       {label && (
@@ -53,22 +62,24 @@ export default function FormInput({
       {!options && !textarea && (
         <input
           id={id}
-          className="w-full p-3 rounded-xl border border-border-light focus:outline-none focus:border-brand bg-bg-secondary text-text-main transition-all placeholder:text-text-sub/50"
+          className="field"
           name={name}
           type={type}
           value={value}
           onChange={handleChange}
           onBlur={handleBlur}
+          {...errorProps}
         />
       )}
       {options && !textarea && (
         <select
-          className="w-full p-3 rounded-xl border border-border-light focus:outline-none focus:border-brand bg-bg-secondary text-text-main transition-all placeholder:text-text-sub/50"
+          className="field"
           id={id}
           name={name}
           value={value}
           onChange={(e) => handleChange(e)}
           onBlur={handleBlur}
+          {...errorProps}
         >
           {options.map(({ name, value }) => (
             <option key={name} value={value}>
@@ -79,20 +90,17 @@ export default function FormInput({
       )}
       {textarea && !options && (
         <textarea
-          className="w-full p-3 rounded-xl border border-border-light focus:outline-none focus:border-brand bg-bg-secondary text-text-main transition-all resize-none"
+          className="field resize-none"
           id={id}
           name={name}
           value={value}
           onChange={handleChange}
           onBlur={handleBlur}
+          {...errorProps}
           rows={6}
         />
       )}
-      {errorMessage && touched && (
-        <p className="mt-4 text-failure bg-failure/10 p-1 pl-4 rounded-md border-l-failure border-l-4">
-          {errorMessage}
-        </p>
-      )}
+      {hasError && <InlineError id={errorId}>{errorMessage}</InlineError>}
     </div>
   );
 }

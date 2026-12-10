@@ -82,7 +82,7 @@ function LabelEditor({ editing, onDone }: LabelEditorProps) {
             name="colour"
             value={draft.colour}
             onChange={handleChange}
-            className="h-12 w-14 rounded-xl border border-border-light bg-bg-secondary"
+            className="h-12 w-14 rounded-xl border border-border bg-surface"
           />
         </label>
       </div>

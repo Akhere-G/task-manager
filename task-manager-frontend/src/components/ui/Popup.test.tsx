@@ -14,4 +14,22 @@ describe("Popup", () => {
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(dialog).toHaveFocus();
   });
+
+  it("makes the rest of the page inert while open and restores it on unmount", () => {
+    const { container, unmount } = render(
+      <>
+        <p>App content</p>
+        <Popup title="Delete task" close={() => {}}>
+          <p>Sure?</p>
+        </Popup>
+      </>,
+    );
+
+    expect(container).toHaveAttribute("inert");
+    expect(screen.getByRole("dialog").closest("[inert]")).toBeNull();
+
+    unmount();
+
+    expect(container).not.toHaveAttribute("inert");
+  });
 });

@@ -38,7 +38,7 @@ export default function Pagination({
       <div className="flex gap-1">
         <button
           onClick={() => goToPage(currentPage - 1)}
-          className={`w-10 h-10 p-2.5 ${hasPrev ? "btn-secondary" : "btn-secondary-disabled"}`}
+          className="btn-secondary w-10 h-10 p-2.5"
           disabled={!hasPrev}
           aria-label="Previous page"
         >
@@ -61,7 +61,7 @@ export default function Pagination({
 
         <button
           onClick={() => goToPage(currentPage + 1)}
-          className={`w-10 h-10 p-2.5 ${hasNext ? "btn-secondary" : "btn-secondary-disabled"}`}
+          className="btn-secondary w-10 h-10 p-2.5"
           disabled={!hasNext}
           aria-label="Next page"
         >

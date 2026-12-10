@@ -21,7 +21,7 @@ export default function SettingsSection({
   children,
 }: SettingsSectionProps) {
   return (
-    <section className="rounded-xl border border-border-light bg-bg-secondary">
+    <section className="rounded-xl border border-border bg-surface">
       <div className="flex items-center gap-3 p-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
           <Icon size={18} aria-hidden="true" />
@@ -37,7 +37,7 @@ export default function SettingsSection({
         />
       </div>
       {enabled && children && (
-        <div className="flex flex-col gap-4 border-t border-border-light p-3">
+        <div className="flex flex-col gap-4 border-t border-border p-3">
           {children}
         </div>
       )}

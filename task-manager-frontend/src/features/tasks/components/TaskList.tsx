@@ -9,8 +9,7 @@ interface TaskListProps {
   sortableQueryKey?: QueryKey;
 }
 
-const rowClass =
-  "transition-all duration-150 animate-in fade-in slide-in-from-bottom-2";
+const rowClass = "transition-all duration-150";
 
 export default function TaskList({ tasks, sortableQueryKey }: TaskListProps) {
   if (sortableQueryKey) {

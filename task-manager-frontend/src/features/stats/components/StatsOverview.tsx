@@ -106,7 +106,7 @@ function StatCard({
         {title}
       </h3>
       {isLoading ? (
-        <div className="h-10 w-24 bg-bg-secondary animate-pulse rounded-md" />
+        <div className="h-10 w-24 bg-surface animate-pulse rounded-md" />
       ) : (
         <div className="flex items-baseline gap-1">
           <span className="text-text-main text-3xl font-bold">{subtext}</span>

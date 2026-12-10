@@ -102,7 +102,7 @@ function TaskCard({
     `}
     >
       <header
-        className={`p-3 flex gap-4 items-center ${isCompleted ? "bg-surface-muted" : "bg-brand text-white"}`}
+        className={`p-3 flex gap-4 items-center ${isCompleted ? "bg-surface-muted" : "bg-brand text-text-inverse"}`}
       >
         {showSetIsComplete && (
           <button
@@ -197,7 +197,7 @@ function TaskCard({
         </div>
       </div>
 
-      <footer className="p-3 pt-2 mt-auto border-t border-slate-100 dark:border-slate-800 bg-slate items-end rounded-b-md flex justify-between gap-0.5 flex-col xl:flex-row">
+      <footer className="p-3 pt-2 mt-auto border-t border-slate-100 dark:border-slate-800 bg-surface-muted items-end rounded-b-md flex justify-between gap-0.5 flex-col xl:flex-row">
         <div className="flex gap-1">
           {showDelete && (
             <button

@@ -70,7 +70,7 @@ export default function CustomToolbar({
           ]}
         />
 
-        <div className="flex h-11.5  bg-brand px-1 rounded-lg border border-border-light shadow-sm text-text-inverse">
+        <div className="flex h-11.5  bg-brand px-1 rounded-lg border border-border shadow-sm text-text-inverse">
           <button
             aria-label={`Go to previous ${view === Views.MONTH ? "month" : view === Views.WEEK ? "week" : "day"}`}
             onClick={goToBack}

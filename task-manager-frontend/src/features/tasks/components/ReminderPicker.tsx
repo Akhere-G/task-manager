@@ -17,7 +17,7 @@ const chipClass = (selected: boolean) =>
   `inline-flex items-center rounded-full border px-3 py-1 text-sm cursor-pointer ${
     selected
       ? "border-brand bg-brand/10 text-text-main"
-      : "border-border-light text-text-sub"
+      : "border-border text-text-sub"
   }`;
 
 export default function ReminderPicker({
