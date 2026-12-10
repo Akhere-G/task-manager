@@ -64,7 +64,7 @@ export default function SubtaskChecklist({
   return (
     <section aria-label="Subtasks" className="flex flex-col gap-3">
       <header className="flex items-center justify-between">
-        <h3 className="font-semibold text-text-main">Subtasks</h3>
+        <h3 className="text-sm font-semibold text-text-main">Subtasks</h3>
         {subtasks.length > 0 && (
           <span className="text-sm text-text-sub">
             {done}/{subtasks.length}
@@ -95,7 +95,7 @@ export default function SubtaskChecklist({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           maxLength={255}
-          className="grow p-2 rounded-xl border border-border focus:outline-none focus:border-brand bg-surface text-text-main"
+          className="field py-2"
         />
         <button
           type="submit"

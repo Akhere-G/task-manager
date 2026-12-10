@@ -6,6 +6,7 @@ import {
   daysUntilPurge,
   earliestStartInView,
   formatDateRange,
+  getEventStyle,
   taskTargetId,
   mapTasksToCalendarEvents,
   parsePriority,
@@ -106,6 +107,28 @@ describe("mapTasksToCalendarEvents", () => {
       ["2026-03-11", 2],
       ["2026-03-12", 1],
     ]);
+  });
+});
+
+describe("getEventStyle", () => {
+  const paleProject = {
+    id: 7,
+    name: "Roadmap",
+    colour: "#fde68a",
+    parentId: null,
+    position: 0,
+  };
+
+  it("never sets white text on an event in a light theme", () => {
+    const [event] = mapTasksToCalendarEvents(
+      [makeTask({ projectId: 7 })],
+      false,
+      Views.WEEK,
+    );
+
+    const style = getEventStyle(event, false, Views.WEEK, false, [paleProject]);
+
+    expect(style.color).not.toMatch(/^(#fff(fff)?|white)$/i);
   });
 });
 

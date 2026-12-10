@@ -36,6 +36,7 @@ import { trackEvent } from "../../../services/analytics";
 
 import {
   taskTargetId,
+  calendarFormats,
   getDayClassName,
   getEventClassName,
   getEventStyle,
@@ -218,17 +219,7 @@ export default function TaskCalendar({
           handleDragStart={(event: Event) => {
             setDraggedEvent(event.resource);
           }}
-          formats={{
-            dayFormat: (date: Date) =>
-              isMobile ? format(date, "dd") : format(date, "EEE dd/MM"),
-            timeGutterFormat: (date) =>
-              isMobile ? format(date, "HH") : format(date, "p"),
-
-            eventTimeRangeFormat: ({ start, end }) =>
-              isMobile
-                ? `${format(start, "H")} - ${format(end, "H")}`
-                : `${format(start, "p")} - ${format(end, "p")}`,
-          }}
+          formats={calendarFormats(isMobile)}
           selectable
           popup={!isMobile}
           view={view}

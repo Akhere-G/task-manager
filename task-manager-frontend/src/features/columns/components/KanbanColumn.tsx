@@ -3,7 +3,6 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Settings } from "lucide-react";
 import { useState } from "react";
 
-import TotalsChip from "../../../components/ui/TotalsChip";
 import type { CategoryQuery } from "../../tasks/taskParams";
 import { useCategoryTasks } from "../../tasks/hooks/useCategoryTasks";
 import type { Task } from "../../tasks/types";
@@ -14,6 +13,7 @@ import useBulkResult from "../../tasks/hooks/useBulkResult";
 import type { ColumnChoice } from "../../tasks/components/GroupActionItems";
 import ColumnCards from "./ColumnCards";
 import ColumnSettings from "./ColumnSettings";
+import ColumnTitle from "./ColumnTitle";
 import QuickAddCard from "./QuickAddCard";
 
 export const columnDragId = (id: number) => `column-${id}`;
@@ -67,7 +67,7 @@ export default function KanbanColumn({
         transition,
         borderTopColor: column.colour,
       }}
-      className={`flex max-h-[75vh] w-72 shrink-0 flex-col gap-2 rounded-xl border border-t-[3px] bg-surface-muted/50 pt-3 ${isDragging ? "opacity-50" : ""}`}
+      className={`flex max-h-[75vh] min-w-64 flex-1 flex-col gap-2 rounded-lg border border-t-[3px] bg-surface-muted/50 pt-3 ${isDragging ? "opacity-50" : ""}`}
     >
       <header className="flex items-center gap-2 px-3">
         <button
@@ -84,10 +84,11 @@ export default function KanbanColumn({
           className="h-2.5 w-2.5 shrink-0 rounded-full"
           style={{ backgroundColor: column.colour }}
         />
-        <h2 className="flex-1 truncate text-sm font-semibold text-text-main">
-          {column.name}
-        </h2>
-        <TotalsChip total={feed.total} totalMinutes={feed.totalMinutes} />
+        <ColumnTitle
+          name={column.name}
+          total={feed.total}
+          totalMinutes={feed.totalMinutes}
+        />
         {banner}
         <GroupActionsMenu
           name={column.name}

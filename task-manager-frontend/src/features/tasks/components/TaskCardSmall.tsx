@@ -68,7 +68,7 @@ export function TaskCardSmall({
               <PriorityFlag priority={task.priority} size={10} />
             </span>
           </span>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-accent text-nowrap">
+          <span className="text-xs text-text-sub text-nowrap">
             <ProjectLabel projectId={task.projectId} />
           </span>
           <LabelChips labelIds={task.labelIds} />

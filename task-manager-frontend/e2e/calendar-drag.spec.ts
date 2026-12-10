@@ -56,3 +56,40 @@ test("dragging a ghost moves the whole series to the new weekday", async ({
     page.locator(".rbc-day-slot").nth(1).locator(".rbc-event"),
   ).toHaveCount(1);
 });
+
+test("the week view reads on a 24-hour clock", async ({ page, signedIn }) => {
+  await signedIn.createTask({
+    title: "Design review",
+    startAt: "2026-03-11 14:00:00",
+    endAt: "2026-03-11 15:30:00",
+  });
+  await page.goto(weekOf("2026-03-11"));
+
+  const review = page.locator(".rbc-event").filter({ hasText: "Design review" });
+  await expect(review).toContainText(/14:00\s*[-–]\s*15:30/);
+  await expect(page.locator(".rbc-time-gutter")).toContainText("13:00");
+  await expect(page.locator(".rbc-time-view")).not.toContainText(/\b[AP]M\b/i);
+});
+
+test("an event title stays readable on its project colour", async ({
+  page,
+  signedIn,
+}) => {
+  const projectId = await signedIn.createProject("Roadmap");
+  await signedIn.createTask({
+    title: "Quick sync",
+    projectId,
+    startAt: "2026-03-11 09:00:00",
+    endAt: "2026-03-11 09:15:00",
+  });
+  await page.goto(weekOf("2026-03-11"));
+
+  const sync = page.locator(".rbc-event").filter({ hasText: "Quick sync" });
+  await expect(sync).toBeVisible();
+  const titleBox = await sync.getByText("Quick sync").boundingBox();
+  const eventBox = await sync.boundingBox();
+  expect(titleBox?.height ?? 0).toBeGreaterThan(0);
+  expect((titleBox?.y ?? 0) + (titleBox?.height ?? 0)).toBeLessThanOrEqual(
+    (eventBox?.y ?? 0) + (eventBox?.height ?? 0) + 1,
+  );
+});

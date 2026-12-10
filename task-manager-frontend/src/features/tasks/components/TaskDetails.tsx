@@ -1,30 +1,71 @@
+import { Popup } from "../../../components/ui";
 import useGetTask from "../hooks/useGetTask";
-import type { Task } from "../types";
+import usePendingWrite from "../hooks/usePendingWrite";
+import type { SnoozePreset, Task } from "../types";
+import { taskTargetId } from "../utils";
+import CompleteBox from "./CompleteBox";
 import SubtaskChecklist from "./SubtaskChecklist";
-import TaskCard from "./TaskCard";
+import TaskActions from "./TaskActions";
+import TaskSummary from "./TaskSummary";
 
-type TaskDetailsProps = Omit<
-  React.ComponentProps<typeof TaskCard>,
-  keyof Task
-> & {
+interface TaskDetailsProps {
   task: Task;
-};
+  close: () => void;
+  onDelete: (task: Task) => void;
+  onEdit: (task: Task) => void;
+  setIsCompleted: (
+    id: number,
+    isCompleted: boolean,
+    task?: Task,
+  ) => Promise<void>;
+  snoozeTask: (task: Task, preset: SnoozePreset, day?: string) => void;
+}
 
-export default function TaskDetails({ task, ...actions }: TaskDetailsProps) {
-  const seriesTask = useGetTask(task.isGhost ? task.seriesId : task.id).data;
-  const shown = task.isGhost ? task : (seriesTask ?? task);
+export default function TaskDetails({
+  task,
+  close,
+  onDelete,
+  onEdit,
+  setIsCompleted,
+  snoozeTask,
+}: TaskDetailsProps) {
+  const seriesTask = useGetTask(taskTargetId(task)).data;
+  const { shown, isSaving } = usePendingWrite(
+    taskTargetId(task),
+    task.isGhost ? task : (seriesTask ?? task),
+  );
 
   return (
-    <div className="flex max-h-[85vh] flex-col gap-3 overflow-y-auto md:flex-row md:items-start">
-      <div className="min-w-0 md:flex-3">
-        <TaskCard {...shown} {...actions} showOpen={false} />
-      </div>
-      <div className="rounded-md border border-surface bg-surface p-3 shadow-sm md:flex-2">
+    <Popup
+      title={shown.title}
+      close={close}
+      showCloseButton={false}
+      lead={
+        <CompleteBox
+          task={shown}
+          disabled={isSaving}
+          onToggle={() =>
+            setIsCompleted(taskTargetId(shown), !shown.isCompleted, shown)
+          }
+        />
+      }
+      footer={
+        <TaskActions
+          task={shown}
+          isSaving={isSaving}
+          onDelete={onDelete}
+          onEdit={onEdit}
+          snoozeTask={snoozeTask}
+        />
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <TaskSummary task={shown} fullDescription />
         <SubtaskChecklist
           parentId={seriesTask?.id ?? task.id}
           subtasks={seriesTask?.subtasks ?? []}
         />
       </div>
-    </div>
+    </Popup>
   );
 }

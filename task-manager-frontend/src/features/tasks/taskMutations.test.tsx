@@ -116,7 +116,7 @@ describe("completing a task", () => {
       screen.getByRole("button", { name: "Mark task as pending" }),
     ).toBeDisabled();
     expect(
-      screen.getByRole("button", { name: "Delete task: Write report" }),
+      screen.getByRole("button", { name: /^Delete/ }),
     ).toBeDisabled();
     expect(screen.getByLabelText("Saving")).toBeInTheDocument();
 
@@ -200,7 +200,7 @@ describe("snoozing a task", () => {
     mock.history.post.filter((r) => r.url?.includes("/snooze"));
   const openMenu = () =>
     userEvent.click(
-      screen.getByRole("button", { name: "Snooze task: Write report" }),
+      screen.getByRole("button", { name: /^Snooze/ }),
     );
 
   it("posts the chosen preset with the viewer's zone, locking the card", async () => {
@@ -240,7 +240,7 @@ describe("snoozing a task", () => {
     mock.onPost("/tasks/1/snooze").reply(200, {});
     renderCard(makeGhost(1, "20260303"));
 
-    await userEvent.click(screen.getByRole("button", { name: /Snooze task/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^Snooze/ }));
     await userEvent.click(screen.getByRole("menuitem", { name: "Next week" }));
 
     await waitFor(() => expect(posts()).toHaveLength(1));
@@ -262,10 +262,10 @@ describe("card actions", () => {
       screen.getByRole("button", { name: "Mark task as pending" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /Start task/ }),
+      screen.queryByRole("button", { name: /^Start/ }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /Snooze task/ }),
+      screen.queryByRole("button", { name: /^Snooze/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -295,7 +295,7 @@ describe("deleting a task", () => {
       screen.queryByRole("button", { name: "Open task: Write report" });
 
     await userEvent.click(
-      screen.getByRole("button", { name: "Delete task: Write report" }),
+      screen.getByRole("button", { name: /^Delete/ }),
     );
 
     expect(open()).not.toBeInTheDocument();
@@ -321,7 +321,7 @@ describe("deleting a task", () => {
     expect(await screen.findByText("Write report (open)")).toBeInTheDocument();
 
     await userEvent.click(
-      screen.getByRole("button", { name: "Delete task: Write report" }),
+      screen.getByRole("button", { name: /^Delete/ }),
     );
 
     await waitFor(() => expect(mock.history.delete).toHaveLength(1), {
@@ -342,7 +342,7 @@ describe("deleting a task", () => {
     mock.onPost("/tasks/1/restore").reply(500, { error: "Database is busy" });
     renderWithProviders(<TaskCard {...makeTask()} />);
     await userEvent.click(
-      screen.getByRole("button", { name: "Delete task: Write report" }),
+      screen.getByRole("button", { name: /^Delete/ }),
     );
 
     await userEvent.click(await screen.findByRole("button", { name: "Undo" }));

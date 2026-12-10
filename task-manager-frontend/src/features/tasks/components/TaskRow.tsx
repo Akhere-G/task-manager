@@ -10,7 +10,6 @@ import { useNavigate } from "react-router-dom";
 import { PopupModes, useTaskContext } from "../../../context/TaskContext";
 import LabelChips from "../../labels/LabelChips";
 import ProjectLabel from "../../projects/ProjectLabel";
-import { priorityRingClasses } from "../constants";
 import usePendingWrite from "../hooks/usePendingWrite";
 import useDeleteTask from "../hooks/useDeleteTask";
 import useSetIsCompleted from "../hooks/useSetIsCompleted";
@@ -18,6 +17,7 @@ import useSnoozeTask from "../hooks/useSnoozeTask";
 import { describeRecurrence } from "../recurrence";
 import type { SnoozePreset, Task } from "../types";
 import { taskTargetId } from "../utils";
+import CompleteBox from "./CompleteBox";
 import PriorityFlag from "./PriorityFlag";
 import SavingSpinner from "./SavingSpinner";
 import { SelectBox } from "./SelectBox";
@@ -69,16 +69,7 @@ export function TaskRow({
       className={`group relative flex min-h-12 items-center gap-3 border-b border-border px-2 py-2 transition-colors hover:bg-surface-muted/60 focus-within:bg-surface-muted/60 ${isCompleted ? "opacity-60" : ""}`}
     >
       <SelectBox task={task} />
-      <button
-        type="button"
-        onClick={complete}
-        disabled={isSaving}
-        title={isCompleted ? "Mark as pending" : "Mark as complete"}
-        aria-label={
-          isCompleted ? "Mark task as pending" : "Mark task as completed"
-        }
-        className={`h-5 w-5 shrink-0 cursor-pointer rounded-md border-2 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isCompleted ? "border-success bg-success" : priorityRingClasses[task.priority]}`}
-      />
+      <CompleteBox task={task} disabled={isSaving} onToggle={complete} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div
           className={`flex min-w-0 items-center gap-2 text-sm font-medium ${isCompleted ? "line-through" : ""}`}
@@ -115,7 +106,7 @@ export function TaskRow({
         </div>
       </div>
 
-      <TaskTime task={task} />
+      <TaskTime task={task} className="shrink-0 text-xs text-text-sub" />
 
       <div className={actionsClass}>
         {!isCompleted && (

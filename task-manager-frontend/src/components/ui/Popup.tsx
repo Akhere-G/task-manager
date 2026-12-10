@@ -8,6 +8,8 @@ interface PopupProps {
   handleConfirm?: () => void;
   confirmDisabled?: boolean;
   children: React.ReactNode;
+  lead?: React.ReactNode;
+  footer?: React.ReactNode;
   showCloseButton?: boolean;
   actionText?: string;
   sleek?: boolean;
@@ -20,6 +22,8 @@ export default function Popup({
   handleConfirm,
   confirmDisabled = false,
   children,
+  lead,
+  footer,
   showCloseButton = true,
   actionText = "Confirm",
   actionButtonVariant = "failure",
@@ -95,8 +99,12 @@ export default function Popup({
         onClick={(e) => e.stopPropagation()}
         className="card p-0 w-9/10 md:w-4/5 md:max-w-2xl max-h-9/10 overflow-y-scroll focus:outline-none"
       >
-        <header className="p-4 border-b flex justify-between items-center">
-          <h1 id={titleId} className="text-lg font-semibold">
+        <header className="p-4 border-b flex items-center gap-3">
+          {lead}
+          <h1
+            id={titleId}
+            className="min-w-0 flex-1 text-base font-semibold wrap-break-word"
+          >
             {title}
           </h1>
           <button
@@ -108,29 +116,35 @@ export default function Popup({
           </button>
         </header>
         <section className="p-4">{children}</section>
-        <footer
-          className={`gap-4 flex justify-end ${(showCloseButton || handleConfirm) && "p-4"}`}
-        >
-          {showCloseButton && (
-            <button
-              aria-label="Cancel"
-              className="btn-secondary"
-              onClick={close}
-            >
-              Cancel
-            </button>
-          )}
-          {handleConfirm && (
-            <button
-              aria-label={actionText ?? "Confirm"}
-              className={actionButtonClass}
-              onClick={handleConfirm}
-              disabled={confirmDisabled}
-            >
-              {actionText}
-            </button>
-          )}
-        </footer>
+        {footer ? (
+          <footer className="sticky bottom-0 border-t border-border bg-surface p-4">
+            {footer}
+          </footer>
+        ) : (
+          <footer
+            className={`gap-4 flex justify-end ${showCloseButton || handleConfirm ? "p-4" : ""}`}
+          >
+            {showCloseButton && (
+              <button
+                aria-label="Cancel"
+                className="btn-secondary"
+                onClick={close}
+              >
+                Cancel
+              </button>
+            )}
+            {handleConfirm && (
+              <button
+                aria-label={actionText ?? "Confirm"}
+                className={actionButtonClass}
+                onClick={handleConfirm}
+                disabled={confirmDisabled}
+              >
+                {actionText}
+              </button>
+            )}
+          </footer>
+        )}
       </section>
     </div>,
   );

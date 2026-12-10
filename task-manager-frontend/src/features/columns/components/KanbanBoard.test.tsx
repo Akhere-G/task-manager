@@ -81,13 +81,24 @@ function serveTasks(all: Task[]) {
   });
 }
 
+const roadmap = {
+  id: 7,
+  name: "Roadmap",
+  colour: "#2563eb",
+  parentId: null,
+  position: 0,
+};
+
+const sprint = { ...roadmap, id: 8, name: "Sprint", parentId: 7, position: 1 };
+
 const board = (boardTasks: Task[] = tasks) => {
   mock.onGet("/projects/7/columns").reply(200, { columns });
-  mock.onGet("/projects").reply(200, { projects: [] });
+  mock.onGet("/projects").reply(200, { projects: [roadmap, sprint] });
   mock.onGet("/labels").reply(200, { labels: [] });
   serveTasks(boardTasks);
   return renderWithProviders(
     <KanbanBoard projectId={7} filters={filters} search="" view="all" />,
+    { route: "/?project=7" },
   );
 };
 
@@ -108,6 +119,19 @@ describe("KanbanBoard", () => {
       await within(await region("In Progress")).findByText("Build"),
     ).toBeVisible();
     expect(await within(await region("Done")).findByText("Ship")).toBeVisible();
+  });
+
+  it("names the project only on cards from a sub-project of the board", async () => {
+    board([
+      makeTask({ id: 11, title: "Plan", projectId: 7, columnId: 1 }),
+      makeTask({ id: 12, title: "Nested", projectId: 8, columnId: 1 }),
+    ]);
+
+    const todo = await region("To Do");
+    await within(todo).findByText("Plan");
+
+    expect(await within(todo).findByText("Roadmap / Sprint")).toBeVisible();
+    expect(within(todo).queryByText("Roadmap")).not.toBeInTheDocument();
   });
 
   it("asks for ten tasks per column, not the whole board", async () => {
