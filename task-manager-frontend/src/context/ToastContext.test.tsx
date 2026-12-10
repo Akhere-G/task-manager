@@ -53,6 +53,21 @@ describe("ToastContext", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
+  it("keeps a toast with an action on screen long enough to use it", () => {
+    renderTrigger();
+
+    fireEvent.click(screen.getByText("with action"));
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
   it("runs the action and dismisses the toast when it is clicked", () => {
     const onUndo = renderTrigger();
 

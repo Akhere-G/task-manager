@@ -10,6 +10,7 @@ import {
 import { createPortal } from "react-dom";
 
 const TOAST_DISMISS_MS = 5000;
+const ACTION_TOAST_DISMISS_MS = 10_000;
 
 interface ToastAction {
   label: string;
@@ -42,7 +43,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (toast: Omit<Toast, "id">) => {
       const id = Date.now() + Math.random();
       setToasts((all) => [...all, { ...toast, id }]);
-      setTimeout(() => dismiss(id), TOAST_DISMISS_MS);
+      setTimeout(
+        () => dismiss(id),
+        toast.action ? ACTION_TOAST_DISMISS_MS : TOAST_DISMISS_MS,
+      );
     },
     [dismiss],
   );
