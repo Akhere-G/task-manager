@@ -25,10 +25,10 @@ test.describe("subtasks", () => {
       .getByRole("button", { name: /Break down task/ })
       .click();
     await page
-      .getByRole("button", { name: "Break down tasks into subtasks" })
+      .getByRole("button", { name: "Generate subtasks" })
       .click();
     await expect(page.getByText("Step 3")).toBeVisible();
-    await page.getByRole("button", { name: "Save all subtasks" }).click();
+    await page.getByRole("button", { name: "Save 3 subtasks" }).click();
 
     await expect(page).toHaveURL(/\/\?task=\d+/);
     const checklist = page.getByRole("region", { name: "Subtasks" });
