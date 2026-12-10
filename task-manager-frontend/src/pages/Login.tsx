@@ -1,6 +1,7 @@
 import { getRateLimitMessage } from "../utils/errors";
 import { useState } from "react";
-import { FormInput } from "../components/ui";
+import { FormInput, InlineError } from "../components/ui";
+import AuthPage from "../features/auth/components/AuthPage";
 import axios from "axios";
 import type { LoginUserInput } from "../features/auth/types";
 import { useAuthContext } from "../context/AuthContext";
@@ -90,7 +91,9 @@ export default function Login() {
       } else {
         setErrorMessages({
           ...errorMessages,
-          general: getRateLimitMessage(err) ?? "Sorry... Something went wrong.",
+          general:
+            getRateLimitMessage(err) ??
+            "Something went wrong. Please try again.",
         });
       }
     } finally {
@@ -99,69 +102,62 @@ export default function Login() {
   }
 
   return (
-    <div>
-      <div className="card">
-        <h1 className="text-3xl font-bold text-text-main transition-colors">
-          Login
-        </h1>
-        <p className="text-text-sub">Increase your productivity today</p>
-
-        <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
-          {typeof notice === "string" && (
-            <p
-              role="status"
-              className="mt-4 text-success bg-success/10 p-1 pl-4 rounded-md border-l-success border-l-4"
-            >
-              {notice}
-            </p>
-          )}
-          {errorMessages.general && (
-            <p className="mt-4 text-failure bg-failure/10 p-1 pl-4 rounded-md border-l-failure border-l-4">
-              {errorMessages.general}
-            </p>
-          )}
-          <FormInput
-            handleChange={handleChange}
-            label="Email"
-            name="email"
-            value={formData.email}
-            errorMessage={errorMessages.email}
-            type="email"
-            touched={touched.email}
-            handleBlur={handleBlur}
-          />
-          <FormInput
-            handleChange={handleChange}
-            label="Password"
-            name="password"
-            value={formData.password}
-            errorMessage={errorMessages.password}
-            type="password"
-            touched={touched.password}
-            handleBlur={handleBlur}
-          />
-          <Link
-            className="text-accent underline text-sm -mt-3"
-            to="/login/request-password-reset"
-            state={{ email: formData.email }}
+    <AuthPage title="Log in">
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        {typeof notice === "string" && (
+          <p
+            role="status"
+            className="mt-4 text-success bg-success/10 p-1 pl-4 rounded-md border-l-success border-l-4"
           >
-            Forgot Password?
-          </Link>
-          <button
-            aria-label="Login"
-            className="self-end btn-primary"
-            disabled={isLoading}
-          >
-            Login
-          </button>
-        </form>
-        <p className="mt-6 text-sm text-text-sub">
-          Just looking around?{" "}
-          <Link className="text-accent underline" to="/demo">
-            Try the demo
-          </Link>
-        </p>
-      </div>
-    </div>
+            {notice}
+          </p>
+        )}
+        {errorMessages.general && (
+          <InlineError>{errorMessages.general}</InlineError>
+        )}
+        <FormInput
+          handleChange={handleChange}
+          label="Email"
+          name="email"
+          value={formData.email}
+          errorMessage={errorMessages.email}
+          type="email"
+          touched={touched.email}
+          handleBlur={handleBlur}
+        />
+        <FormInput
+          handleChange={handleChange}
+          label="Password"
+          name="password"
+          value={formData.password}
+          errorMessage={errorMessages.password}
+          type="password"
+          touched={touched.password}
+          handleBlur={handleBlur}
+        />
+        <Link
+          className="text-link underline text-sm -mt-3"
+          to="/login/request-password-reset"
+          state={{ email: formData.email }}
+        >
+          Forgot password?
+        </Link>
+        <button className="btn-primary w-full" disabled={isLoading}>
+          Log in
+        </button>
+      </form>
+      <p className="text-sm text-text-sub">
+        New here?{" "}
+        <Link className="text-link underline" to="/register">
+          Create account
+        </Link>
+      </p>
+      <p className="text-sm text-text-sub">
+        Just looking around?{" "}
+        <Link className="text-link underline" to="/demo">
+          Try the demo
+        </Link>
+      </p>
+    </AuthPage>
   );
 }

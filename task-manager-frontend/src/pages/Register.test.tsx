@@ -22,17 +22,16 @@ describe("registration terms", () => {
     renderWithProviders(<Register />, { route: "/register", withAuth: true });
 
     const registerButton = await screen.findByRole("button", {
-      name: "Register",
+      name: "Create account",
     });
     expect(registerButton).toBeDisabled();
     expect(screen.getByRole("link", { name: "Terms of Use" })).toHaveAttribute(
       "href",
       "/terms",
     );
-    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
-      "href",
-      "/privacy",
-    );
+    expect(
+      screen.getByRole("link", { name: "Privacy Policy" }),
+    ).toHaveAttribute("href", "/privacy");
 
     await userEvent.type(screen.getByLabelText("First Name"), "Test");
     await userEvent.type(screen.getByLabelText("Last Name"), "User");

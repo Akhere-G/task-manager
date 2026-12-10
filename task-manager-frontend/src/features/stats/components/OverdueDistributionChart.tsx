@@ -7,9 +7,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { EmptyState, ErrorState, LoadingState } from "../../../components/ui";
+import { EmptyState, LoadingState } from "../../../components/ui";
 import { useBreakpoint } from "../../../hooks/useBreakpoint";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 import ChartToolTip from "./ChartToolTip";
 import type { OverdueDistributionData } from "../api";
 
@@ -32,10 +33,12 @@ export default function OverdueDistributionChart() {
     }
     return daysOverdue;
   }
-  const colors = ["#ffba08", "#f48c06", "#dc2f02", "#9d0208", "#6a040f"];
+  const colors = [35, 50, 65, 80, 100].map(
+    (strength) =>
+      `color-mix(in srgb, var(--color-failure) ${strength}%, var(--color-warning))`,
+  );
   if (isLoading) return <LoadingState />;
-  if (isError)
-    return <ErrorState error={isError ? "Could not load data." : ""} />;
+  if (isError) return <StatsError />;
 
   const chartData = overdueDistribution?.map((d, i) => ({
     ...d,

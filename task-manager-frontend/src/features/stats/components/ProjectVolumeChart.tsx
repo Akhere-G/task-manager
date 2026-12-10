@@ -1,8 +1,9 @@
-import { EmptyState, ErrorState, LoadingState } from "../../../components/ui";
+import { EmptyState, LoadingState } from "../../../components/ui";
 import { PieChart, Pie, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import useProjectColours from "../../projects/hooks/useProjectColours";
 import { useBreakpoint } from "../../../hooks/useBreakpoint";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 import type { ProjectVolumeData } from "../api";
 
 export default function ProjectVolumeChart() {
@@ -29,8 +30,7 @@ export default function ProjectVolumeChart() {
         <LoadingState />
       </div>
     );
-  if (isError)
-    return <ErrorState error={isError ? "Could not load data" : ""} />;
+  if (isError) return <StatsError />;
   if (chartData && chartData.length === 0) {
     return (
       <div>

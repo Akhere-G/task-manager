@@ -4,8 +4,10 @@ import {
   EmptyState,
   ErrorState,
   LoadingState,
+  PageHeader,
   Pagination,
 } from "../components/ui";
+import ProjectLabel from "../features/projects/ProjectLabel";
 import useRestoreTask from "../features/tasks/hooks/useRestoreTask";
 import useTrash from "../features/tasks/hooks/useTrash";
 import { daysUntilPurge, formatDateRelative } from "../features/tasks/utils";
@@ -32,21 +34,21 @@ export default function Trash() {
     content = <LoadingState loadMessage="Getting deleted tasks..." />;
   } else if (tasks.length > 0) {
     content = (
-      <ul className="flex flex-col gap-2">
+      <ul className="divide-y divide-border border-y border-border">
         {tasks.map((task) => (
-          <li
-            key={task.id}
-            className="card flex items-center justify-between gap-3"
-          >
-            <div className="flex flex-col min-w-0">
-              <span className="font-semibold truncate text-text-main">
+          <li key={task.id} className="flex flex-wrap items-center gap-3 py-3">
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate font-medium text-text-main">
                 {task.title}
               </span>
-              <span className="text-xs text-text-sub">
-                Deleted {formatDateRelative(task.deletedAt)} ·{" "}
-                {daysLeftLabel(task)}
+              <span className="flex flex-wrap gap-x-2 text-xs text-text-sub">
+                <ProjectLabel projectId={task.projectId} />
+                <span>Deleted {formatDateRelative(task.deletedAt)}</span>
               </span>
             </div>
+            <span className="text-xs tabular-nums text-text-sub">
+              {daysLeftLabel(task)}
+            </span>
             <button
               className="btn-secondary flex items-center gap-1.5"
               aria-label={`Restore task ${task.title}`}
@@ -62,15 +64,11 @@ export default function Trash() {
   }
 
   return (
-    <section className="flex flex-col gap-3 min-h-full">
-      <header className="card">
-        <h1 className="text-3xl font-bold text-text-main">
-          Trash ({data?.totalTasks ?? 0})
-        </h1>
-        <p className="text-text-sub">
-          Deleted tasks can be restored for 30 days.
-        </p>
-      </header>
+    <section className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-4">
+      <PageHeader title="Trash" count={data?.totalTasks ?? 0} />
+      <p className="text-sm text-text-sub">
+        Deleted tasks can be restored for 30 days.
+      </p>
       {content}
       <Pagination
         currentPage={page}

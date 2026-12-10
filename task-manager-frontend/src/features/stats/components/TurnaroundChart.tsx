@@ -8,8 +8,9 @@ import {
   BarChart,
   Bar,
 } from "recharts";
-import { EmptyState, ErrorState, LoadingState } from "../../../components/ui";
+import { EmptyState, LoadingState } from "../../../components/ui";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 import ChartToolTip from "./ChartToolTip";
 import type { Turnaround } from "../api";
 
@@ -23,7 +24,7 @@ export default function TurnaroundChart() {
   } = useGetStats<Turnaround[]>((stats) => stats.turnaround);
 
   if (isLoading) return <LoadingState />;
-  if (isError) return <ErrorState error="Could not load data." />;
+  if (isError) return <StatsError />;
   if (!turnaround || !turnaround.length)
     return <EmptyState searchMessage="No completed tasks." />;
 
@@ -72,7 +73,9 @@ export default function TurnaroundChart() {
               stroke: chartColor,
               strokeWidth: 1,
               strokeDasharray: "4 4",
-              fill: hasGoodTurnaround ? "#8f82" : "#f882",
+              fill: hasGoodTurnaround
+                ? "color-mix(in srgb, var(--color-success), transparent 50%)"
+                : "color-mix(in srgb, var(--color-failure), transparent 50%)",
             }}
             content={({ active, payload, label }) => {
               if (active && payload && payload.length) {

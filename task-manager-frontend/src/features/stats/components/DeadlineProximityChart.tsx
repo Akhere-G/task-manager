@@ -7,8 +7,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { EmptyState, ErrorState, LoadingState } from "../../../components/ui";
+import { EmptyState, LoadingState } from "../../../components/ui";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 import { capitalise } from "../../../utils/formators";
 import useProjectColours from "../../projects/hooks/useProjectColours";
 import ChartToolTip from "./ChartToolTip";
@@ -23,36 +24,14 @@ export default function DeadlineProximityChart() {
   } = useGetStats<DeadlineProximityData[]>((data) => data.deadlineProximity);
 
   const getBarColor = (score: number) => {
-    const positiveColors = [
-      "#d9f99d", // Lightest (0-3 days ahead)
-      "#86efac",
-      "#22c55e",
-      "#16a34a",
-      "#064e3b", // Darkest (30+ days ahead)
-    ];
-
-    const negativeColors = [
-      "#fca5a5", // Lightest (0-3 days overdue)
-      "#f87171",
-      "#ef4444",
-      "#dc2626",
-      "#991b1b", // Darkest (30+ days overdue)
-    ];
-
-    const absScore = Math.abs(score);
-    const palette = score >= 0 ? positiveColors : negativeColors;
-
-    // Assign intensity based on the absolute number of days
-    if (absScore <= 3) return palette[0];
-    if (absScore <= 7) return palette[1];
-    if (absScore <= 14) return palette[2];
-    if (absScore <= 30) return palette[3];
-    return palette[4];
+    const tone = score >= 0 ? "success" : "failure";
+    const days = Math.abs(score);
+    const strength = [3, 7, 14, 30].filter((limit) => days > limit).length;
+    return `color-mix(in srgb, var(--color-${tone}) ${40 + strength * 15}%, var(--color-surface))`;
   };
 
   if (isLoading) return <LoadingState />;
-  if (isError)
-    return <ErrorState error={isError ? "Could not load data." : ""} />;
+  if (isError) return <StatsError />;
 
   const chartData = deadlineProximity?.map((d) => ({
     ...d,

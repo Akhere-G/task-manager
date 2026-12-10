@@ -1,5 +1,5 @@
-import { ErrorState } from "../../../components/ui";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 
 export default function StatsOverview() {
   const { data, isLoading, isError } = useGetStats();
@@ -51,11 +51,10 @@ export default function StatsOverview() {
     }
   }
 
-  if (isError)
-    return <ErrorState error={isError ? "Could not load data" : ""} />;
+  if (isError) return <StatsError />;
 
   return (
-    <div className="flex flex-wrap gap-6">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border md:grid-cols-5">
       <StatCard
         isLoading={isLoading}
         title="Completion Rate"
@@ -101,17 +100,15 @@ function StatCard({
   isLoading: boolean;
 }) {
   return (
-    <div className="card flex-1 min-w-40 p-4 flex flex-col items-center justify-center text-center shadow-sm transition-all">
-      <h3 className="text-text-sub text-sm font-medium uppercase tracking-wider mb-2">
-        {title}
-      </h3>
+    <div className="flex flex-col gap-1 bg-surface p-4 last:col-span-2 md:last:col-span-1">
+      <h2 className="text-xs text-text-sub">{title}</h2>
       {isLoading ? (
-        <div className="h-10 w-24 bg-surface animate-pulse rounded-md" />
+        <div className="h-8 w-20 animate-pulse rounded-md bg-surface-muted" />
       ) : (
-        <div className="flex items-baseline gap-1">
-          <span className="text-text-main text-3xl font-bold">{subtext}</span>
-          {suffix && <span className="text-text-sub text-sm">{suffix}</span>}
-        </div>
+        <p className="flex items-baseline gap-1">
+          <span className="text-2xl font-semibold tabular-nums">{subtext}</span>
+          {suffix && <span className="text-xs text-text-sub">{suffix}</span>}
+        </p>
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { renderWithProviders } from "../../../test/render";
 import StatsOverview from "./StatsOverview";
@@ -68,5 +69,20 @@ describe("StatsOverview", () => {
     renderWithProviders(<StatsOverview />);
 
     expect(await screen.findByText("Could not load data")).toBeInTheDocument();
+  });
+
+  it("retries the stats request in place after a failure", async () => {
+    mock
+      .onGet("/stats/dashboard")
+      .replyOnce(500)
+      .onGet("/stats/dashboard")
+      .reply(200, stats());
+    renderWithProviders(<StatsOverview />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Try again" }),
+    );
+
+    expect(await screen.findByText("38")).toBeInTheDocument();
   });
 });

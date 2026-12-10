@@ -10,7 +10,7 @@ test("registers, signs out, and signs back in", async ({ page }) => {
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Confirm Password").fill(PASSWORD);
   await page.getByRole("checkbox", { name: /I agree to the/ }).check();
-  await page.getByRole("button", { name: "Register" }).click();
+  await page.getByRole("button", { name: "Create account" }).click();
 
   await expect(
     page.getByRole("heading", { level: 1, name: "All tasks" }),
@@ -23,7 +23,7 @@ test("registers, signs out, and signs back in", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Login" }).click();
+  await page.getByRole("button", { name: "Log in" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "All tasks" }),
   ).toBeVisible();

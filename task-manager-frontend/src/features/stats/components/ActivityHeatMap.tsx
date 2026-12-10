@@ -1,8 +1,9 @@
 import CalendarHeatmap from "react-calendar-heatmap";
-import { LoadingState, ErrorState, EmptyState } from "../../../components/ui";
+import { LoadingState, EmptyState } from "../../../components/ui";
 import { Tooltip } from "react-tooltip";
 import "react-calendar-heatmap/dist/styles.css";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 import type { ProductivityData } from "../api";
 
 interface HeatmapValueType {
@@ -23,8 +24,7 @@ export default function ActivityHeatmap() {
         <LoadingState />
       </div>
     );
-  if (isError)
-    return <ErrorState error={isError ? "Could not load data" : ""} />;
+  if (isError) return <StatsError />;
 
   const hasData = productivity && productivity.some((d) => d.tasks > 0);
 

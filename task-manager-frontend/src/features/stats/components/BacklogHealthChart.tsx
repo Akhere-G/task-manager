@@ -1,7 +1,8 @@
-import { EmptyState, ErrorState, LoadingState } from "../../../components/ui";
+import { EmptyState, LoadingState } from "../../../components/ui";
 import { PieChart, Pie, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { statusColors } from "../constants";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 import ChartToolTip from "./ChartToolTip";
 import type { BacklogHealthData } from "../api";
 
@@ -15,7 +16,7 @@ export default function BacklogHealthChart() {
   const total = backlogHealth?.reduce((acc, curr) => acc + curr.count, 0) || 1;
   const chartData = backlogHealth?.map((entry) => ({
     ...entry,
-    fill: statusColors[entry.status.toLowerCase()] || "#cbd5e1",
+    fill: statusColors[entry.status.toLowerCase()] || "var(--color-border)",
     percent: Math.round((entry.count * 100) / total),
   }));
 
@@ -25,8 +26,7 @@ export default function BacklogHealthChart() {
         <LoadingState />
       </div>
     );
-  if (isError)
-    return <ErrorState error={isError ? "Could not load data" : ""} />;
+  if (isError) return <StatsError />;
   if (backlogHealth && backlogHealth.length === 0) {
     return <EmptyState searchMessage="No tasks yet." />;
   }

@@ -7,10 +7,12 @@ import {
 } from "../utils";
 import useSubscribe from "../hooks/useSubscribe";
 import { trackEvent } from "../../../services/analytics";
+import { useToast } from "../../../context/ToastContext";
 
 export default function NotificationsPrompt() {
   const [showPrompt, setShowPrompt] = useState(false);
   const { mutateAsync: subscribe } = useSubscribe();
+  const { showError } = useToast();
 
   useEffect(() => {
     const initialiseNotifications = async () => {
@@ -34,13 +36,11 @@ export default function NotificationsPrompt() {
     try {
       const subscriptionData = await registerAndSubscribe();
       await subscribe(subscriptionData);
-      console.log("Successfully subscribed to notifications.");
-      // TODO: get toast
       trackEvent("notifications_prompt_responded", { result: "granted" });
       setShowPrompt(false);
     } catch {
       trackEvent("notifications_prompt_responded", { result: "failed" });
-      console.error("Could not subscribe.");
+      showError("Could not turn on notifications.");
     }
   };
 

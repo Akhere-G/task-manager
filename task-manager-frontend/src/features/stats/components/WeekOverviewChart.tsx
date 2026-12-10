@@ -11,7 +11,8 @@ import {
 } from "recharts";
 import { formatDate } from "date-fns";
 import useGetStats from "../hooks/useGetStats";
-import { EmptyState, ErrorState, LoadingState } from "../../../components/ui";
+import StatsError from "./StatsError";
+import { EmptyState, LoadingState } from "../../../components/ui";
 import { useBreakpoint } from "../../../hooks/useBreakpoint";
 import ChartToolTip from "./ChartToolTip";
 import type { WeekOverviewData } from "../api";
@@ -27,7 +28,7 @@ export default function WeekOverviewChart() {
   const isMobile = ["xs", "sm"].includes(breakpoint);
 
   if (isLoading) return <LoadingState />;
-  if (isError) return <ErrorState error="Could not load data." />;
+  if (isError) return <StatsError />;
   if (!weekOverview || weekOverview.length === 0) {
     return <EmptyState searchMessage="No tasks this week. Time to relax!" />;
   }
