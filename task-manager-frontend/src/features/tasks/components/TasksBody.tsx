@@ -76,10 +76,15 @@ export default function TasksBody({
         />
       );
     }
+    const emptyListMessage = projectId
+      ? "This project has no tasks yet."
+      : "You have no tasks yet.";
     return (
       <EmptyState
         searchMessage={
-          isInbox ? "Your inbox is empty. Capture something above." : "You have no tasks yet."
+          isInbox
+            ? "Your inbox is empty. Capture something above."
+            : emptyListMessage
         }
         action={{ label: "Add task", onClick: () => navigate("/addtask") }}
       />
