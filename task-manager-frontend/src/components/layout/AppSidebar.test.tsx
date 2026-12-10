@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -143,17 +143,20 @@ describe("AppSidebar navigation", () => {
     ["/", "All tasks", "Stats"],
     ["/stats", "Stats", "All tasks"],
     ["/trash", "Trash", "Settings"],
-  ])("on %s marks %s as the current page and not %s", async (route, current, other) => {
-    const nav = await setup(route);
+  ])(
+    "on %s marks %s as the current page and not %s",
+    async (route, current, other) => {
+      const nav = await setup(route);
 
-    expect(within(nav).getByRole("link", { name: current })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(
-      within(nav).getByRole("link", { name: other }),
-    ).not.toHaveAttribute("aria-current");
-  });
+      expect(within(nav).getByRole("link", { name: current })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      expect(
+        within(nav).getByRole("link", { name: other }),
+      ).not.toHaveAttribute("aria-current");
+    },
+  );
 
   it.each(["/?view=inbox", "/?project=1"])(
     "does not mark all tasks as the current page on %s",
@@ -369,6 +372,29 @@ describe("AppSidebar drawer", () => {
 
     expect(where()).toEqual({ pathname: "/", params: { project: "1" } });
     expect(openDrawer()).toBeNull();
+  });
+
+  it("closes when the window widens to the desktop layout", async () => {
+    const desktop = Object.assign(new EventTarget(), {
+      matches: false,
+      media: "",
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+    });
+    const matchMedia = vi.spyOn(window, "matchMedia").mockReturnValue(desktop);
+    await setup("/");
+    await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+
+    act(() => {
+      desktop.dispatchEvent(
+        Object.assign(new Event("change"), { matches: true }),
+      );
+    });
+
+    expect(openDrawer()).toBeNull();
+    expect(screen.getByTestId("location").closest("[inert]")).toBeNull();
+    matchMedia.mockRestore();
   });
 
   it("makes the app behind it inert while open and restores it on close", async () => {
