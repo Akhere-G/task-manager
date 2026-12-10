@@ -6,8 +6,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { EmptyState, ErrorState, LoadingState } from "../../../components/ui";
+import { EmptyState, LoadingState } from "../../../components/ui";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 import { useBreakpoint } from "../../../hooks/useBreakpoint";
 import ChartToolTip from "./ChartToolTip";
 import type { HourlyProductivityData } from "../api";
@@ -20,7 +21,7 @@ export default function HourlyProductivityChart() {
   const isSmallScreen = ["xs", "sm", "md"].includes(breakpoint);
 
   if (isLoading) return <LoadingState />;
-  if (isError) return <ErrorState error="Could not load data" />;
+  if (isError) return <StatsError />;
 
   const totalTasks = data?.reduce((acc, curr) => acc + curr.count, 0) ?? 0;
   const hasNoData = totalTasks === 0;

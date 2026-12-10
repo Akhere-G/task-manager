@@ -1,4 +1,4 @@
-import { EmptyState, ErrorState, LoadingState } from "../../../components/ui";
+import { EmptyState, LoadingState } from "../../../components/ui";
 import {
   CartesianGrid,
   Legend,
@@ -10,6 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 import ChartToolTip from "./ChartToolTip";
 import { format } from "date-fns";
 import type { ProductivityData } from "../api";
@@ -33,7 +34,7 @@ export default function ProductivityChart() {
   if (isError)
     return (
       <div className="flex justify-center items-center h-full">
-        <ErrorState error={isError ? "Could not load data" : ""} />
+        <StatsError />
       </div>
     );
   if (productivity && !hasData) {

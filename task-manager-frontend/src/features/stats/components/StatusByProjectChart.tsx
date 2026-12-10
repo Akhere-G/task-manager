@@ -10,10 +10,11 @@ import {
   Legend,
   type LegendPayload,
 } from "recharts";
-import { EmptyState, ErrorState, LoadingState } from "../../../components/ui";
+import { EmptyState, LoadingState } from "../../../components/ui";
 import { useBreakpoint } from "../../../hooks/useBreakpoint";
 import { statusColors } from "../constants";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 import useProjectColours from "../../projects/hooks/useProjectColours";
 import ChartToolTip from "./ChartToolTip";
 import type { ProjectVolumeData } from "../api";
@@ -65,7 +66,7 @@ export default function StatusByProjectChart() {
         <LoadingState />
       </div>
     );
-  if (isError) return <ErrorState error="Could not load data" />;
+  if (isError) return <StatsError />;
   if (!projectVolume || projectVolume.length === 0) {
     return <EmptyState searchMessage="No tasks found." />;
   }

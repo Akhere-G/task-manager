@@ -12,9 +12,10 @@ import {
   type DataKey,
 } from "recharts";
 import { formatDate } from "date-fns";
-import { LoadingState, ErrorState, EmptyState } from "../../../components/ui";
+import { LoadingState, EmptyState } from "../../../components/ui";
 import { useBreakpoint } from "../../../hooks/useBreakpoint";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 import useProjectColours from "../../projects/hooks/useProjectColours";
 import ChartToolTip from "./ChartToolTip";
 import type { DistributionTrendData } from "../api";
@@ -65,7 +66,7 @@ export default function DistributionTrendChart() {
   );
 
   if (isLoading) return <LoadingState />;
-  if (isError) return <ErrorState error="Could not load data." />;
+  if (isError) return <StatsError />;
   if (!data || data.length === 0 || hasNoData)
     return <EmptyState searchMessage="No tasks completed recently." />;
 
@@ -138,7 +139,7 @@ export default function DistributionTrendChart() {
             <span
               style={{
                 color: hiddenCategories.includes(String(entry.dataKey))
-                  ? "#94a3b8"
+                  ? "var(--color-text-sub)"
                   : "var(--color-text-main)",
               }}
             >

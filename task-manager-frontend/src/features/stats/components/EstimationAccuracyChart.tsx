@@ -10,8 +10,9 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { format, fromUnixTime } from "date-fns";
-import { EmptyState, ErrorState, LoadingState } from "../../../components/ui";
+import { EmptyState, LoadingState } from "../../../components/ui";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 import type {
   NameType,
   ValueType,
@@ -27,7 +28,7 @@ export default function EstimationAccuracyChart() {
   } = useGetStats<EstimationAccuracy[]>((stats) => stats.estimationAccuracy);
 
   if (isLoading) return <LoadingState />;
-  if (isError) return <ErrorState error="Could not load accuracy data." />;
+  if (isError) return <StatsError />;
   if (!accuracyData || !accuracyData.length)
     return <EmptyState searchMessage="No tasked completed recently." />;
 

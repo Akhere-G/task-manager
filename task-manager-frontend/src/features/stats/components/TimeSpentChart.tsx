@@ -1,4 +1,4 @@
-import { EmptyState, ErrorState, LoadingState } from "../../../components/ui";
+import { EmptyState, LoadingState } from "../../../components/ui";
 import {
   Bar,
   BarChart,
@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import useProjectColours from "../../projects/hooks/useProjectColours";
 import useGetStats from "../hooks/useGetStats";
+import StatsError from "./StatsError";
 import { capitalise } from "../../../utils/formators";
 import ChartToolTip from "./ChartToolTip";
 import type { TimeSpentData } from "../api";
@@ -28,8 +29,7 @@ export default function TimeSpentChart() {
         <LoadingState />
       </div>
     );
-  if (isError)
-    return <ErrorState error={isError ? "Could not load data." : ""} />;
+  if (isError) return <StatsError />;
 
   const chartData = timeSpent?.map((data) => ({
     ...data,
