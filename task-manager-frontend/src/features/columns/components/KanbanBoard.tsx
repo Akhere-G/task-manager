@@ -185,7 +185,7 @@ export default function KanbanBoard({
       >
         <div
           aria-label="Kanban board"
-          className="flex items-start gap-3 overflow-x-auto pb-4"
+          className="flex items-start gap-3.5 overflow-x-auto pb-4"
         >
           <UnassignedColumn
             projectId={projectId}

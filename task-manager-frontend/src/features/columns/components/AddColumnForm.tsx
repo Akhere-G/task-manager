@@ -14,17 +14,14 @@ export default function AddColumnForm({ projectId }: { projectId: number }) {
   };
 
   return (
-    <form
-      onSubmit={submit}
-      className="flex h-fit w-72 shrink-0 flex-col gap-2 rounded-xl border-2 border-dashed border-slate-200 p-3 dark:border-slate-800"
-    >
+    <form onSubmit={submit} className="flex w-34 shrink-0 flex-col gap-2">
       <input
         aria-label="New column name"
         value={name}
         maxLength={50}
         onChange={(event) => setName(event.target.value)}
         placeholder="New column"
-        className="rounded-lg border border-slate-300 bg-canvas px-2 py-1 text-sm text-text-main dark:border-slate-700"
+        className="field px-2 py-1 text-sm"
       />
       <button
         type="submit"

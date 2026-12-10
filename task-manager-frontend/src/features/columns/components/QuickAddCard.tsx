@@ -22,7 +22,7 @@ export default function QuickAddCard({
       <button
         type="button"
         onClick={() => setTitle("")}
-        className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-text-sub hover:bg-brand/10"
+        className="btn-ghost flex items-center gap-1 text-sm"
       >
         <Plus size={14} aria-hidden />
         Add task
@@ -58,7 +58,7 @@ export default function QuickAddCard({
         onChange={(event) => setTitle(event.target.value)}
         onKeyDown={(event) => event.key === "Escape" && setTitle(null)}
         placeholder="Task title"
-        className="rounded-lg border border-slate-300 bg-canvas px-2 py-1 text-sm text-text-main dark:border-slate-700"
+        className="field px-2 py-1 text-sm"
       />
       <span className="flex gap-2">
         <button
@@ -71,7 +71,7 @@ export default function QuickAddCard({
         <button
           type="button"
           onClick={() => setTitle(null)}
-          className="btn-secondary px-2 py-1 text-sm"
+          className="btn-ghost px-2 py-1 text-sm"
         >
           Cancel
         </button>

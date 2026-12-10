@@ -58,7 +58,12 @@ export function BoardTaskCard({
       </div>
 
       <div className="flex flex-col gap-1.5 pl-6.5">
-        {task.startAt && <TaskTime task={task} />}
+        {task.startAt && (
+          <TaskTime
+            task={task}
+            className="justify-between text-xs text-text-sub"
+          />
+        )}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-sub">
           {showProject && <ProjectLabel projectId={task.projectId} />}
           {task.isRepeating && (

@@ -12,7 +12,7 @@ export default function ColumnTitle({
   totalMinutes,
 }: ColumnTitleProps) {
   return (
-    <div className="min-w-0 flex-1">
+    <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
       <h2 className="text-sm font-semibold text-text-main wrap-break-word">
         {name}
       </h2>

@@ -65,11 +65,10 @@ export default function KanbanColumn({
       style={{
         transform: CSS.Translate.toString(transform),
         transition,
-        borderTopColor: column.colour,
       }}
-      className={`flex max-h-[75vh] min-w-64 flex-1 flex-col gap-2 rounded-lg border border-t-[3px] bg-surface-muted/50 pt-3 ${isDragging ? "opacity-50" : ""}`}
+      className={`flex max-h-[75vh] min-w-56 flex-1 flex-col gap-2 rounded-lg ${isDragging ? "opacity-50" : ""}`}
     >
-      <header className="flex items-center gap-2 px-3">
+      <header className="flex items-center gap-2 border-b pb-1.5">
         <button
           type="button"
           aria-label={`Drag column ${column.name}`}
@@ -108,12 +107,12 @@ export default function KanbanColumn({
         </button>
       </header>
       {showSettings && (
-        <div className="px-3">
+        <div>
           <ColumnSettings column={column} onDelete={onDelete} />
         </div>
       )}
       <ColumnCards {...feed} tasks={droppedTasks ?? feed.tasks} />
-      <div className="px-2 pb-2">
+      <div>
         <QuickAddCard
           projectId={column.projectId}
           columnId={column.id}
