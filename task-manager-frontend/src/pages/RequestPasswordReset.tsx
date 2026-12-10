@@ -1,6 +1,7 @@
 import { getRateLimitMessage } from "../utils/errors";
 import { useState } from "react";
-import { FormInput } from "../components/ui";
+import { FormInput, InlineError } from "../components/ui";
+import AuthPage from "../features/auth/components/AuthPage";
 import axios from "axios";
 import { Link, useLocation } from "react-router-dom";
 import { authService } from "../features/auth/api";
@@ -51,30 +52,25 @@ export default function RequestPasswordReset() {
   }
 
   return (
-    <div className="card">
-      <h1 className="text-3xl font-bold text-text-main">Forgot Password</h1>
-      <p className="text-text-sub mt-2">
+    <AuthPage title="Reset password">
+      <p className="text-sm text-text-sub">
         Enter your email address and we will send you a link to reset your
         password.
       </p>
 
       {success ? (
-        <div className="mt-6 p-4 bg-success/10 text-success rounded-md border-l-4 border-l-success">
+        <div className="p-4 bg-success/10 text-success rounded-md border-l-4 border-l-success">
           If an account exists for that email, you will receive a reset link
           shortly.
           <div className="mt-4">
-            <Link to="/login" className="text-accent underline">
-              Return to Login
+            <Link to="/login" className="text-link underline">
+              Back to log in
             </Link>
           </div>
         </div>
       ) : (
-        <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
-          {error && (
-            <p className="text-failure bg-failure/10 p-3 rounded-md border-l-4 border-l-failure">
-              {error}
-            </p>
-          )}
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+          {error && <InlineError>{error}</InlineError>}
           <FormInput
             handleChange={(e) => {
               setEmail(e.target.value);
@@ -87,15 +83,11 @@ export default function RequestPasswordReset() {
             touched={touched}
             handleBlur={() => setTouched(true)}
           />
-          <button
-            aria-label="Send reset link"
-            className="self-end btn-primary"
-            disabled={isLoading}
-          >
-            {isLoading ? "Sending..." : "Send Reset Link"}
+          <button className="btn-primary w-full" disabled={isLoading}>
+            {isLoading ? "Sending..." : "Send reset link"}
           </button>
         </form>
       )}
-    </div>
+    </AuthPage>
   );
 }

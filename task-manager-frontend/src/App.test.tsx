@@ -94,7 +94,7 @@ describe("route protection", () => {
       renderApp(path);
 
       expect(
-        await screen.findByRole("heading", { name: "Login" }),
+        await screen.findByRole("heading", { name: "Log in" }),
       ).toBeInTheDocument();
       expect(taskRequests()).toHaveLength(0);
     },
@@ -109,7 +109,7 @@ describe("route protection", () => {
       await screen.findByRole("heading", { name: "Your tasks" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Login" }),
+      screen.queryByRole("heading", { name: "Log in" }),
     ).not.toBeInTheDocument();
   });
 
@@ -122,7 +122,7 @@ describe("route protection", () => {
       await screen.findByRole("heading", { level: 1, name: /Visualise Your/ }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Login" }),
+      screen.queryByRole("heading", { name: "Log in" }),
     ).not.toBeInTheDocument();
   });
 
@@ -213,7 +213,7 @@ describe("signing in", () => {
   async function submitLogin(email: string, password: string) {
     await userEvent.type(await screen.findByLabelText("Email"), email);
     await userEvent.type(screen.getByLabelText("Password"), password);
-    await userEvent.click(screen.getByRole("button", { name: "Login" }));
+    await userEvent.click(screen.getByRole("button", { name: "Log in" }));
   }
 
   it("takes the user to their tasks after a successful login", async () => {
@@ -235,7 +235,7 @@ describe("signing in", () => {
       password: "Sturdy-pass9",
     });
     expect(
-      screen.queryByRole("heading", { name: "Login" }),
+      screen.queryByRole("heading", { name: "Log in" }),
     ).not.toBeInTheDocument();
   });
 
@@ -243,7 +243,7 @@ describe("signing in", () => {
     mock.onGet("/auth/me").reply(401);
 
     renderApp("/login");
-    await userEvent.click(await screen.findByRole("button", { name: "Login" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Log in" }));
 
     expect(await screen.findByText("Email is required.")).toBeInTheDocument();
     expect(screen.getByText("Password is required.")).toBeInTheDocument();
@@ -262,7 +262,7 @@ describe("signing in", () => {
     await submitLogin("user@example.com", "wrong-pass1");
 
     expect(await screen.findByText("Invalid credentials.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Login" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Log in" })).toBeInTheDocument();
   });
 
   it("shows a friendly message when the server is unavailable", async () => {
@@ -273,7 +273,7 @@ describe("signing in", () => {
     await submitLogin("user@example.com", "Sturdy-pass9");
 
     expect(
-      await screen.findByText("Sorry... Something went wrong."),
+      await screen.findByText("Something went wrong. Please try again."),
     ).toBeInTheDocument();
   });
 });
@@ -287,7 +287,7 @@ describe("a session that expires while using the app", () => {
     renderApp("/");
 
     expect(
-      await screen.findByRole("heading", { name: "Login" }),
+      await screen.findByRole("heading", { name: "Log in" }),
     ).toBeInTheDocument();
   });
 });

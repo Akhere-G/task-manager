@@ -51,7 +51,7 @@ const Footer = () => {
                 to="/login"
                 className="text-text-sub hover:text-brand transition-colors"
               >
-                Sign In
+                Log in
               </Link>
             </li>
             <li>

@@ -1,6 +1,7 @@
 import { getRateLimitMessage } from "../utils/errors";
 import { useState } from "react";
-import { FormInput } from "../components/ui";
+import { FormInput, InlineError } from "../components/ui";
+import AuthPage from "../features/auth/components/AuthPage";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { validateResetPassword } from "../features/auth/schemas";
 import axios from "axios";
@@ -95,7 +96,7 @@ export default function ResetPassword() {
       } else {
         setServerError(
           getRateLimitMessage(err) ??
-            "Failed to reset password. Sorry, something went wrong...",
+            "Failed to reset password. Something went wrong.",
         );
       }
     } finally {
@@ -104,17 +105,11 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="card">
-      <h1 className="text-3xl font-bold text-text-main">Set New Password</h1>
-
-      <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
-        {serverError && (
-          <p className="text-failure bg-failure/10 p-3 rounded-md border-l-4 border-l-failure">
-            {serverError}
-          </p>
-        )}
+    <AuthPage title="Choose a new password">
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        {serverError && <InlineError>{serverError}</InlineError>}
         <FormInput
-          label="New Password"
+          label="New password"
           name="password"
           type="password"
           value={formData.password}
@@ -133,14 +128,10 @@ export default function ResetPassword() {
           handleChange={handleChange}
           handleBlur={handleBlur}
         />
-        <button
-          aria-label="Update password"
-          className="btn-primary"
-          disabled={isLoading}
-        >
-          {isLoading ? "Updating..." : "Update Password"}
+        <button className="btn-primary w-full" disabled={isLoading}>
+          {isLoading ? "Updating..." : "Update password"}
         </button>
       </form>
-    </div>
+    </AuthPage>
   );
 }
