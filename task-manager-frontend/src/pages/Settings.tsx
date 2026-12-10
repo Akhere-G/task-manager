@@ -1,14 +1,5 @@
 import React from "react";
-import {
-  Moon,
-  Palette,
-  Database,
-  FolderTree,
-  Plug,
-  Tags,
-  ShieldCheck,
-  Timer,
-} from "lucide-react";
+import { InlineError, PageHeader, Toggle } from "../components/ui";
 import { PomodoroSettingsForm } from "../features/pomodoro/components/PomodoroSettingsForm";
 import { usePomodoroSettings } from "../features/pomodoro/usePomodoroSettings";
 import { useTheme } from "../features/users/ThemeContext";
@@ -150,73 +141,52 @@ export default function SettingsPage() {
     }
   };
   return (
-    <div className="grid grid-cols-1 gap-6">
-      <header className="card ">
-        <h1 className="text-3xl font-bold text-text-main">Settings</h1>
-        <p className="text-text-sub">Your preferences</p>
-      </header>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <PageHeader title="Settings" />
 
-      <SettingsCard
-        icon={<Palette className="text-brand" />}
-        title="Theme Selection"
-      >
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+      <SettingsGroup title="Theme">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {THEMES.map((t) => (
             <button
-              aria-label={`Set Theme to ${t.name}`}
+              type="button"
               key={t.name}
               onClick={() => setTheme(t.id)}
-              className={`py-2 rounded-lg border text-sm transition-all cursor-pointer ${
-                theme === t.id
-                  ? "border-brand bg-brand/10 font-bold text-brand"
-                  : "border-slate-200 hover:border-brand/50 dark:border-slate-700"
-              }`}
+              aria-pressed={theme === t.id}
+              className="flex cursor-pointer items-center gap-2 rounded-md border border-border p-2 text-left text-sm hover:bg-surface-muted aria-pressed:border-brand aria-pressed:bg-surface-muted aria-pressed:font-semibold"
             >
+              <span className={t.id} aria-hidden="true">
+                <span
+                  className={`block h-3 w-3 rounded-full ${t.id ? "bg-brand" : "bg-indigo-600"}`}
+                />
+              </span>
               {t.name}
             </button>
           ))}
         </div>
-      </SettingsCard>
-      <SettingsCard icon={<Moon className="text-brand" />} title="Appearance">
-        <div className="flex items-center justify-between">
-          <span className="text-text-main font-medium">Dark Mode</span>
-          <button
-            aria-label="Toggle dark mode"
-            onClick={toggleDarkMode}
-            className={`w-12 h-6 rounded-full transition-colors cursor-pointer relative ${
-              darkMode ? "bg-brand" : "bg-slate-300 dark:bg-slate-600"
-            }`}
-          >
-            <span
-              className={`absolute top-1 left-1 bg-white w-4 h-4 rounded-full transition-transform ${
-                darkMode ? "translate-x-6" : "translate-x-0"
-              }`}
-            />
-          </button>
+        <div className="flex justify-start">
+          <Toggle
+            checked={darkMode}
+            onChange={toggleDarkMode}
+            label="Dark mode"
+          />
         </div>
-      </SettingsCard>
-      <SettingsCard icon={<Timer className="text-brand" />} title="Pomodoro">
+      </SettingsGroup>
+      <SettingsGroup title="Focus timer">
         <PomodoroSettingsForm
           settings={pomodoroSettings}
           onChange={updatePomodoroSettings}
         />
-      </SettingsCard>
-      <SettingsCard
-        icon={<FolderTree className="text-brand" />}
-        title="Projects"
-      >
+      </SettingsGroup>
+      <SettingsGroup title="Projects">
         <ProjectSettings />
-      </SettingsCard>
-      <SettingsCard icon={<Tags className="text-brand" />} title="Labels">
+      </SettingsGroup>
+      <SettingsGroup title="Labels">
         <LabelSettings />
-      </SettingsCard>
-      <SettingsCard
-        icon={<ShieldCheck className="text-brand" />}
-        title="Privacy"
-      >
+      </SettingsGroup>
+      <SettingsGroup title="Privacy">
         <div className="flex gap-4 items-center justify-between">
           <div>
-            <h4 className="font-medium text-text-main">Cookie preferences</h4>
+            <h3 className="font-medium text-text-main">Cookie preferences</h3>
             <p className="text-sm text-text-sub">
               Analytics cookies are currently{" "}
               {preferences.analytics ? "on" : "off"}.
@@ -230,11 +200,11 @@ export default function SettingsPage() {
             Manage cookies
           </button>
         </div>
-      </SettingsCard>
-      <SettingsCard icon={<Database className="text-brand" />} title="Data">
+      </SettingsGroup>
+      <SettingsGroup title="Data">
         <div>
           <div className="flex gap-4 items-center justify-between">
-            <h4>Download your task data</h4>
+            <h3>Download your task data</h3>
             <button
               aria-label="Export data"
               onClick={exportData}
@@ -244,41 +214,29 @@ export default function SettingsPage() {
               Export
             </button>
           </div>
-          {isError && (
-            <p className="mt-2 text-failure bg-failure/10 p-1 pl-4 rounded-md border-l-failure border-l-4">
-              Could not export data.
-            </p>
-          )}
+          {isError && <InlineError>Could not export data.</InlineError>}
         </div>
-      </SettingsCard>
+      </SettingsGroup>
       {!user?.isDemo && (
-        <SettingsCard
-          icon={<Plug className="text-brand" />}
-          title="Connect Claude"
-        >
+        <SettingsGroup title="Connect Claude">
           <ApiTokenSettings />
-        </SettingsCard>
+        </SettingsGroup>
       )}
     </div>
   );
 }
 
-function SettingsCard({
-  icon,
+function SettingsGroup({
   title,
   children,
 }: {
-  icon: React.ReactNode;
   title: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="card">
-      <div className="flex items-center gap-2 mb-4 border-b border-slate-500 dark:border-slate-400 pb-3">
-        {icon}
-        <h3 className="text-lg font-bold text-text-main">{title}</h3>
-      </div>
-      {children}
-    </div>
+    <section className="grid gap-4 border-t border-border pt-6 md:grid-cols-[12rem_1fr]">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <div className="flex min-w-0 flex-col gap-4">{children}</div>
+    </section>
   );
 }

@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { mockApi } from "../test/api";
 import { renderWithProviders } from "../test/render";
@@ -22,6 +23,19 @@ function mockSettingsData(isDemo: boolean) {
 }
 
 describe("SettingsPage", () => {
+  it("marks the chosen theme and switches dark mode", async () => {
+    mockSettingsData(false);
+    renderWithProviders(<SettingsPage />, { withAuth: true });
+
+    const ocean = await screen.findByRole("button", { name: "Ocean Blue" });
+    await userEvent.click(ocean);
+    expect(ocean).toHaveAttribute("aria-pressed", "true");
+
+    const darkMode = screen.getByRole("switch", { name: "Dark mode" });
+    await userEvent.click(darkMode);
+    expect(darkMode).toBeChecked();
+  });
+
   it("offers to connect Claude", async () => {
     mockSettingsData(false);
     renderWithProviders(<SettingsPage />, { withAuth: true });
