@@ -30,7 +30,7 @@ export default function WeekOverviewChart() {
   if (isLoading) return <LoadingState />;
   if (isError) return <StatsError />;
   if (!weekOverview || weekOverview.length === 0) {
-    return <EmptyState searchMessage="No tasks this week. Time to relax!" />;
+    return <EmptyState searchMessage="No tasks this week." />;
   }
 
   return (

@@ -48,7 +48,7 @@ export default function OverdueDistributionChart() {
   }));
 
   if (chartData && chartData.length === 0) {
-    return <EmptyState searchMessage="No overdue tasks. Hooraay!" />;
+    return <EmptyState searchMessage="No overdue tasks." />;
   }
 
   return (
