@@ -15,8 +15,7 @@ test("registers, signs out, and signs back in", async ({ page }) => {
   await expect(page.getByText("No tasks found. Time to relax!")).toBeVisible();
 
   await page.getByRole("button", { name: "Maybe later" }).click();
-  await page.getByRole("button", { name: "Account Menu" }).click();
-  await page.locator('button[aria-label="Logout"]:visible').click();
+  await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login/);
 
   await page.goto("/login");

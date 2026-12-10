@@ -4,6 +4,8 @@ import {
   CATEGORY_PAGE_SIZE,
   buildCategoryFilter,
   buildCategoryParams,
+  inboxParams,
+  projectParams,
   type CategoryQuery,
   type TaskFilters,
 } from "./taskParams";
@@ -59,5 +61,34 @@ describe("buildCategoryFilter", () => {
     for (const name of ["page", "limit", "sort_by", "order"]) {
       expect(filter).not.toHaveProperty(name);
     }
+  });
+});
+
+describe("inboxParams", () => {
+  it("opens the inbox, drops the project and keeps the other params", () => {
+    const current = new URLSearchParams("project=3&label=2&layout=calendar");
+
+    const next = inboxParams(current);
+
+    expect(Object.fromEntries(next)).toEqual({
+      view: "inbox",
+      label: "2",
+      layout: "calendar",
+    });
+    expect(current.get("project")).toBe("3");
+  });
+});
+
+describe("projectParams", () => {
+  it("selects the project, leaves the inbox and keeps the other params", () => {
+    const next = projectParams(new URLSearchParams("view=inbox&label=2"), "7");
+
+    expect(Object.fromEntries(next)).toEqual({ project: "7", label: "2" });
+  });
+
+  it("clears the project for all projects", () => {
+    const next = projectParams(new URLSearchParams("project=3&priority=1"), "");
+
+    expect(Object.fromEntries(next)).toEqual({ priority: "1" });
   });
 });

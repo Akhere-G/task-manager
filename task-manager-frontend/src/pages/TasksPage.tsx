@@ -8,7 +8,6 @@ import { BulkActionBar } from "../features/tasks/components/BulkActionBar";
 import TasksBody from "../features/tasks/components/TasksBody";
 import QuickCapture from "../features/tasks/components/QuickCapture";
 import TaskPopups from "../features/tasks/components/TaskPopups";
-import TasksSidebar from "../features/tasks/components/TasksSidebar";
 import { useTasks } from "../features/tasks/hooks/useTasks";
 import { SelectionProvider } from "../features/tasks/selection/SelectionProvider";
 
@@ -24,8 +23,6 @@ export default function TasksPage() {
     search,
     view,
     layout,
-    selectInbox,
-    selectProject,
     selectLayout,
     resetFilters,
     updateFilters,
@@ -72,16 +69,8 @@ export default function TasksPage() {
           sortable={!isCalendar && !isKanban}
           canFilterCompleted={!["list", "kanban"].includes(layout)}
         />
-        <div className="grid grid-cols-[auto_1fr] items-start gap-3 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-x-6">
-          <div className="md:row-span-2 md:self-baseline">
-            <TasksSidebar
-              view={view}
-              project={filters.project}
-              onSelectInbox={selectInbox}
-              onSelectProject={selectProject}
-            />
-          </div>
-          <div className="mr-2 overflow-y-scroll max-w-full justify-self-end md:mr-0 md:col-start-2 md:row-start-1 md:self-baseline">
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="mr-2 max-w-full self-end overflow-x-auto md:mr-0">
             <LayoutToggle
               layout={layout}
               hasProject={projectId !== null}
@@ -90,11 +79,11 @@ export default function TasksPage() {
               <DailyBrief />
             </LayoutToggle>
           </div>
-          <div className="col-span-2 flex min-w-0 flex-col gap-3 md:col-span-1 md:col-start-2 md:row-start-1 md:translate-y-12 md:pb-12">
+          <div className="flex min-w-0 flex-col gap-3 md:pb-12">
             {view === "inbox" && <QuickCapture />}
 
             <section
-              className={`transition-opacity duration-150 -row-start-1 ${isStale ? "opacity-75" : "opacity-100"}`}
+              className={`transition-opacity duration-150 ${isStale ? "opacity-75" : "opacity-100"}`}
             >
               {content}
             </section>

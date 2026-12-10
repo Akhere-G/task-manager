@@ -121,3 +121,21 @@ export const buildCategoryFilter = (query: CategoryQuery) => {
   }
   return Object.fromEntries(queryParams);
 };
+
+export const inboxParams = (current: URLSearchParams) => {
+  const next = new URLSearchParams(current);
+  next.set("view", "inbox");
+  next.delete("project");
+  return next;
+};
+
+export const projectParams = (current: URLSearchParams, projectId: string) => {
+  const next = new URLSearchParams(current);
+  next.delete("view");
+  if (projectId) {
+    next.set("project", projectId);
+  } else {
+    next.delete("project");
+  }
+  return next;
+};

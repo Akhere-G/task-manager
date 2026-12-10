@@ -65,46 +65,6 @@ describe("inbox and projects", () => {
     expect(lastRequestParams().has("view")).toBe(false);
   });
 
-  it("clears the project filter when the inbox is selected", async () => {
-    mock.onGet(/\/tasks/).reply(200, emptyPage);
-    const { result } = renderHookWithProviders(() => useTasks(), {
-      route: "/?project=4",
-    });
-    await waitFor(() => expect(mock.history.get).toHaveLength(1));
-    expect(lastRequestParams().get("project")).toBe("4");
-
-    act(() => result.current.selectInbox());
-
-    await waitFor(() => expect(lastRequestParams().get("view")).toBe("inbox"));
-    expect(lastRequestParams().has("project")).toBe(false);
-  });
-
-  it("leaves the inbox when a project is selected", async () => {
-    mock.onGet(/\/tasks/).reply(200, emptyPage);
-    const { result } = renderHookWithProviders(() => useTasks(), {
-      route: "/?view=inbox",
-    });
-    await waitFor(() => expect(mock.history.get).toHaveLength(1));
-
-    act(() => result.current.selectProject("7"));
-
-    await waitFor(() => expect(lastRequestParams().get("project")).toBe("7"));
-    expect(lastRequestParams().has("view")).toBe(false);
-    expect(result.current.view).toBe("all");
-  });
-
-  it("selecting all projects clears the project filter", async () => {
-    mock.onGet(/\/tasks/).reply(200, emptyPage);
-    const { result } = renderHookWithProviders(() => useTasks(), {
-      route: "/?project=4",
-    });
-    await waitFor(() => expect(mock.history.get).toHaveLength(1));
-
-    act(() => result.current.selectProject(""));
-
-    await waitFor(() => expect(lastRequestParams().has("project")).toBe(false));
-  });
-
   it("loads the visible range and no view in the calendar layout", async () => {
     mock.onGet(/\/tasks/).reply(200, emptyPage);
 

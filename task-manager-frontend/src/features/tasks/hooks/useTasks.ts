@@ -154,27 +154,6 @@ export const useTasks = ({ enabled = true }: UseTasksProps = {}) => {
     setSearchParams(params);
   };
 
-  const selectInbox = () => {
-    trackEvent("tasks_view_selected", { view: "inbox" });
-    const next = new URLSearchParams(searchParams);
-    next.set("view", "inbox");
-    next.delete("project");
-    setSearchParams(next);
-  };
-
-  // Choosing a project, or all of them, leaves the inbox.
-  const selectProject = (projectId: string) => {
-    trackEvent("tasks_filtered", { filter: "project" });
-    const next = new URLSearchParams(searchParams);
-    next.delete("view");
-    if (projectId) {
-      next.set("project", projectId);
-    } else {
-      next.delete("project");
-    }
-    setSearchParams(next);
-  };
-
   const selectLayout = (nextLayout: TaskLayout) => {
     const next = new URLSearchParams(searchParams);
     next.set("layout", nextLayout);
@@ -198,8 +177,6 @@ export const useTasks = ({ enabled = true }: UseTasksProps = {}) => {
     search: deferredSearch,
     view,
     layout,
-    selectInbox,
-    selectProject,
     selectLayout,
     updateFilters,
     isStale,

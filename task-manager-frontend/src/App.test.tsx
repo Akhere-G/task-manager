@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Suspense } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -58,6 +58,7 @@ beforeEach(() => {
     .reply(200, { tasks: [], totalTasks: 0, totalPages: 1, currentPage: 1 });
   mock.onGet("/ai/daily-brief").reply(200, { brief: "" });
   mock.onGet("/stats/dashboard").reply(200, {});
+  mock.onGet("/projects").reply(200, { projects: [] });
 });
 
 function renderApp(path: string) {
@@ -125,12 +126,86 @@ describe("route protection", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows a not-found page for unknown routes", async () => {
+  it("shows a not-found page with a way back to the tasks", async () => {
     mock.onGet("/auth/me").reply(401);
 
     renderApp("/no/such/page");
 
-    expect(await screen.findByText("Page Not Found")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Page not found" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("That address doesn't exist.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Go to tasks" })).toHaveAttribute(
+      "href",
+      "/",
+    );
+  });
+});
+
+describe("navigation", () => {
+  it("gives a signed-in user the sidebar instead of the top navigation", async () => {
+    mock.onGet("/auth/me").reply(200, { user });
+
+    renderApp("/");
+
+    const sidebar = (
+      await screen.findAllByRole("navigation", { name: "Main" })
+    )[0];
+    expect(
+      within(sidebar).getByRole("link", { name: "Add task" }),
+    ).toBeInTheDocument();
+    expect(
+      within(sidebar).getByRole("button", { name: "Log out" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open menu" })).toBeInTheDocument();
+    for (const name of ["Create account", "Log in", "Try demo", "Tasks"]) {
+      expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
+    }
+    expect(
+      screen.queryByRole("button", { name: "Account Menu" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the sidebar on the pages of a signed-in user", async () => {
+    mock.onGet("/auth/me").reply(200, { user });
+
+    renderApp("/about");
+
+    const sidebar = (
+      await screen.findAllByRole("navigation", { name: "Main" })
+    )[0];
+    expect(within(sidebar).getByRole("link", { name: "About" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("gives a signed-out visitor the header with the account links", async () => {
+    mock.onGet("/auth/me").reply(401);
+
+    renderApp("/about");
+
+    const header = await screen.findByRole("banner");
+    for (const name of [
+      "About",
+      "Contact",
+      "Create account",
+      "Log in",
+      "Try demo",
+    ]) {
+      expect(within(header).getByRole("link", { name })).toBeInTheDocument();
+    }
+    for (const name of ["Register", "Login"]) {
+      expect(
+        within(header).queryByRole("link", { name }),
+      ).not.toBeInTheDocument();
+    }
+    expect(
+      screen.queryByRole("navigation", { name: "Main" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Open menu" }),
+    ).not.toBeInTheDocument();
   });
 });
 
