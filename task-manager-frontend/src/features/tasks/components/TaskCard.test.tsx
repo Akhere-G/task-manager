@@ -58,6 +58,12 @@ describe("TaskCard title", () => {
     expect(screen.getByTestId("popup")).toHaveTextContent("Closed:none");
   });
 
+  it("previews a long description without splitting an emoji", () => {
+    renderCard({ description: `${"a".repeat(99)}🎉 and the rest` });
+
+    expect(screen.getByText(`${"a".repeat(99)}🎉...`)).toBeInTheDocument();
+  });
+
   it("completes a repeating occurrence through its series", async () => {
     mock.onPatch("/tasks/5").reply(200, {});
     renderCard(makeGhost(5, "20260303", { title: "Water plants" }));
