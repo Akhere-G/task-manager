@@ -1,9 +1,14 @@
 import { useNavigate, useParams } from "react-router-dom";
 import useGetTask from "../features/tasks/hooks/useGetTask";
-import { EmptyState, ErrorState, LoadingState } from "../components/ui";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  PageHeader,
+} from "../components/ui";
 import { isAxiosError } from "axios";
-import { Clock, Repeat } from "lucide-react";
-import { useEffect } from "react";
+import { Repeat, Settings } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
   formatDateRange,
   formatDateRelative,
@@ -17,10 +22,9 @@ import { sessionCount } from "../features/pomodoro/plan";
 import { clearSession } from "../features/pomodoro/session";
 import { usePomodoroSettings } from "../features/pomodoro/usePomodoroSettings";
 
-const DEFAULT_FOCUS_MINUTES = 25;
-
 export default function Pomodoro() {
   const { settings, updateSettings } = usePomodoroSettings();
+  const [showSettings, setShowSettings] = useState(false);
 
   const navigate = useNavigate();
 
@@ -66,10 +70,6 @@ export default function Pomodoro() {
   if (isCompleted) return null;
   const isOverdue = !isCompleted && !!endAt && new Date(endAt) < new Date();
 
-  const duration = taskMinutes(task) || DEFAULT_FOCUS_MINUTES;
-
-  const dateStr = formatDateRange(startAt, endAt);
-
   const completeTask = async () => {
     if (!(await setIsCompleted(id, true, task))) return;
     clearSession(id);
@@ -77,68 +77,51 @@ export default function Pomodoro() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="card">
-        <h1 className="text-3xl font-semibold transition-colors">Pomodoro Mode</h1>
-        <p className="text-text-sub">
-          Boost focus and complete long tasks easier.
+    <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+      <PageHeader
+        title="Focus"
+        actions={
+          <button
+            type="button"
+            aria-expanded={showSettings}
+            onClick={() => setShowSettings((open) => !open)}
+            className="btn-ghost flex items-center gap-2 text-sm"
+          >
+            <Settings size={16} aria-hidden="true" />
+            Timer settings
+          </button>
+        }
+      />
+      <div className="flex flex-col items-center gap-1 text-center">
+        <p className="flex flex-wrap justify-center gap-x-3 text-sm text-text-sub">
+          <ProjectLabel projectId={projectId} />
+          <time className={isOverdue ? "font-semibold text-failure" : ""}>
+            {formatDateRange(startAt, endAt)}
+          </time>
         </p>
-      </header>
-      <div className="flex gap-6 flex-col lg:flex-row">
-        <div className="card overflow-hidden lg:flex-1/2 p-0 flex flex-col gap-2">
-          <header className="p-4 flex justify-between items-center bg-brand text-text-main">
-            <h2 className="flex gap-2 font-semibold truncate text-text-inverse ">
-              <span className="truncate">{title}</span>
-            </h2>
-            <span className="text-xs font-mono shrink-0 bg-white/20 px-2 py-0.5 rounded">
-              {duration}m
+        <h2 className="text-xl font-semibold">{title}</h2>
+        {description && <p className="text-sm text-text-sub">{description}</p>}
+        {isRepeating && (
+          <p className="flex items-center gap-2 text-sm text-text-sub">
+            <Repeat size={14} aria-hidden="true" />
+            <span>
+              {describeRecurrence(task)}
+              {repeatUntil && ` until ${formatDateRelative(repeatUntil)}`}
             </span>
-          </header>
-          <div className="px-4 pb-4">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-brand">
-              <ProjectLabel projectId={projectId} />
-            </span>
-            <p>{description}</p>
-          </div>
-          {isRepeating && (
-            <div className="flex gap-2 items-center justify-end text-sm text-text-sub ">
-              <Repeat className="w-4 h-4" />
-              <p className="uppercase tracking-widest text-[12px] pr-4">
-                {describeRecurrence(task)}
-                {repeatUntil && (
-                  <span> until {formatDateRelative(repeatUntil)}</span>
-                )}
-              </p>
-            </div>
-          )}
-          <footer className="p-4 mt-auto border-t border-slate-100 dark:border-slate-800 bg-surface-muted  rounded-b-md flex justify-between items-center">
-            <div className="flex items-center gap-2 text-text-sub">
-              <Clock className="w-4 h-4" />
-              <time
-                className={`text-xs font-medium ${isOverdue ? "text-failure font-bold" : ""}`}
-              >
-                {dateStr}
-              </time>
-            </div>
-          </footer>
-        </div>
-        <div className="card lg:flex-1/2 flex flex-col gap-4">
-          <h2 className="text-2xl">Start Pomodoro Mode</h2>
-          <PomodoroTimer
-            key={id}
-            taskId={id}
-            taskTitle={title}
-            settings={settings}
-            totalSessions={sessionCount(
-              taskMinutes(task),
-              settings.workMinutes,
-            )}
-            onSettingsChange={updateSettings}
-            onCompleteTask={completeTask}
-            isCompleting={isCompleting}
-          />
-        </div>
+          </p>
+        )}
       </div>
+      <PomodoroTimer
+        key={id}
+        taskId={id}
+        taskTitle={title}
+        settings={settings}
+        totalSessions={sessionCount(taskMinutes(task), settings.workMinutes)}
+        showSettings={showSettings}
+        onSettingsChange={updateSettings}
+        onCompleteTask={completeTask}
+        isCompleting={isCompleting}
+      />
     </div>
   );
 }
