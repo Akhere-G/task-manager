@@ -310,9 +310,7 @@
   .btn-primary,
   .btn-secondary,
   .btn-ghost,
-  .btn-failure,
-  .btn-success,
-  .btn-warning {
+  .btn-failure {
     @apply py-1.5 px-3 rounded-md cursor-pointer transition-all disabled:cursor-not-allowed disabled:opacity-50;
   }
 
@@ -330,14 +328,6 @@
 
   .btn-failure {
     @apply text-text-inverse bg-failure font-bold enabled:hover:brightness-110;
-  }
-
-  .btn-success {
-    @apply text-text-inverse bg-success font-bold enabled:hover:brightness-110;
-  }
-
-  .btn-warning {
-    @apply text-text-inverse bg-warning font-bold enabled:hover:brightness-110;
   }
 
   .field {
