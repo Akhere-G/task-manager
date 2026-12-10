@@ -44,7 +44,8 @@ test.describe("task management", () => {
   });
 
   test("the toast after adding a task opens its details", async ({ page }) => {
-    await page.goto("/addtask");
+    await page.goto("/");
+    await page.getByRole("link", { name: "Add task", exact: true }).click();
     await page.getByLabel("Title").fill("Renew passport");
     await page.getByRole("button", { name: "Add task", exact: true }).click();
 
