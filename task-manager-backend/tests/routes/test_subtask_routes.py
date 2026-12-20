@@ -66,7 +66,7 @@ def test_list_rows_carry_the_subtask_counts(
     parent = add_task(session, task_payload)
     other = add_task(session, task_payload, title="other")
     first, _second = add_subtasks(session, parent["id"], "a", "b")
-    session.patch(f"/api/tasks/{first['id']}", json={"isCompleted": True})
+    session.patch(f"/api/tasks/{first['id']}", json={"status": "Done"})
 
     rows = {t["id"]: t for t in session.get("/api/tasks").get_json()["tasks"]}
 
@@ -118,7 +118,7 @@ def test_completing_a_parent_completes_its_open_subtasks(
     parent = add_task(session, task_payload)
     add_subtasks(session, parent["id"], "a", "b")
 
-    session.patch(f"/api/tasks/{parent['id']}", json={"isCompleted": True})
+    session.patch(f"/api/tasks/{parent['id']}", json={"status": "Done"})
 
     subtasks = get_task(session, parent["id"])["subtasks"]
     assert all(s["isCompleted"] for s in subtasks)
@@ -130,11 +130,11 @@ def test_rolling_a_repeating_parent_resets_its_subtasks(
 ) -> None:
     parent = add_task(session, task_payload, repeatBy="daily")
     first = add_subtasks(session, parent["id"], "a", "b")[0]
-    session.patch(f"/api/tasks/{first['id']}", json={"isCompleted": True})
+    session.patch(f"/api/tasks/{first['id']}", json={"status": "Done"})
 
     done = session.patch(
         f"/api/tasks/{parent['id']}",
-        json={"isCompleted": True, "completedAt": "2026-03-02 10:30:00"},
+        json={"status": "Done", "completedAt": "2026-03-02 10:30:00"},
     )
 
     assert done.status_code == 200
@@ -200,7 +200,7 @@ def test_put_replaces_all_subtasks(
 ) -> None:
     parent = add_task(session, task_payload)
     first, _second = add_subtasks(session, parent["id"], "old a", "old b")
-    session.patch(f"/api/tasks/{first['id']}", json={"isCompleted": True})
+    session.patch(f"/api/tasks/{first['id']}", json={"status": "Done"})
 
     status, body = put_subtasks(session, parent["id"], "new a", "new b", "new c")
 

@@ -9,7 +9,7 @@ import type { TaskLayout } from "../views";
 
 interface LayoutToggleProps {
   layout: TaskLayout;
-  hasProject: boolean;
+  hasBoard: boolean;
   onSelect: (layout: TaskLayout) => void;
 }
 
@@ -23,10 +23,10 @@ const BOARD_OPTION = { value: "kanban", label: "Board", Icon: Columns3 } as cons
 
 export default function LayoutToggle({
   layout,
-  hasProject,
+  hasBoard,
   onSelect,
 }: LayoutToggleProps) {
-  const options = hasProject ? [...OPTIONS, BOARD_OPTION] : OPTIONS;
+  const options = hasBoard ? [...OPTIONS, BOARD_OPTION] : OPTIONS;
 
   return (
     <div

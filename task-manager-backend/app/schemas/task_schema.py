@@ -15,6 +15,7 @@ from marshmallow_sqlalchemy import auto_field
 
 from app.constants import (
     MAX_BULK_TASKS,
+    MAX_COLUMN_NAME_LENGTH,
     MAX_LABEL_NAME_LENGTH,
     MAX_LABELS_PER_TASK,
     MAX_PAGE_SIZE,
@@ -26,6 +27,7 @@ from app.constants import (
     REPEAT_FREQUENCIES,
     REPEAT_INTERVAL_LIMITS,
     TRASH_RETENTION_DAYS,
+    BuiltinStatus,
 )
 from app.models import Task
 from app.services.task_query import TaskQuery
@@ -72,6 +74,9 @@ def _validate_query_zone(zone_name: str) -> None:
 def _validate_zone(zone_name: str | None) -> None:
     if not is_valid_zone(zone_name):
         raise ValidationError("Repeat time zone is not a valid time zone.")
+
+
+RETIRED_WRITE_FIELDS = frozenset({"isCompleted", "columnId"})
 
 
 class SubtaskSchema(CamelSchema):
@@ -155,7 +160,6 @@ class TaskSchema(CamelAutoSchema):
     )
     description = StrippedString(allow_none=True)
     project_id = fields.Integer(strict=True, allow_none=True)
-    column_id = fields.Integer(strict=True, allow_none=True)
     label_ids = fields.List(
         fields.Integer(strict=True),
         validate=validate.Length(
@@ -191,7 +195,14 @@ class TaskSchema(CamelAutoSchema):
     start_at = UtcDateTime(allow_none=True)
     end_at = UtcDateTime(allow_none=True)
     created_at = UtcDateTime()
-    is_completed = fields.Boolean(**STRICT_BOOL)  # type: ignore
+    status = fields.String(
+        validate=validate.Length(
+            min=1,
+            max=MAX_COLUMN_NAME_LENGTH,
+            error=f"Status must be 1 to {MAX_COLUMN_NAME_LENGTH} characters.",
+        )
+    )
+    is_completed = fields.Boolean(dump_only=True)
     completed_at = UtcDateTime(allow_none=True)
     is_repeating = fields.Boolean(**STRICT_BOOL)  # type: ignore
     repeat_by = fields.String(
@@ -212,6 +223,15 @@ class TaskSchema(CamelAutoSchema):
             for k, v in data.items()
             if not (k == "createdAt" and v is None)
         }
+
+    @validates_schema(pass_original=True)
+    def reject_retired_fields(
+        self, data: dict[str, Any], original_data: dict[str, Any], **kwargs: Any
+    ) -> None:
+        if retired := RETIRED_WRITE_FIELDS & original_data.keys():
+            raise ValidationError(
+                {name: ["Set status instead."] for name in sorted(retired)}
+            )
 
     @validates_schema
     def validate_project_choice(self, data: dict[str, Any], **kwargs: Any) -> None:
@@ -276,9 +296,9 @@ class TaskSchema(CamelAutoSchema):
         if data.get("description") == "":
             data["description"] = None
         if not self.partial:
-            data.setdefault("is_completed", False)
-        if "is_completed" in data:
-            if not data["is_completed"]:
+            data.setdefault("status", BuiltinStatus.TO_DO)
+        if "status" in data:
+            if data["status"] != BuiltinStatus.DONE:
                 data["completed_at"] = None
             elif not self.partial:
                 data["completed_at"] = data.get("completed_at") or utc_now()
@@ -336,8 +356,7 @@ class TaskListQuerySchema(Schema):
         unknown = EXCLUDE
 
     project = fields.Integer(validate=validate.Range(min=1))
-    column = fields.Integer(validate=validate.Range(min=1))
-    unassigned = fields.Boolean(load_default=False)
+    status = fields.String()
     label = fields.String()
     view = fields.String(validate=validate.OneOf(TASK_VIEWS))
     group = fields.String(validate=validate.OneOf(TASK_GROUPS))
@@ -393,19 +412,6 @@ class TaskListQuerySchema(Schema):
             )
 
     @validates_schema
-    def validate_column(self, data: dict[str, Any], **kwargs: Any) -> None:
-        if "column" not in data and not data["unassigned"]:
-            return
-        if "column" in data and data["unassigned"]:
-            raise ValidationError(
-                "column and unassigned cannot be combined.", field_name="column"
-            )
-        if "project" not in data:
-            raise ValidationError(
-                "A column filter needs a project.", field_name="column"
-            )
-
-    @validates_schema
     def validate_label(self, data: dict[str, Any], **kwargs: Any) -> None:
         if "label" in data and _parse_ids(data["label"]) is None:
             raise ValidationError(
@@ -449,9 +455,9 @@ class BulkTargetSchema(CamelSchema):
         query = data.get("filter")
         if query is None:
             return
-        if not (query.group or query.priority or query.column or query.unassigned):
+        if not (query.group or query.priority or query.status):
             raise ValidationError(
-                "A bulk filter needs a group, priority, column or unassigned.",
+                "A bulk filter needs a group, priority or status.",
                 field_name="filter",
             )
 
@@ -479,7 +485,7 @@ class BulkPrioritySchema(BulkTargetSchema):
 
 
 class BulkMoveSchema(BulkTargetSchema):
-    column_id = fields.Integer(required=True, strict=True, allow_none=True)
+    status = fields.String(required=True)
 
 
 class TrashedTaskSchema(TaskSchema):

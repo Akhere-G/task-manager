@@ -14,9 +14,7 @@ const column = (id: number): ProjectColumn => ({
   id,
   projectId: 7,
   name: `col${id}`,
-  status: "pending",
   colour: "#000000",
-  onDrop: "nothing",
   position: id,
 });
 
@@ -44,11 +42,14 @@ const pages = (...pageTasks: Task[][]): InfiniteData<GetTaskResult> => ({
 });
 
 describe("columnCategoryParams", () => {
-  it("names a column or the unassigned bucket of a project", () => {
-    expect(columnCategoryParams(7, 3)).toEqual({ project: "7", column: "3" });
-    expect(columnCategoryParams(7, null)).toEqual({
+  it("names one status of a project or of the inbox", () => {
+    expect(columnCategoryParams(7, "Review")).toEqual({
       project: "7",
-      unassigned: "true",
+      status: "Review",
+    });
+    expect(columnCategoryParams(null, "To Do")).toEqual({
+      view: "inbox",
+      status: "To Do",
     });
   });
 });
@@ -59,11 +60,8 @@ describe("readBoardGroups", () => {
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
-    const seed = (
-      columnId: number | null,
-      data: InfiniteData<GetTaskResult>,
-    ) => {
-      const params = columnCategoryParams(7, columnId);
+    const seed = (status: string, data: InfiniteData<GetTaskResult>) => {
+      const params = columnCategoryParams(7, status);
       queryClient.setQueryData(
         [
           "tasks",
@@ -88,14 +86,12 @@ describe("readBoardGroups", () => {
         { wrapper },
       );
     };
-    seed(null, pages([makeTask({ id: 1 })]));
-    seed(10, pages([makeTask({ id: 2 })], [makeTask({ id: 3 })]));
+    seed("col10", pages([makeTask({ id: 2 })], [makeTask({ id: 3 })]));
 
     const groups = readBoardGroups(queryClient, 7, [column(10), column(20)]);
 
-    expect([...groups.keys()]).toEqual([null, 10, 20]);
-    expect(groups.get(null)?.map((task) => task.id)).toEqual([1]);
-    expect(groups.get(10)?.map((task) => task.id)).toEqual([2, 3]);
-    expect(groups.get(20)).toEqual([]);
+    expect([...groups.keys()]).toEqual(["col10", "col20"]);
+    expect(groups.get("col10")?.map((task) => task.id)).toEqual([2, 3]);
+    expect(groups.get("col20")).toEqual([]);
   });
 });

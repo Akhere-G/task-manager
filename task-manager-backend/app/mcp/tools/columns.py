@@ -13,10 +13,9 @@ from app.schemas.column_schema import (
     ColumnUpdateSchema,
 )
 from app.schemas.task_schema import TaskSchema
-from app.services.board_service import move_task_to_column
+from app.services.board_service import delete_column, move_task_to_status
 from app.services.column_service import (
     create_column,
-    delete_column,
     list_columns,
     reorder_columns,
     update_column,
@@ -61,21 +60,19 @@ def _reorder_columns(user_id: int, data: dict[str, Any]) -> dict[str, Any]:
 
 
 def _delete_column(user_id: int, data: dict[str, Any]) -> dict[str, Any]:
-    delete_column(user_id, data["id"], data["move_to_id"])
+    delete_column(user_id, data["id"], data.get("move_to_id"))
     return {"id": data["id"], "message": "Deleted"}
 
 
 def _move_task_to_column(user_id: int, data: dict[str, Any]) -> dict[str, Any]:
     task_id = data["id"]
-    task = move_task_to_column(
+    move_task_to_status(
         user_id,
         task_id,
-        data["column_id"],
+        data["status"],
         data.get("after_id"),
         data.get("before_id"),
     )
-    if task.is_deleted:
-        return {"id": task_id, "deleted": True}
     return TaskSchema().dump(get_task(user_id, task_id))
 
 
@@ -86,7 +83,7 @@ COLUMN_TOOLS = (
         description=(
             "List the kanban columns of a project in board order. Every project "
             "starts with To Do, In Progress and Done. Inbox tasks have no project "
-            "and so no columns. A task's column is its columnId."
+            "and use those three. A task's column is the one named by its status."
         ),
         input=ProjectColumnsSchema,
         scope=TokenScope.READ,
@@ -96,9 +93,8 @@ COLUMN_TOOLS = (
         name="create_column",
         title="Create a column",
         description=(
-            "Add a column at the end of a project's board. onDrop is what dropping "
-            "a task on it does: nothing, complete, uncomplete or delete (moves the "
-            "task to the trash). Names are unique within the project, ignoring case."
+            "Add a column at the end of a project's board. Names are unique within "
+            "the project, ignoring case."
         ),
         input=NewColumnSchema,
         scope=TokenScope.WRITE,
@@ -108,8 +104,9 @@ COLUMN_TOOLS = (
         name="update_column",
         title="Update a column",
         description=(
-            "Rename, recolour or change the status or onDrop of a column. Only the "
-            "fields given change. Use reorder_columns to change its position."
+            "Rename or recolour a column. Only the fields given change. Renaming "
+            "changes the status of its tasks to match; To Do and Done cannot be "
+            "renamed. Use reorder_columns to change its position."
         ),
         input=ColumnUpdateSchema,
         takes_id=True,
@@ -133,9 +130,11 @@ COLUMN_TOOLS = (
         name="delete_column",
         title="Delete a column",
         description=(
-            "Permanently delete a column. Its tasks are kept and moved to the column "
-            "moveToId (in the same project), or left unassigned when moveToId is "
-            "null. This cannot be undone. Confirm with the user before calling."
+            "Permanently delete a column. Give exactly one of moveToId, a column in "
+            "the same project that takes its tasks, or trashTasks true, which "
+            "moves every task in the column to the trash. To Do and Done cannot "
+            "be deleted. This cannot be undone. Confirm the column and what "
+            "happens to its tasks with the user before calling."
         ),
         input=ColumnDeleteSchema,
         takes_id=True,
@@ -147,12 +146,10 @@ COLUMN_TOOLS = (
         name="move_task_to_column",
         title="Move a task to a column",
         description=(
-            "Move a task (id) to a column of its project, or to Unassigned with "
-            "columnId null. afterId or beforeId place it next to another task in "
-            "that column. The column's onDrop also runs: complete marks the task "
-            "done, uncomplete reopens it, and delete moves it to the trash, in "
-            "which case the result is {id, deleted: true}. Inbox tasks and "
-            "subtasks cannot be moved."
+            "Move a task (id) to the column named status: one of its project's "
+            "columns, or To Do, In Progress or Done for an inbox task. Done "
+            "completes it. afterId or beforeId place it next to another task in "
+            "that column. Subtasks cannot be moved."
         ),
         input=BoardMoveSchema,
         takes_id=True,

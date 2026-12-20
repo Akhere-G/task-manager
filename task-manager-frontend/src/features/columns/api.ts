@@ -1,8 +1,11 @@
 import apiClient from "../../services/api";
 import type { Task } from "../tasks/types";
-import type { BoardMoveInput, ColumnInput, ProjectColumn } from "./types";
-
-export type BoardMoveResult = Task | { id: number; deleted: true };
+import type {
+  BoardMoveInput,
+  ColumnInput,
+  DeleteChoice,
+  ProjectColumn,
+} from "./types";
 
 export const columnService = {
   getAll: async (projectId: number): Promise<ProjectColumn[]> => {
@@ -41,14 +44,11 @@ export const columnService = {
     );
     return response.data.columns;
   },
-  delete: async (id: number, moveToId: number | null) => {
-    await apiClient.delete(`/columns/${id}`, { data: { moveToId } });
+  delete: async (id: number, choice: DeleteChoice) => {
+    await apiClient.delete(`/columns/${id}`, { data: choice });
   },
-  moveTask: async (
-    taskId: number,
-    input: BoardMoveInput,
-  ): Promise<BoardMoveResult> => {
-    const response = await apiClient.post<BoardMoveResult>(
+  moveTask: async (taskId: number, input: BoardMoveInput): Promise<Task> => {
+    const response = await apiClient.post<Task>(
       `/tasks/${taskId}/board-move`,
       input,
     );

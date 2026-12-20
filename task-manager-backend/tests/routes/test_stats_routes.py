@@ -35,7 +35,7 @@ def test_estimate_timestamp_is_utc_whatever_the_server_time_zone(
     assert created.status_code == 201
     updated = session.patch(
         f"/api/tasks/{created.get_json()['id']}",
-        json={"isCompleted": True, "completedAt": fmt(done)},
+        json={"status": "Done", "completedAt": fmt(done)},
     )
     assert updated.status_code == 200
 
@@ -99,7 +99,7 @@ def test_history_is_aggregated_per_day_hour_and_project(
         add_tasks(
             title="t",
             project_id=projects[project],
-            is_completed=True,
+            status="Done",
             completed_at=done,
             start_at=done - timedelta(minutes=minutes),
             end_at=done,
@@ -187,7 +187,7 @@ def test_dashboard_aggregates_in_the_database(
     for _ in range(30):
         add_tasks(
             title="t",
-            is_completed=True,
+            status="Done",
             completed_at=now,
             start_at=now - timedelta(hours=1),
             end_at=now,
@@ -239,7 +239,7 @@ def test_a_child_projects_tasks_count_towards_its_top_level_project(
         add_tasks(
             title="done",
             project_id=project_id,
-            is_completed=True,
+            status="Done",
             completed_at=now,
             start_at=now - timedelta(minutes=30),
             end_at=now,
@@ -260,7 +260,7 @@ def test_tasks_without_a_project_are_counted_as_inbox(
     now = utc_now().replace(microsecond=0)
     add_tasks(
         title="loose",
-        is_completed=True,
+        status="Done",
         completed_at=now,
         start_at=now - timedelta(minutes=30),
         end_at=now,
@@ -286,7 +286,7 @@ def test_the_week_trend_shows_the_top_eight_projects_and_groups_the_rest(
             add_tasks(
                 title="done",
                 project_id=project_id,
-                is_completed=True,
+                status="Done",
                 completed_at=now,
                 start_at=now - timedelta(minutes=30),
                 end_at=now,

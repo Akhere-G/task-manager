@@ -23,7 +23,7 @@ def group_clause(
     if group is None:
         return None
     now = now or utc_now()
-    is_open = Task.is_completed.is_(False)
+    is_open = ~Task.is_completed
     tomorrow = start_of_tomorrow(zone_name, now)
     if group == "overdue":
         return and_(is_open, Task.end_at < now)
@@ -33,4 +33,4 @@ def group_clause(
         return and_(is_open, Task.end_at >= tomorrow)
     if group == "undated":
         return and_(is_open, Task.end_at.is_(None))
-    return Task.is_completed.is_(True)
+    return Task.is_completed

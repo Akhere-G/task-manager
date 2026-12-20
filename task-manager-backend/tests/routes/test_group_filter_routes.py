@@ -52,7 +52,7 @@ def week_of_tasks(session: FlaskClient) -> FlaskClient:
     add_dated(session, "Far away", now + timedelta(days=90))
     add_undated(session, "Someday")
     done = add_dated(session, "Finished", now - 5 * HOUR)
-    session.patch(f"/api/tasks/{done}", json={"isCompleted": True})
+    session.patch(f"/api/tasks/{done}", json={"status": "Done"})
     return session
 
 

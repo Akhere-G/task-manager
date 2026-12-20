@@ -1,9 +1,8 @@
 from typing import Any
 
-from marshmallow import fields, validate
+from marshmallow import ValidationError, fields, validate, validates_schema
 
-from app.constants import MAX_COLUMN_NAME_LENGTH, MAX_COLUMN_STATUS_LENGTH
-from app.models import OnDrop
+from app.constants import MAX_COLUMN_NAME_LENGTH
 
 from .base import CamelSchema
 from .fields import StrippedString
@@ -22,17 +21,9 @@ class ColumnSchema(CamelSchema):
         ),
         error_messages={"required": "Name is required."},
     )
-    status = StrippedString(
-        validate=validate.Length(
-            min=1,
-            max=MAX_COLUMN_STATUS_LENGTH,
-            error=f"Status must be 1 to {MAX_COLUMN_STATUS_LENGTH} characters.",
-        ),
-    )
     colour = fields.String(
         validate=validate.Regexp(COLOUR_PATTERN, error="Colour must look like #1a2b3c.")
     )
-    on_drop = fields.Enum(OnDrop, by_value=True)
     position = fields.Integer(dump_only=True)
 
 
@@ -50,15 +41,19 @@ class ColumnOrderSchema(CamelSchema):
 
 
 class ColumnDeleteSchema(CamelSchema):
-    move_to_id = fields.Integer(
-        required=True,
-        strict=True,
-        allow_none=True,
-        error_messages={"required": "Choose a column for its tasks."},
-    )
+    move_to_id = fields.Integer(strict=True)
+    trash_tasks = fields.Boolean(truthy={True}, falsy={False})
+
+    @validates_schema
+    def validate_one_choice(self, data: dict[str, Any], **kwargs: Any) -> None:
+        if ("move_to_id" in data) == data.get("trash_tasks", False):
+            raise ValidationError(
+                "Choose a column for its tasks, or trash them.",
+                field_name="move_to_id",
+            )
 
 
 class BoardMoveSchema(CamelSchema):
-    column_id = fields.Integer(required=True, strict=True, allow_none=True)
+    status = fields.String(required=True)
     after_id = fields.Integer(strict=True, allow_none=True)
     before_id = fields.Integer(strict=True, allow_none=True)

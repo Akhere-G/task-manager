@@ -14,9 +14,10 @@ from sqlalchemy import (
     Text,
     func,
 )
+from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.constants import DEFAULT_PRIORITY
+from app.constants import DEFAULT_PRIORITY, MAX_COLUMN_NAME_LENGTH, BuiltinStatus
 from app.database import Base
 from app.utils.search import search_document
 
@@ -35,7 +36,11 @@ class Task(Base):
     priority: Mapped[int] = mapped_column(
         SmallInteger, default=DEFAULT_PRIORITY, server_default=str(DEFAULT_PRIORITY)
     )
-    is_completed: Mapped[bool] = mapped_column(server_default="false", nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(MAX_COLUMN_NAME_LENGTH),
+        default=BuiltinStatus.TO_DO,
+        server_default=BuiltinStatus.TO_DO,
+    )
     start_at: Mapped[datetime | None] = mapped_column(TIMESTAMP, nullable=True)
     end_at: Mapped[datetime | None] = mapped_column(TIMESTAMP, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -54,9 +59,6 @@ class Task(Base):
     project_id: Mapped[int | None] = mapped_column(
         ForeignKey("projects.id", ondelete="SET NULL", name="fk_tasks_project_id")
     )
-    column_id: Mapped[int | None] = mapped_column(
-        ForeignKey("project_columns.id", ondelete="SET NULL", name="fk_tasks_column_id")
-    )
     is_deleted: Mapped[bool] = mapped_column(default=False, server_default="false")
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime)
     parent_id: Mapped[int | None] = mapped_column(
@@ -68,6 +70,10 @@ class Task(Base):
         ForeignKey("users.id", ondelete="CASCADE", name="fk_user")
     )
 
+    @hybrid_property
+    def is_completed(self) -> bool:
+        return self.status == BuiltinStatus.DONE
+
     __table_args__ = (
         Index(
             "idx_tasks_search",
@@ -75,15 +81,15 @@ class Task(Base):
             postgresql_using="gin",
         ),
         Index("idx_tasks_user_end_at", "user_id", "end_at"),
-        Index("idx_tasks_user_completed", "user_id", "is_completed", "completed_at"),
+        Index("idx_tasks_user_status", "user_id", "status", "completed_at"),
         Index("idx_tasks_user_project", "user_id", "project_id"),
         Index("idx_tasks_parent", "parent_id", "position"),
         Index("idx_tasks_user_order", "user_id", "sort_order"),
         Index(
-            "idx_tasks_user_column_order",
+            "idx_tasks_user_status_order",
             "user_id",
             "project_id",
-            "column_id",
+            "status",
             "sort_order",
         ),
         Index("idx_tasks_user_priority_order", "user_id", "priority", "sort_order"),

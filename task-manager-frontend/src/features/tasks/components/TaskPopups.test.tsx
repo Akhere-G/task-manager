@@ -270,7 +270,7 @@ describe("task details dialog", () => {
 
     await waitFor(() => expect(mock.history.patch).toHaveLength(1));
     expect(JSON.parse(mock.history.patch[0].data)).toMatchObject({
-      isCompleted: true,
+      status: "Done",
     });
     await waitFor(() =>
       expect(dialog.getByRole("button", { name: "Delete" })).toBeDisabled(),

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { refreshTasksAndStats } from "../../tasks/hooks/refreshTasksAndStats";
 import { columnService } from "../api";
-import type { ColumnInput, ProjectColumn } from "../types";
+import type { ColumnInput, DeleteChoice, ProjectColumn } from "../types";
 import { columnsKey } from "./useColumns";
 
 export function useCreateColumn(projectId: number) {
@@ -17,29 +18,36 @@ export function useUpdateColumn(projectId: number) {
   return useMutation({
     mutationFn: ({ id, input }: { id: number; input: Partial<ColumnInput> }) =>
       columnService.update(id, input),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: columnsKey(projectId) }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: columnsKey(projectId) });
+      await queryClient.invalidateQueries({ queryKey: ["tasks"] });
+    },
   });
 }
 
 export function useDeleteColumn(projectId: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, moveToId }: { id: number; moveToId: number | null }) =>
-      columnService.delete(id, moveToId),
+    mutationFn: ({ id, choice }: { id: number; choice: DeleteChoice }) =>
+      columnService.delete(id, choice),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: columnsKey(projectId) });
-      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      refreshTasksAndStats(queryClient);
     },
   });
 }
 
-export function useReorderColumns(projectId: number) {
+interface ReorderRequest {
+  projectId: number;
+  columnIds: number[];
+}
+
+export function useReorderColumns() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (columnIds: number[]) =>
+    mutationFn: ({ projectId, columnIds }: ReorderRequest) =>
       columnService.reorder(projectId, columnIds),
-    onMutate: (columnIds) => {
+    onMutate: ({ projectId, columnIds }) => {
       const key = columnsKey(projectId);
       const before = queryClient.getQueryData<ProjectColumn[]>(key);
       queryClient.setQueryData<ProjectColumn[]>(
@@ -52,9 +60,9 @@ export function useReorderColumns(projectId: number) {
       );
       return { before };
     },
-    onError: (_error, _ids, context) =>
+    onError: (_error, { projectId }, context) =>
       queryClient.setQueryData(columnsKey(projectId), context?.before),
-    onSettled: () =>
+    onSettled: (_data, _error, { projectId }) =>
       queryClient.invalidateQueries({ queryKey: columnsKey(projectId) }),
   });
 }

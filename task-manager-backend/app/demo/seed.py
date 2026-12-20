@@ -14,7 +14,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 from werkzeug.security import generate_password_hash
 
-from app.constants import DEFAULT_COLUMNS, DEFAULT_PRIORITY
+from app.constants import DEFAULT_PRIORITY, BuiltinStatus
 from app.database import SessionLocal, engine
 from app.demo import DEMO_USER_EMAIL
 from app.models import (
@@ -22,14 +22,13 @@ from app.models import (
     Label,
     Notification,
     NotificationSubscription,
-    OnDrop,
     PasswordReset,
     Project,
-    ProjectColumn,
     RefreshToken,
     Task,
     User,
 )
+from app.services.column_service import default_columns
 from app.utils.dates import as_aware_utc, as_naive_utc, utc_now
 from app.utils.recurrence import default_days, previous_occurrence
 
@@ -128,7 +127,7 @@ def build_history(
                     **common,
                     start_at=h_start,
                     end_at=h_start + length,
-                    is_completed=True,
+                    status=BuiltinStatus.DONE,
                     completed_at=done,
                 )
             )
@@ -169,7 +168,7 @@ def build_series(
             if created
             else history[0].completed_at,
             completed_at=resolve_time(done, now, tz) if done else None,
-            is_completed=bool(done),
+            status=BuiltinStatus.DONE if done else BuiltinStatus.TO_DO,
             **repeat_columns(item.get("repeat"), start, tz_name, now),
         )
         yield task, history, item["category"]
@@ -191,29 +190,12 @@ PROJECT_COLOURS = {
 }
 
 
-def create_columns(session: Session, project_id: int) -> dict[str, int]:
-    """Adds the starter board columns and returns their ids by status."""
-    columns = {}
-    for position, (name, status, colour, on_drop) in enumerate(DEFAULT_COLUMNS):
-        column = ProjectColumn(
-            project_id=project_id,
-            name=name,
-            status=status,
-            colour=colour,
-            on_drop=OnDrop(on_drop),
-            position=position,
-        )
-        session.add(column)
-        session.flush()
-        columns[status] = column.id
-    return columns
-
-
-def board_status(task: Task, open_index: int) -> str:
-    """Spreads open tasks across To Do and In Progress; finished ones are Done."""
+def board_status(task: Task, open_index: int) -> BuiltinStatus:
     if task.is_completed:
-        return "done"
-    return "in_progress" if open_index % 3 == 0 else "pending"
+        return BuiltinStatus.DONE
+    if open_index % 3 == 0:
+        return BuiltinStatus.IN_PROGRESS
+    return BuiltinStatus.TO_DO
 
 
 def create_projects(
@@ -272,7 +254,7 @@ def reset_demo_account(now: datetime | None = None) -> int:
         )
 
         projects = create_projects(session, user.id, {item[2] for item in series})
-        board = create_columns(session, projects[BOARD_CATEGORY])
+        session.add_all(default_columns(projects[BOARD_CATEGORY]))
 
         count = 0
         open_on_board = 0
@@ -280,7 +262,7 @@ def reset_demo_account(now: datetime | None = None) -> int:
             task.user_id = user.id
             task.project_id = projects[category]
             if category == BOARD_CATEGORY:
-                task.column_id = board[board_status(task, open_on_board)]
+                task.status = board_status(task, open_on_board)
                 open_on_board += not task.is_completed
             session.add(task)
             session.flush()
@@ -288,8 +270,6 @@ def reset_demo_account(now: datetime | None = None) -> int:
             for past in history:
                 past.user_id, past.series_id = user.id, task.id
                 past.project_id = projects[category]
-                if category == BOARD_CATEGORY:
-                    past.column_id = board["done"]
             session.add_all(history)
             count += 1 + len(history)
 

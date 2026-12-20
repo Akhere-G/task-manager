@@ -3,6 +3,7 @@ from typing import Any
 
 from sqlalchemy import case, delete, func, select, update
 
+from app.constants import BuiltinStatus
 from app.database import db
 from app.exceptions import SubtaskParentInvalid, TaskNotFound
 from app.models import Task
@@ -122,8 +123,8 @@ def reorder_subtasks(user_id: int, parent_id: int, ids: list[int]) -> list[Task]
 def complete_open_subtasks(parent: Task) -> None:
     db.session.execute(
         update(Task)
-        .where(Task.parent_id == parent.id, Task.is_completed.is_(False))
-        .values(is_completed=True, completed_at=utc_now())
+        .where(Task.parent_id == parent.id, ~Task.is_completed)
+        .values(status=BuiltinStatus.DONE, completed_at=utc_now())
     )
 
 
@@ -131,7 +132,7 @@ def reset_subtasks(parent: Task) -> None:
     db.session.execute(
         update(Task)
         .where(Task.parent_id == parent.id)
-        .values(is_completed=False, completed_at=None)
+        .values(status=BuiltinStatus.TO_DO, completed_at=None)
     )
 
 

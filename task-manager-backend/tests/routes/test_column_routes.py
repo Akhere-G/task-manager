@@ -30,38 +30,33 @@ def add_task(session: FlaskClient, project_id: int, title: str, **extra: Any) ->
     return response.get_json()
 
 
-def drop(session: FlaskClient, task_id: int, column_id: int, **body: Any) -> Any:
+def drop(session: FlaskClient, task_id: int, status: str, **body: Any) -> Any:
     return session.post(
-        f"/api/tasks/{task_id}/board-move", json={"columnId": column_id, **body}
+        f"/api/tasks/{task_id}/board-move", json={"status": status, **body}
     )
 
 
 def test_a_new_project_gets_the_default_columns(session: FlaskClient) -> None:
     columns = columns_of(session, add_project(session))
 
-    assert [(c["name"], c["status"], c["onDrop"]) for c in columns] == [
-        ("To Do", "pending", "uncomplete"),
-        ("In Progress", "in_progress", "uncomplete"),
-        ("Done", "done", "complete"),
-    ]
+    assert [c["name"] for c in columns] == ["To Do", "In Progress", "Done"]
 
 
 def test_columns_can_be_added_renamed_and_recoloured(session: FlaskClient) -> None:
     project_id = add_project(session)
     created = session.post(
-        f"/api/projects/{project_id}/columns", json={"name": "Review"}
+        f"/api/projects/{project_id}/columns", json={"name": "QA review"}
     )
     assert created.status_code == 201
     column = created.get_json()
-    assert column["status"] == "Review" and column["onDrop"] == "nothing"
+    assert column["name"] == "QA review"
     assert column["position"] == 3
 
     edited = session.patch(
-        f"/api/columns/{column['id']}",
-        json={"name": "QA", "colour": "#ff0000", "onDrop": "delete"},
+        f"/api/columns/{column['id']}", json={"name": "QA", "colour": "#ff0000"}
     )
     assert edited.get_json()["name"] == "QA"
-    assert edited.get_json()["onDrop"] == "delete"
+    assert edited.get_json()["colour"] == "#ff0000"
 
 
 def test_column_names_are_unique_per_project(session: FlaskClient) -> None:
@@ -86,180 +81,166 @@ def test_columns_are_reordered(session: FlaskClient) -> None:
     assert [c["id"] for c in partial.get_json()["columns"]] == [ids[0], *ids[:0:-1]]
 
 
-def test_a_task_can_be_created_in_a_chosen_column(session: FlaskClient) -> None:
-    project_id = add_project(session)
-    review = column_named(session, project_id, "In Progress")
-
-    task = add_task(session, project_id, "one", columnId=review["id"])
-
-    assert task["columnId"] == review["id"]
-
-
-def test_a_column_from_another_project_is_rejected(session: FlaskClient) -> None:
-    other = column_named(session, add_project(session, "Other"), "Done")
-    response = session.post(
-        "/api/tasks",
-        json={"title": "x", "projectId": add_project(session), "columnId": other["id"]},
-    )
-    assert response.status_code == 400
-
-
-def test_dropping_on_done_completes_and_on_to_do_reopens(session: FlaskClient) -> None:
+def test_moving_to_done_completes_and_to_to_do_reopens(session: FlaskClient) -> None:
     project_id = add_project(session)
     task = add_task(session, project_id, "one")
-    done = column_named(session, project_id, "Done")
-    todo = column_named(session, project_id, "To Do")
 
-    finished = drop(session, task["id"], done["id"]).get_json()
-    assert finished["columnId"] == done["id"]
+    finished = drop(session, task["id"], "Done").get_json()
+    assert finished["status"] == "Done"
     assert finished["isCompleted"] is True and finished["completedAt"]
 
-    reopened = drop(session, task["id"], todo["id"]).get_json()
-    assert reopened["columnId"] == todo["id"]
+    reopened = drop(session, task["id"], "To Do").get_json()
+    assert reopened["status"] == "To Do"
     assert reopened["isCompleted"] is False and reopened["completedAt"] is None
 
 
-def test_dropping_a_repeating_task_on_done_rolls_it_back_to_its_column(
+def test_an_inbox_task_moves_between_the_builtin_statuses(
     session: FlaskClient,
 ) -> None:
-    project_id = add_project(session)
-    todo = column_named(session, project_id, "To Do")
-    done = column_named(session, project_id, "Done")
-    task = add_task(
-        session,
-        project_id,
-        "daily",
-        columnId=todo["id"],
-        startAt="2026-03-03T09:00:00Z",
-        endAt="2026-03-03T10:00:00Z",
-        repeatBy="daily",
-        isRepeating=True,
-    )
+    task = session.post("/api/tasks", json={"title": "Loose"}).get_json()
+    step = session.post(
+        f"/api/tasks/{task['id']}/subtasks", json={"subtasks": [{"title": "Step"}]}
+    ).get_json()["subtasks"][0]
 
-    live = drop(session, task["id"], done["id"]).get_json()
+    moved = drop(session, task["id"], "In Progress")
 
-    assert live["isCompleted"] is False
-    assert live["columnId"] == todo["id"]
+    assert moved.get_json()["status"] == "In Progress"
+    assert drop(session, step["id"], "In Progress").status_code == 404
 
 
-def test_dropping_on_a_nothing_column_keeps_completion(session: FlaskClient) -> None:
-    project_id = add_project(session)
-    task = add_task(session, project_id, "one", isCompleted=True)
-    review = session.post(
-        f"/api/projects/{project_id}/columns", json={"name": "Review"}
-    ).get_json()
-
-    moved = drop(session, task["id"], review["id"]).get_json()
-
-    assert moved["columnId"] == review["id"] and moved["isCompleted"] is True
-
-
-def test_dropping_on_a_delete_column_moves_the_task_to_trash(
-    session: FlaskClient,
-) -> None:
-    project_id = add_project(session)
-    task = add_task(session, project_id, "one")
-    bin_column = session.post(
-        f"/api/projects/{project_id}/columns", json={"name": "Bin", "onDrop": "delete"}
-    ).get_json()
-
-    response = drop(session, task["id"], bin_column["id"])
-
-    assert response.get_json() == {"id": task["id"], "deleted": True}
-    trash = session.get("/api/tasks/trash").get_json()["tasks"]
-    assert [t["id"] for t in trash] == [task["id"]]
-
-
-def test_dropping_reorders_inside_the_column(session: FlaskClient) -> None:
+def test_moving_reorders_inside_the_column(session: FlaskClient) -> None:
     project_id = add_project(session)
     c, b, a = (add_task(session, project_id, name) for name in "cba")
-    todo = column_named(session, project_id, "To Do")
 
-    drop(session, c["id"], todo["id"], beforeId=a["id"])
+    drop(session, c["id"], "To Do", beforeId=a["id"])
 
     listing = session.get(f"/api/tasks?project={project_id}&sort_by=manual")
     assert [t["title"] for t in listing.get_json()["tasks"]] == ["c", "a", "b"]
 
 
-def test_a_task_cannot_be_dropped_on_another_projects_column(
+def test_a_task_cannot_be_moved_to_another_projects_column(
     session: FlaskClient,
 ) -> None:
     task = add_task(session, add_project(session), "one")
-    other = column_named(session, add_project(session, "Other"), "Done")
-
-    assert drop(session, task["id"], other["id"]).status_code == 400
-
-
-def test_moving_a_task_to_another_project_unassigns_it(
-    session: FlaskClient,
-) -> None:
-    project_id = add_project(session)
-    done = column_named(session, project_id, "Done")
-    task = add_task(session, project_id, "one", columnId=done["id"])
     other_id = add_project(session, "Other")
+    session.post(f"/api/projects/{other_id}/columns", json={"name": "Review"})
 
-    moved = session.patch(f"/api/tasks/{task['id']}", json={"projectId": other_id})
-
-    assert moved.get_json()["columnId"] is None
-
-
-def test_dropping_on_unassigned_clears_the_column(session: FlaskClient) -> None:
-    project_id = add_project(session)
-    done = column_named(session, project_id, "Done")
-    task = add_task(session, project_id, "one", columnId=done["id"])
-
-    response = session.post(
-        f"/api/tasks/{task['id']}/board-move", json={"columnId": None}
-    )
-
-    assert response.status_code == 200
-    assert response.get_json()["columnId"] is None
+    assert drop(session, task["id"], "Review").status_code == 400
 
 
 def test_deleting_a_column_moves_its_tasks(session: FlaskClient) -> None:
     project_id = add_project(session)
-    todo = column_named(session, project_id, "To Do")
-    task = add_task(session, project_id, "one", columnId=todo["id"])
-    progress = column_named(session, project_id, "In Progress")
+    review = session.post(
+        f"/api/projects/{project_id}/columns", json={"name": "Review"}
+    ).get_json()
+    done = column_named(session, project_id, "Done")
+    task = add_task(
+        session,
+        project_id,
+        "daily",
+        status="Review",
+        startAt="2026-03-03T09:00:00Z",
+        endAt="2026-03-03T10:00:00Z",
+        repeatBy="daily",
+    )
 
     deleted = session.delete(
-        f"/api/columns/{todo['id']}", json={"moveToId": progress["id"]}
+        f"/api/columns/{review['id']}", json={"moveToId": done["id"]}
     )
 
     assert deleted.status_code == 200
-    assert (
-        session.get(f"/api/tasks/{task['id']}").get_json()["columnId"]
-        == (progress["id"])
+    tasks = session.get("/api/tasks?is_completed=all").get_json()["tasks"]
+    assert {t["id"] == task["id"]: t["status"] for t in tasks} == {
+        True: "To Do",
+        False: "Done",
+    }
+    assert len(columns_of(session, project_id)) == 3
+
+
+def status_of(session: FlaskClient, task_id: int) -> str:
+    return session.get(f"/api/tasks/{task_id}").get_json()["status"]
+
+
+def add_column(session: FlaskClient, project_id: int, name: str) -> dict[str, Any]:
+    response = session.post(f"/api/projects/{project_id}/columns", json={"name": name})
+    assert response.status_code == 201, response.get_json()
+    return response.get_json()
+
+
+def test_renaming_a_column_renames_the_status_of_its_tasks_alone(
+    session: FlaskClient,
+) -> None:
+    project_id, other_id = add_project(session), add_project(session, "Other")
+    review = add_column(session, project_id, "Review")
+    add_column(session, other_id, "Review")
+    live, binned = (
+        add_task(session, project_id, name, status="Review")["id"] for name in "ab"
     )
-    assert len(columns_of(session, project_id)) == 2
+    elsewhere = add_task(session, other_id, "c", status="Review")["id"]
+    session.delete(f"/api/tasks/{binned}")
+
+    for name in ("QA", "qa"):
+        session.patch(f"/api/columns/{review['id']}", json={"name": name})
+
+    session.post(f"/api/tasks/{binned}/restore")
+    assert [status_of(session, i) for i in (live, binned, elsewhere)] == [
+        "qa",
+        "qa",
+        "Review",
+    ]
 
 
-def test_deleting_needs_a_target_but_not_a_real_column(
+def test_to_do_and_done_can_only_be_recoloured(session: FlaskClient) -> None:
+    project_id = add_project(session)
+
+    for name in ("To Do", "Done"):
+        url = f"/api/columns/{column_named(session, project_id, name)['id']}"
+        recoloured = session.patch(url, json={"name": name, "colour": "#ff0000"})
+        assert recoloured.status_code == 200
+        assert session.patch(url, json={"name": "Other"}).status_code == 400
+        assert session.delete(url, json={"trashTasks": True}).status_code == 400
+
+
+def test_a_column_can_be_deleted_with_its_tasks_which_come_back_as_to_do(
     session: FlaskClient,
 ) -> None:
     project_id = add_project(session)
-    ids = [c["id"] for c in columns_of(session, project_id)]
+    review = add_column(session, project_id, "Review")
+    task_id = add_task(session, project_id, "one", status="Review")["id"]
 
-    assert session.delete(f"/api/columns/{ids[0]}", json={}).status_code == 400
-    assert (
-        session.delete(f"/api/columns/{ids[0]}", json={"moveToId": ids[0]}).status_code
-        == 400
-    )
+    response = session.delete(f"/api/columns/{review['id']}", json={"trashTasks": True})
+
+    assert response.status_code == 200
+    trash = session.get("/api/tasks/trash").get_json()["tasks"]
+    assert [t["id"] for t in trash] == [task_id]
+    session.post(f"/api/tasks/{task_id}/restore")
+    assert status_of(session, task_id) == "To Do"
 
 
-def test_deleting_can_send_tasks_to_unassigned_even_the_last_column(
+def test_deleting_a_project_leaves_inbox_statuses_on_its_tasks(
     session: FlaskClient,
 ) -> None:
     project_id = add_project(session)
-    ids = [c["id"] for c in columns_of(session, project_id)]
-    task = add_task(session, project_id, "one", columnId=ids[2])
+    add_column(session, project_id, "Review")
+    kept, reset = (
+        add_task(session, project_id, status, status=status)["id"]
+        for status in ("In Progress", "Review")
+    )
 
-    for column_id in ids:
-        response = session.delete(f"/api/columns/{column_id}", json={"moveToId": None})
-        assert response.status_code == 200
+    session.delete(f"/api/projects/{project_id}")
 
-    assert columns_of(session, project_id) == []
-    assert session.get(f"/api/tasks/{task['id']}").get_json()["columnId"] is None
+    assert [status_of(session, i) for i in (kept, reset)] == ["In Progress", "To Do"]
+
+
+def test_deleting_a_column_needs_exactly_one_choice_for_its_tasks(
+    session: FlaskClient,
+) -> None:
+    project_id = add_project(session)
+    review = add_column(session, project_id, "Review")["id"]
+    done = column_named(session, project_id, "Done")["id"]
+
+    for body in ({}, {"moveToId": review}, {"moveToId": done, "trashTasks": True}):
+        assert session.delete(f"/api/columns/{review}", json=body).status_code == 400
 
 
 def test_other_users_cannot_see_or_change_columns(

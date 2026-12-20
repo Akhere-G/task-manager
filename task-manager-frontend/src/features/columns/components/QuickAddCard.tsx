@@ -4,16 +4,11 @@ import useCreateTask from "../../tasks/hooks/useCreateTask";
 import { DEFAULT_PRIORITY } from "../../tasks/types";
 
 interface QuickAddCardProps {
-  projectId: number;
-  columnId: number | null;
-  columnName: string;
+  projectId: number | null;
+  status: string;
 }
 
-export default function QuickAddCard({
-  projectId,
-  columnId,
-  columnName,
-}: QuickAddCardProps) {
+export default function QuickAddCard({ projectId, status }: QuickAddCardProps) {
   const [title, setTitle] = useState<string | null>(null);
   const { mutate: createTask, isPending } = useCreateTask();
 
@@ -39,7 +34,7 @@ export default function QuickAddCard({
         title: trimmed,
         description: null,
         projectId,
-        columnId,
+        status,
         priority: DEFAULT_PRIORITY,
         startAt: null,
         endAt: null,
@@ -52,7 +47,7 @@ export default function QuickAddCard({
     <form onSubmit={submit} className="flex flex-col gap-1">
       <input
         autoFocus
-        aria-label={`New task in ${columnName}`}
+        aria-label={`New task in ${status}`}
         value={title}
         disabled={isPending}
         onChange={(event) => setTitle(event.target.value)}

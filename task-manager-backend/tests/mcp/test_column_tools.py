@@ -24,7 +24,6 @@ def test_a_column_goes_through_its_whole_life(user_id: int, project_id: int) -> 
         projectId=project_id,
         name="Review",
         colour="#ff0000",
-        onDrop="uncomplete",
     )
     assert review["position"] == 3
 
@@ -38,7 +37,7 @@ def test_a_column_goes_through_its_whole_life(user_id: int, project_id: int) -> 
     reordered = run(user_id, "reorder_columns", projectId=project_id, columnIds=ids)
     assert [column["id"] for column in reordered["columns"]] == ids
 
-    run(user_id, "delete_column", id=review["id"], moveToId=None)
+    run(user_id, "delete_column", id=review["id"], moveToId=columns["Done"]["id"])
     assert "QA" not in columns_of(user_id, project_id)
 
 
@@ -52,30 +51,11 @@ def test_columns_can_be_reordered(user_id: int, project_id: int) -> None:
     assert list(columns_of(user_id, project_id)) == ["Done", "To Do", "In Progress"]
 
 
-def test_moving_a_task_runs_the_columns_drop_action(
-    user_id: int, project_id: int
-) -> None:
-    columns = columns_of(user_id, project_id)
+def test_moving_a_task_sets_its_status(user_id: int, project_id: int) -> None:
     task = run(user_id, "create_task", title="Report", projectId=project_id)
 
-    done = run(
-        user_id, "move_task_to_column", id=task["id"], columnId=columns["Done"]["id"]
-    )
-    assert done["columnId"] == columns["Done"]["id"]
-    assert done["isCompleted"] is True
+    done = run(user_id, "move_task_to_column", id=task["id"], status="Done")
+    assert (done["status"], done["isCompleted"]) == ("Done", True)
 
-    reopened = run(
-        user_id, "move_task_to_column", id=task["id"], columnId=columns["To Do"]["id"]
-    )
+    reopened = run(user_id, "move_task_to_column", id=task["id"], status="To Do")
     assert reopened["isCompleted"] is False
-
-    unassigned = run(user_id, "move_task_to_column", id=task["id"], columnId=None)
-    assert unassigned["columnId"] is None
-
-    bin_column = run(
-        user_id, "create_column", projectId=project_id, name="Bin", onDrop="delete"
-    )
-    binned = run(
-        user_id, "move_task_to_column", id=task["id"], columnId=bin_column["id"]
-    )
-    assert binned == {"id": task["id"], "deleted": True}

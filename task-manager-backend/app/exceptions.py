@@ -62,7 +62,12 @@ class ColumnNotFound(NotFoundError):
 
 
 class InvalidColumn(AppError):
-    field = "columnId"
+    field = "moveToId"
+    message = "Choose one of this project's columns."
+
+
+class InvalidStatus(AppError):
+    field = "status"
     message = "Choose one of this project's columns."
 
 
@@ -78,6 +83,11 @@ class LabelNotFound(NotFoundError):
 
 class ApiTokenNotFound(NotFoundError):
     message = "No token with that id exists."
+
+
+class ColumnLocked(AppError):
+    field = "name"
+    message = "The To Do and Done columns cannot be renamed or deleted."
 
 
 class InvalidApiToken(AppError):

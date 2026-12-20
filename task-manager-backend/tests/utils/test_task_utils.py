@@ -14,7 +14,7 @@ def daily_task(**overrides: Any) -> Task:
 
 
 def test_completing_an_open_ended_occurrence_rolls_the_series() -> None:
-    assert should_roll_series(daily_task(isCompleted=True), daily_task())
+    assert should_roll_series(daily_task(status="Done"), daily_task())
 
 
 @pytest.mark.parametrize(
@@ -24,18 +24,18 @@ def test_completing_an_open_ended_occurrence_rolls_the_series() -> None:
 def test_the_series_rolls_only_while_the_next_occurrence_is_in_range(
     repeat_until: str, rolls: bool
 ) -> None:
-    task = daily_task(isCompleted=True, repeatUntil=repeat_until)
+    task = daily_task(status="Done", repeatUntil=repeat_until)
 
     assert should_roll_series(task, daily_task()) is rolls
 
 
 def test_a_task_that_was_already_complete_does_not_roll_again() -> None:
-    task = daily_task(isCompleted=True)
+    task = daily_task(status="Done")
 
-    assert not should_roll_series(task, daily_task(isCompleted=True))
+    assert not should_roll_series(task, daily_task(status="Done"))
 
 
 def test_a_non_repeating_task_never_rolls() -> None:
-    task = Task(**TaskSchema().load(task_body(isCompleted=True)))
+    task = Task(**TaskSchema().load(task_body(status="Done")))
 
     assert not should_roll_series(task, Task(**TaskSchema().load(task_body())))

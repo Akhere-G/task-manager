@@ -96,7 +96,7 @@ describe("completing a task", () => {
     expect(await screen.findByText("Write report (done)")).toBeInTheDocument();
     expect(patches()).toHaveLength(1);
     const body = JSON.parse(patches()[0].data);
-    expect(body.isCompleted).toBe(true);
+    expect(body.status).toBe("Done");
     expect(body.completedAt).toMatch(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/);
     expect(gets("/tasks")).toBe(2);
     expect(gets("/stats/dashboard")).toBe(2);
@@ -281,7 +281,7 @@ describe("card actions", () => {
 
     await waitFor(() => expect(patches()).toHaveLength(1));
     const body = JSON.parse(patches()[0].data);
-    expect(body.isCompleted).toBe(false);
+    expect(body.status).toBe("To Do");
     expect(body.completedAt).toBeNull();
   });
 });

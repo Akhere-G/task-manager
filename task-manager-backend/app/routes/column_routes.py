@@ -10,10 +10,9 @@ from app.schemas.column_schema import (
     ColumnUpdateSchema,
 )
 from app.schemas.task_schema import TaskSchema
-from app.services.board_service import move_task_to_column
+from app.services.board_service import delete_column, move_task_to_status
 from app.services.column_service import (
     create_column,
-    delete_column,
     list_columns,
     reorder_columns,
     update_column,
@@ -60,7 +59,7 @@ def edit(column_id: int) -> ResponseReturnValue:
 @jwt_required()
 def remove(column_id: int) -> ResponseReturnValue:
     data = ColumnDeleteSchema().load(get_json_body())
-    delete_column(authenticated_user_id(), column_id, data["move_to_id"])
+    delete_column(authenticated_user_id(), column_id, data.get("move_to_id"))
     return jsonify({"id": column_id, "message": "Deleted successfully"})
 
 
@@ -69,9 +68,7 @@ def remove(column_id: int) -> ResponseReturnValue:
 def board_move(task_id: int) -> ResponseReturnValue:
     data = BoardMoveSchema().load(get_json_body())
     user_id = authenticated_user_id()
-    task = move_task_to_column(
-        user_id, task_id, data["column_id"], data.get("after_id"), data.get("before_id")
+    move_task_to_status(
+        user_id, task_id, data["status"], data.get("after_id"), data.get("before_id")
     )
-    if task.is_deleted:
-        return jsonify({"id": task_id, "deleted": True})
     return jsonify(TaskSchema().dump(get_task(user_id, task_id)))  # type: ignore

@@ -16,7 +16,7 @@ def test_a_task_is_loaded_as_naive_utc_and_starts_incomplete() -> None:
     data = TaskSchema().load({**TASK, "startAt": "2026-03-02T11:00:00+01:00"})
 
     assert data["start_at"] == datetime(2026, 3, 2, 10, 0)
-    assert data["is_completed"] is False
+    assert data["status"] == "To Do"
     assert data["completed_at"] is None
 
 

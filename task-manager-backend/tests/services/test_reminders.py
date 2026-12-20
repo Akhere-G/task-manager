@@ -90,7 +90,7 @@ def test_completed_tasks_are_not_reminded(
     add_task: Callable[..., int],
     push: mock.MagicMock,
 ) -> None:
-    add_task(user_with_subscription, is_completed=True)
+    add_task(user_with_subscription, status="Done")
 
     run_reminders.check_task_reminders()
 
@@ -144,7 +144,7 @@ def test_completing_a_repeating_task_moves_its_reminder_to_the_next_occurrence(
     )
 
     with app.app_context():
-        task = update_task(user_with_subscription, task_id, {"is_completed": True})
+        task = update_task(user_with_subscription, task_id, {"status": "Done"})
         reminder = db.session.scalar(
             select(TaskReminder).where(TaskReminder.task_id == task_id)
         )

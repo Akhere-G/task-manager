@@ -21,14 +21,12 @@ import {
 } from "@dnd-kit/sortable";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import type { ColumnChoice } from "../../tasks/components/GroupActionItems";
 import { createPortal } from "react-dom";
 import { ErrorState, LoadingState } from "../../../components/ui";
 import type { Task } from "../../tasks/types";
 import {
-  applyOnDrop,
+  applyStatus,
   dropTask,
-  type ColumnKey,
   type DropTarget,
   type TasksByColumn,
 } from "../board";
@@ -37,15 +35,19 @@ import { readDragRef } from "../dragRef";
 import { useReorderColumns } from "../hooks/useColumnMutations";
 import useColumns from "../hooks/useColumns";
 import useMoveTaskToColumn from "../hooks/useMoveTaskToColumn";
-import type { BoardQuery, ProjectColumn } from "../types";
+import {
+  INBOX_COLUMNS,
+  type BoardColumn,
+  type BoardQuery,
+  type ProjectColumn,
+} from "../types";
 import BoardTaskCard from "./BoardTaskCard";
 import AddColumnForm from "./AddColumnForm";
-import UnassignedColumn from "./UnassignedColumn";
 import DeleteColumnDialog from "./DeleteColumnDialog";
 import KanbanColumn, { columnDragId } from "./KanbanColumn";
 
 interface KanbanBoardProps extends BoardQuery {
-  projectId: number;
+  projectId: number | null;
 }
 
 const collide: CollisionDetection = (args) => {
@@ -78,9 +80,11 @@ export default function KanbanBoard({
   view,
 }: KanbanBoardProps) {
   const queryClient = useQueryClient();
-  const { data: columns = [], isLoading, error } = useColumns(projectId);
+  const { data: projectColumns = [], isLoading, error } = useColumns(projectId);
+  const columns: readonly BoardColumn[] =
+    projectId === null ? INBOX_COLUMNS : projectColumns;
   const { mutate: moveTask } = useMoveTaskToColumn();
-  const { mutate: reorderColumns } = useReorderColumns(projectId);
+  const { mutate: reorderColumns } = useReorderColumns();
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [deleting, setDeleting] = useState<ProjectColumn | null>(null);
   // Each column loads its own tasks. After a drop the board shows the dropped
@@ -116,20 +120,13 @@ export default function KanbanBoard({
   const dropOnBoard = (taskId: number, target: DropTarget) => {
     const result = dropTask(shownBoard(), taskId, target);
     if (!result) return;
-    const column =
-      columns.find((candidate) => candidate.id === result.move.columnId) ??
-      null;
-    if (result.move.columnId !== null && column === null) return;
-
-    const keys: ColumnKey[] = [null, ...columns.map((c) => c.id)];
+    const { status } = result.move;
     const next: TasksByColumn = new Map(
-      keys.map((key) => [
+      [...result.columns].map(([key, tasks]) => [
         key,
-        (result.columns.get(key) ?? []).flatMap((task) => {
-          if (task.id !== taskId) return [task];
-          const moved = applyOnDrop(task, column);
-          return moved ? [moved] : [];
-        }),
+        tasks.map((task) =>
+          task.id === taskId ? applyStatus(task, status) : task,
+        ),
       ]),
     );
     setDropped(next);
@@ -139,36 +136,29 @@ export default function KanbanBoard({
     );
   };
 
+  const reorder = (status: string, over: string) => {
+    if (projectId === null) return;
+    const names = projectColumns.map((column) => column.name);
+    const ids = projectColumns.map((column) => column.id);
+    const next = arrayMove(ids, names.indexOf(status), names.indexOf(over));
+    if (next.some((id, index) => id !== ids[index])) {
+      reorderColumns({ projectId, columnIds: next });
+    }
+  };
+
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     setActiveTask(null);
     const from = readDragRef(active.data.current);
     const to = readDragRef(over?.data.current);
     if (!from || !to) return;
 
-    if (from.type === "column" && to.type === "column") {
-      const ids = columns.map((column) => column.id);
-      const next = arrayMove(
-        ids,
-        ids.indexOf(from.columnId),
-        ids.indexOf(to.columnId),
-      );
-      if (next.some((id, index) => id !== ids[index])) reorderColumns(next);
-    } else if (from.type === "task") {
-      if (to.type === "task") {
-        dropOnBoard(from.taskId, { type: "task", taskId: to.taskId });
-      } else {
-        const columnId = to.type === "column" ? to.columnId : null;
-        dropOnBoard(from.taskId, { type: "column", columnId });
-      }
+    if (from.type === "column") {
+      if (to.type === "column") reorder(from.status, to.status);
+    } else if (to.type === "task") {
+      dropOnBoard(from.taskId, { type: "task", taskId: to.taskId });
+    } else {
+      dropOnBoard(from.taskId, { type: "column", status: to.status });
     }
-  };
-
-  const moveChoices = (exceptId: number | null): ColumnChoice[] => {
-    const choices: ColumnChoice[] = [{ id: null, name: "Unassigned" }];
-    for (const column of columns) {
-      choices.push({ id: column.id, name: column.name });
-    }
-    return choices.filter((choice) => choice.id !== exceptId);
   };
 
   return (
@@ -180,34 +170,29 @@ export default function KanbanBoard({
       onDragCancel={() => setActiveTask(null)}
     >
       <SortableContext
-        items={columns.map((column) => columnDragId(column.id))}
+        items={columns.map((column) => columnDragId(column.name))}
         strategy={horizontalListSortingStrategy}
       >
         <div
           aria-label="Kanban board"
           className="flex items-start gap-3.5 overflow-x-auto pb-4"
         >
-          <UnassignedColumn
-            projectId={projectId}
-            filters={filters}
-            search={search}
-            view={view}
-            droppedTasks={dropped?.get(null)}
-            moveChoices={moveChoices(null)}
-          />
           {columns.map((column) => (
             <KanbanColumn
-              key={column.id}
+              key={column.id ?? column.name}
               column={column}
+              projectId={projectId}
               filters={filters}
               search={search}
               view={view}
-              droppedTasks={dropped?.get(column.id)}
-              moveChoices={moveChoices(column.id)}
-              onDelete={() => setDeleting(column)}
+              droppedTasks={dropped?.get(column.name)}
+              moveChoices={columns.flatMap((other) =>
+                other.name === column.name ? [] : [other.name],
+              )}
+              onDelete={setDeleting}
             />
           ))}
-          <AddColumnForm projectId={projectId} />
+          {projectId !== null && <AddColumnForm projectId={projectId} />}
         </div>
       </SortableContext>
       {/* A transformed ancestor would offset the overlay's fixed position. */}
@@ -220,7 +205,9 @@ export default function KanbanBoard({
       {deleting && (
         <DeleteColumnDialog
           column={deleting}
-          otherColumns={columns.filter((column) => column.id !== deleting.id)}
+          otherColumns={projectColumns.filter(
+            (column) => column.id !== deleting.id,
+          )}
           close={() => setDeleting(null)}
         />
       )}

@@ -180,7 +180,7 @@ describe("Pomodoro page", () => {
 
     await waitFor(() => expect(mock.history.patch).toHaveLength(1));
     const body = JSON.parse(mock.history.patch[0].data);
-    expect(body.isCompleted).toBe(true);
+    expect(body.status).toBe("Done");
     expect(body.completedAt).toMatch(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/);
     expect(await screen.findByText("Task list")).toBeInTheDocument();
     expect(loadSession(1)).toBeNull();

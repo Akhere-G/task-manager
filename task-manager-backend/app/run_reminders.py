@@ -91,7 +91,7 @@ def _due_reminders(session: Session, now: datetime) -> list[tuple[TaskReminder, 
         select(TaskReminder, Task)
         .join(Task, Task.id == TaskReminder.task_id)
         .where(
-            Task.is_completed.is_(False),
+            ~Task.is_completed,
             Task.is_deleted.is_(False),
             Task.parent_id.is_(None),
             Task.start_at >= now,

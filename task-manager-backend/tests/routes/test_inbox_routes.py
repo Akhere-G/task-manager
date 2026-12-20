@@ -157,7 +157,7 @@ def test_an_undated_task_can_be_completed_and_the_stats_still_load(
 ) -> None:
     task = add_undated(session)
 
-    done = session.patch(f"/api/tasks/{task['id']}", json={"isCompleted": True})
+    done = session.patch(f"/api/tasks/{task['id']}", json={"status": "Done"})
 
     assert done.status_code == 200
     assert done.get_json()["isCompleted"] is True

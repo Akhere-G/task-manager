@@ -1,6 +1,12 @@
 export type Priority = 1 | 2 | 3 | 4;
 export const DEFAULT_PRIORITY: Priority = 4;
 
+export const BUILTIN_STATUS = {
+  toDo: "To Do",
+  inProgress: "In Progress",
+  done: "Done",
+} as const;
+
 export type RepeatFrequency = "daily" | "weekly" | "monthly" | "yearly";
 export interface Subtask {
   id: number;
@@ -31,7 +37,6 @@ export interface Task {
   title: string;
   description: string | null;
   projectId: number | null;
-  columnId: number | null;
   labelIds: number[];
   reminders: Reminder[];
   parentId: number | null;
@@ -40,6 +45,7 @@ export interface Task {
   subtaskCompletedCount: number;
   subtasks?: Subtask[];
   priority: Priority;
+  status: string;
   isCompleted: boolean;
   startAt: string | null;
   endAt: string | null;
@@ -64,11 +70,11 @@ export type CreateTaskInput = Omit<
   Task,
   | "id"
   | "createdAt"
+  | "status"
   | "isCompleted"
   | "completedAt"
   | "isGhost"
   | "seriesId"
-  | "columnId"
   | "labelIds"
   | "reminders"
   | "parentId"
@@ -77,8 +83,7 @@ export type CreateTaskInput = Omit<
   | "subtaskCompletedCount"
   | "subtasks"
 > & {
-  /** Puts the task in this column of its project; defaults to the first. */
-  columnId?: number | null;
+  status?: string;
   labelIds?: number[];
   /** Labels to find by name or create; added to `labelIds`. */
   labelNames?: string[];

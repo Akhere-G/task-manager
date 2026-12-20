@@ -3,6 +3,8 @@ import type { CreateTaskInput, Task } from "../types";
 import useUpdateTask from "./useUpdateTask";
 import { trackEvent } from "../../../services/analytics";
 
+const FIELDS_THE_FORM_NEVER_EDITS = new Set(["status", "isCompleted"]);
+
 export default function useEditTask(props?: { onSuccess?: () => void }) {
   const { onSuccess } = props ?? {};
   const { mutateAsync: updateTask } = useUpdateTask();
@@ -19,9 +21,8 @@ export default function useEditTask(props?: { onSuccess?: () => void }) {
     };
 
     const patchData: Partial<Task> = Object.fromEntries(
-      // The form has no column field; the loaded one would clash with a project change.
       Object.entries(rawData).filter(
-        ([key, value]) => value !== "" && key !== "columnId",
+        ([key, value]) => value !== "" && !FIELDS_THE_FORM_NEVER_EDITS.has(key),
       ),
     );
 

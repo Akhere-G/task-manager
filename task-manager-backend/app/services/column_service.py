@@ -2,15 +2,16 @@ from typing import Any
 
 from sqlalchemy import func, select, update
 
-from app.constants import DEFAULT_COLUMNS
+from app.constants import DEFAULT_COLUMNS, PROTECTED_STATUSES, BuiltinStatus
 from app.database import db
 from app.exceptions import (
+    ColumnLocked,
     ColumnNameTaken,
     ColumnNotFound,
-    InvalidColumn,
+    InvalidStatus,
     ProjectNotFound,
 )
-from app.models import OnDrop, Project, ProjectColumn, Task
+from app.models import Project, ProjectColumn, Task
 from app.utils.ordering import follow_order
 
 
@@ -22,19 +23,20 @@ def _ensure_project_belongs_to(user_id: int, project_id: int) -> None:
         raise ProjectNotFound()
 
 
-def create_default_columns(project_id: int) -> None:
-    """Adds the starter columns without committing."""
-    for position, (name, status, colour, on_drop) in enumerate(DEFAULT_COLUMNS):
-        db.session.add(
-            ProjectColumn(
-                project_id=project_id,
-                name=name,
-                status=status,
-                colour=colour,
-                on_drop=OnDrop(on_drop),
-                position=position,
-            )
+def default_columns(project_id: int) -> list[ProjectColumn]:
+    return [
+        ProjectColumn(
+            project_id=project_id,
+            name=name,
+            colour=colour,
+            position=position,
         )
+        for position, (name, colour) in enumerate(DEFAULT_COLUMNS)
+    ]
+
+
+def create_default_columns(project_id: int) -> None:
+    db.session.add_all(default_columns(project_id))
 
 
 def _columns_of(project_id: int) -> list[ProjectColumn]:
@@ -62,16 +64,19 @@ def get_column(user_id: int, column_id: int) -> ProjectColumn:
     return column
 
 
-def ensure_column_in_project(column_id: int | None, project_id: int | None) -> None:
-    if column_id is None:
-        return
-    in_project = db.session.scalar(
-        select(ProjectColumn.id).where(
-            ProjectColumn.id == column_id, ProjectColumn.project_id == project_id
+def statuses_of(project_id: int | None) -> set[str]:
+    if project_id is None:
+        return set(BuiltinStatus)
+    return set(
+        db.session.scalars(
+            select(ProjectColumn.name).where(ProjectColumn.project_id == project_id)
         )
     )
-    if in_project is None:
-        raise InvalidColumn()
+
+
+def ensure_status_in_project(status: str, project_id: int | None) -> None:
+    if status not in PROTECTED_STATUSES and status not in statuses_of(project_id):
+        raise InvalidStatus()
 
 
 def _check_name_free(project_id: int, name: str, except_id: int | None = None) -> None:
@@ -93,7 +98,6 @@ def create_column(user_id: int, project_id: int, data: dict[str, Any]) -> Projec
             ProjectColumn.project_id == project_id
         )
     )
-    data.setdefault("status", data["name"])
     column = ProjectColumn(
         **data,
         project_id=project_id,
@@ -104,10 +108,26 @@ def create_column(user_id: int, project_id: int, data: dict[str, Any]) -> Projec
     return column
 
 
+def ensure_not_protected(column: ProjectColumn) -> None:
+    if column.name in PROTECTED_STATUSES:
+        raise ColumnLocked()
+
+
+def _rename_statuses(column: ProjectColumn, name: str) -> None:
+    ensure_not_protected(column)
+    _check_name_free(column.project_id, name, except_id=column.id)
+    db.session.execute(
+        update(Task)
+        .where(Task.project_id == column.project_id, Task.status == column.name)
+        .values(status=name)
+    )
+
+
 def update_column(user_id: int, column_id: int, data: dict[str, Any]) -> ProjectColumn:
     column = get_column(user_id, column_id)
-    if "name" in data:
-        _check_name_free(column.project_id, data["name"], except_id=column.id)
+    name = data.get("name", column.name)
+    if name != column.name:
+        _rename_statuses(column, name)
     for field, value in data.items():
         setattr(column, field, value)
     db.session.commit()
@@ -124,15 +144,3 @@ def reorder_columns(
         by_id[column_id].position = position
     db.session.commit()
     return [by_id[column_id] for column_id in ordered]
-
-
-def delete_column(user_id: int, column_id: int, move_to_id: int | None) -> None:
-    column = get_column(user_id, column_id)
-    if move_to_id == column.id:
-        raise InvalidColumn("Choose a different column for its tasks.")
-    ensure_column_in_project(move_to_id, column.project_id)
-    db.session.execute(
-        update(Task).where(Task.column_id == column.id).values(column_id=move_to_id)
-    )
-    db.session.delete(column)
-    db.session.commit()

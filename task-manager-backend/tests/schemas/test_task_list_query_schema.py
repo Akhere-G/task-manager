@@ -34,10 +34,6 @@ def test_blank_filters_are_ignored_and_paging_defaults_to_page_one() -> None:
         ({"group": "today", "zone": "Mars/Base"}, "zone"),
         ({"project": "0"}, "project"),
         ({"project": "work"}, "project"),
-        ({"column": "7"}, "column"),
-        ({"unassigned": "true"}, "column"),
-        ({"project": "1", "column": "7", "unassigned": "true"}, "column"),
-        ({"project": "1", "column": "0"}, "column"),
         *[({"priority": value}, "priority") for value in ["0", "5", "high", "1,"]],
     ],
 )
@@ -53,10 +49,10 @@ def test_filters_are_read_into_their_typed_form() -> None:
             "project_repeating": "true",
             "priority": "3, 1,3",
             "project": "1",
-            "column": "7",
+            "status": "Done",
         }
     )
 
     assert query.project_repeating is True
     assert query.priority == (1, 3)
-    assert (query.project, query.column, query.unassigned) == (1, 7, False)
+    assert (query.project, query.status) == (1, "Done")

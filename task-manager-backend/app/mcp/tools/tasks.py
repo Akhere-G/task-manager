@@ -25,7 +25,8 @@ from app.services.task_service import (
 )
 
 LIST_TASKS_DESCRIPTION = (
-    "List the user's tasks, newest page first. Filters: project and column are ids; "
+    "List the user's tasks, newest page first. Filters: project is an id; status "
+    "is a column name, and with project it leaves out sub-projects; "
     "label is comma-separated label ids; priority is comma-separated values from 1 "
     "(urgent) to 4; q searches titles and descriptions; group is one of overdue, "
     "today, upcoming, undated or completed and needs zone, an IANA time zone name "
@@ -114,8 +115,10 @@ TASK_TOOLS = (
         name="update_task",
         title="Update a task",
         description=(
-            "Change only the fields given on a task. Set isCompleted to complete or "
-            "reopen it; set projectId to move it."
+            "Change only the fields given on a task. status is the name of one of "
+            "the project's columns (To Do, In Progress or Done in the inbox); set "
+            "it to Done to complete the task or To Do to reopen it. Set projectId "
+            "to move it."
         ),
         input=TaskUpdateSchema,
         takes_id=True,
