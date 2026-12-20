@@ -3,11 +3,7 @@ from enum import StrEnum
 from sqlalchemy import Enum, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.constants import (
-    DEFAULT_COLUMN_COLOUR,
-    MAX_COLUMN_NAME_LENGTH,
-    MAX_COLUMN_STATUS_LENGTH,
-)
+from app.constants import DEFAULT_COLUMN_COLOUR, MAX_COLUMN_NAME_LENGTH
 from app.database import Base
 
 
@@ -26,7 +22,6 @@ class ProjectColumn(Base):
         ForeignKey("projects.id", ondelete="CASCADE")
     )
     name: Mapped[str] = mapped_column(String(MAX_COLUMN_NAME_LENGTH))
-    status: Mapped[str] = mapped_column(String(MAX_COLUMN_STATUS_LENGTH))
     colour: Mapped[str] = mapped_column(
         String(7), default=DEFAULT_COLUMN_COLOUR, server_default=DEFAULT_COLUMN_COLOUR
     )

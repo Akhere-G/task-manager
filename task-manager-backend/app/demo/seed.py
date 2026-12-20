@@ -14,7 +14,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 from werkzeug.security import generate_password_hash
 
-from app.constants import DEFAULT_COLUMNS, DEFAULT_PRIORITY
+from app.constants import DEFAULT_PRIORITY, BuiltinStatus
 from app.database import SessionLocal, engine
 from app.demo import DEMO_USER_EMAIL
 from app.models import (
@@ -22,14 +22,13 @@ from app.models import (
     Label,
     Notification,
     NotificationSubscription,
-    OnDrop,
     PasswordReset,
     Project,
-    ProjectColumn,
     RefreshToken,
     Task,
     User,
 )
+from app.services.column_service import default_columns
 from app.utils.dates import as_aware_utc, as_naive_utc, utc_now
 from app.utils.recurrence import default_days, previous_occurrence
 
@@ -192,28 +191,18 @@ PROJECT_COLOURS = {
 
 
 def create_columns(session: Session, project_id: int) -> dict[str, int]:
-    """Adds the starter board columns and returns their ids by status."""
-    columns = {}
-    for position, (name, status, colour, on_drop) in enumerate(DEFAULT_COLUMNS):
-        column = ProjectColumn(
-            project_id=project_id,
-            name=name,
-            status=status,
-            colour=colour,
-            on_drop=OnDrop(on_drop),
-            position=position,
-        )
-        session.add(column)
-        session.flush()
-        columns[status] = column.id
-    return columns
+    columns = default_columns(project_id)
+    session.add_all(columns)
+    session.flush()
+    return {column.name: column.id for column in columns}
 
 
-def board_status(task: Task, open_index: int) -> str:
-    """Spreads open tasks across To Do and In Progress; finished ones are Done."""
+def board_status(task: Task, open_index: int) -> BuiltinStatus:
     if task.is_completed:
-        return "done"
-    return "in_progress" if open_index % 3 == 0 else "pending"
+        return BuiltinStatus.DONE
+    if open_index % 3 == 0:
+        return BuiltinStatus.IN_PROGRESS
+    return BuiltinStatus.TO_DO
 
 
 def create_projects(
@@ -289,7 +278,7 @@ def reset_demo_account(now: datetime | None = None) -> int:
                 past.user_id, past.series_id = user.id, task.id
                 past.project_id = projects[category]
                 if category == BOARD_CATEGORY:
-                    past.column_id = board["done"]
+                    past.column_id = board[BuiltinStatus.DONE]
             session.add_all(history)
             count += 1 + len(history)
 

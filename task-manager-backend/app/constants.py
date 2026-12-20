@@ -1,3 +1,5 @@
+from enum import StrEnum
+
 MAX_PROJECT_DEPTH = 3
 PROJECT_PATH_SEPARATOR = "/"
 MAX_PROJECT_NAME_LENGTH = 100
@@ -34,10 +36,17 @@ MCP_RATE_LIMIT = "120 per minute"
 DEFAULT_LABEL_COLOUR = "#64748b"
 
 MAX_COLUMN_NAME_LENGTH = 50
-MAX_COLUMN_STATUS_LENGTH = 50
 DEFAULT_COLUMN_COLOUR = "#64748b"
+
+
+class BuiltinStatus(StrEnum):
+    TO_DO = "To Do"
+    IN_PROGRESS = "In Progress"
+    DONE = "Done"
+
+
 DEFAULT_COLUMNS = (
-    ("To Do", "pending", "#64748b", "uncomplete"),
-    ("In Progress", "in_progress", "#3b82f6", "uncomplete"),
-    ("Done", "done", "#10b981", "complete"),
+    (BuiltinStatus.TO_DO, "#64748b"),
+    (BuiltinStatus.IN_PROGRESS, "#3b82f6"),
+    (BuiltinStatus.DONE, "#10b981"),
 )

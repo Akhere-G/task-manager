@@ -39,21 +39,21 @@ def drop(session: FlaskClient, task_id: int, column_id: int, **body: Any) -> Any
 def test_a_new_project_gets_the_default_columns(session: FlaskClient) -> None:
     columns = columns_of(session, add_project(session))
 
-    assert [(c["name"], c["status"], c["onDrop"]) for c in columns] == [
-        ("To Do", "pending", "uncomplete"),
-        ("In Progress", "in_progress", "uncomplete"),
-        ("Done", "done", "complete"),
+    assert [(c["name"], c["onDrop"]) for c in columns] == [
+        ("To Do", "uncomplete"),
+        ("In Progress", "uncomplete"),
+        ("Done", "complete"),
     ]
 
 
 def test_columns_can_be_added_renamed_and_recoloured(session: FlaskClient) -> None:
     project_id = add_project(session)
     created = session.post(
-        f"/api/projects/{project_id}/columns", json={"name": "Review"}
+        f"/api/projects/{project_id}/columns", json={"name": "QA review"}
     )
     assert created.status_code == 201
     column = created.get_json()
-    assert column["status"] == "Review" and column["onDrop"] == "nothing"
+    assert column["name"] == "QA review" and column["onDrop"] == "nothing"
     assert column["position"] == 3
 
     edited = session.patch(

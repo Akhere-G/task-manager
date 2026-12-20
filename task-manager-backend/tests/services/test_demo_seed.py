@@ -54,16 +54,16 @@ def test_reset_gives_each_project_its_own_colour_and_fills_the_work_board(
         columns = db.session.scalars(
             select(ProjectColumn).where(ProjectColumn.project_id == work.id)
         ).all()
-        assert {c.status for c in columns} == {"pending", "in_progress", "done"}
+        assert {c.name for c in columns} == {"To Do", "In Progress", "Done"}
 
         work_tasks = db.session.scalars(
             select(Task).where(Task.project_id == work.id)
         ).all()
-        by_column = {c.id: c.status for c in columns}
+        by_column = {c.id: c.name for c in columns}
         assert work_tasks and all(t.column_id in by_column for t in work_tasks)
         assert {by_column[t.column_id] for t in work_tasks} == set(by_column.values())
         assert all(
-            by_column[t.column_id] == "done" for t in work_tasks if t.is_completed
+            by_column[t.column_id] == "Done" for t in work_tasks if t.is_completed
         )
 
 

@@ -108,8 +108,8 @@ COLUMN_TOOLS = (
         name="update_column",
         title="Update a column",
         description=(
-            "Rename, recolour or change the status or onDrop of a column. Only the "
-            "fields given change. Use reorder_columns to change its position."
+            "Rename, recolour or change the onDrop of a column. Only the fields "
+            "given change. Use reorder_columns to change its position."
         ),
         input=ColumnUpdateSchema,
         takes_id=True,

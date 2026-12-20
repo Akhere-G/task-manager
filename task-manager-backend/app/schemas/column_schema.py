@@ -2,7 +2,7 @@ from typing import Any
 
 from marshmallow import fields, validate
 
-from app.constants import MAX_COLUMN_NAME_LENGTH, MAX_COLUMN_STATUS_LENGTH
+from app.constants import MAX_COLUMN_NAME_LENGTH
 from app.models import OnDrop
 
 from .base import CamelSchema
@@ -21,13 +21,6 @@ class ColumnSchema(CamelSchema):
             error=f"Name must be 1 to {MAX_COLUMN_NAME_LENGTH} characters.",
         ),
         error_messages={"required": "Name is required."},
-    )
-    status = StrippedString(
-        validate=validate.Length(
-            min=1,
-            max=MAX_COLUMN_STATUS_LENGTH,
-            error=f"Status must be 1 to {MAX_COLUMN_STATUS_LENGTH} characters.",
-        ),
     )
     colour = fields.String(
         validate=validate.Regexp(COLOUR_PATTERN, error="Colour must look like #1a2b3c.")

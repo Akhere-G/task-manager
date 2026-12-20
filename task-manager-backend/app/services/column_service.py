@@ -2,7 +2,7 @@ from typing import Any
 
 from sqlalchemy import func, select, update
 
-from app.constants import DEFAULT_COLUMNS
+from app.constants import DEFAULT_COLUMNS, BuiltinStatus
 from app.database import db
 from app.exceptions import (
     ColumnNameTaken,
@@ -22,19 +22,23 @@ def _ensure_project_belongs_to(user_id: int, project_id: int) -> None:
         raise ProjectNotFound()
 
 
-def create_default_columns(project_id: int) -> None:
-    """Adds the starter columns without committing."""
-    for position, (name, status, colour, on_drop) in enumerate(DEFAULT_COLUMNS):
-        db.session.add(
-            ProjectColumn(
-                project_id=project_id,
-                name=name,
-                status=status,
-                colour=colour,
-                on_drop=OnDrop(on_drop),
-                position=position,
-            )
+def default_columns(project_id: int) -> list[ProjectColumn]:
+    return [
+        ProjectColumn(
+            project_id=project_id,
+            name=name,
+            colour=colour,
+            on_drop=(
+                OnDrop.COMPLETE if name == BuiltinStatus.DONE else OnDrop.UNCOMPLETE
+            ),
+            position=position,
         )
+        for position, (name, colour) in enumerate(DEFAULT_COLUMNS)
+    ]
+
+
+def create_default_columns(project_id: int) -> None:
+    db.session.add_all(default_columns(project_id))
 
 
 def _columns_of(project_id: int) -> list[ProjectColumn]:
@@ -93,7 +97,6 @@ def create_column(user_id: int, project_id: int, data: dict[str, Any]) -> Projec
             ProjectColumn.project_id == project_id
         )
     )
-    data.setdefault("status", data["name"])
     column = ProjectColumn(
         **data,
         project_id=project_id,
