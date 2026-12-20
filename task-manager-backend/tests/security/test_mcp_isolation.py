@@ -83,7 +83,7 @@ def test_columns_subtasks_and_stats_stay_private(
         token_a, "create_task", {"title": "Private", "projectId": project["id"]}
     )["structuredContent"]
     call(token_a, "add_subtasks", {"id": task["id"], "subtasks": [{"title": "Step"}]})
-    call(token_a, "update_task", {"id": task["id"], "isCompleted": True})
+    call(token_a, "update_task", {"id": task["id"], "status": "Done"})
 
     for tool, arguments in (
         ("list_columns", {"projectId": project["id"]}),

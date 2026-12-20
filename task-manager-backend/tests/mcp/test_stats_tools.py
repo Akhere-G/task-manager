@@ -41,7 +41,7 @@ def add_task(user_id: int, ends_in: timedelta, **extra: Any) -> dict[str, Any]:
 
 
 def complete(user_id: int, task: dict[str, Any]) -> None:
-    run(user_id, "update_task", id=task["id"], isCompleted=True)
+    run(user_id, "update_task", id=task["id"], status="Done")
 
 
 def test_every_stat_has_a_tool() -> None:

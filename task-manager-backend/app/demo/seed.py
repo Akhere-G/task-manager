@@ -127,7 +127,7 @@ def build_history(
                     **common,
                     start_at=h_start,
                     end_at=h_start + length,
-                    is_completed=True,
+                    status=BuiltinStatus.DONE,
                     completed_at=done,
                 )
             )
@@ -168,7 +168,7 @@ def build_series(
             if created
             else history[0].completed_at,
             completed_at=resolve_time(done, now, tz) if done else None,
-            is_completed=bool(done),
+            status=BuiltinStatus.DONE if done else BuiltinStatus.TO_DO,
             **repeat_columns(item.get("repeat"), start, tz_name, now),
         )
         yield task, history, item["category"]

@@ -66,6 +66,11 @@ class InvalidColumn(AppError):
     message = "Choose one of this project's columns."
 
 
+class InvalidStatus(AppError):
+    field = "status"
+    message = "Choose one of this project's columns."
+
+
 class ColumnNameTaken(AppError):
     status_code = 409
     field = "name"

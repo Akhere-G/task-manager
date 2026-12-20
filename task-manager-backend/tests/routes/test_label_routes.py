@@ -144,7 +144,7 @@ def test_completing_a_repeating_task_copies_labels_to_the_history(
 
     session.patch(
         f"/api/tasks/{task['id']}",
-        json={"isCompleted": True, "completedAt": "2026-03-02 10:30:00"},
+        json={"status": "Done", "completedAt": "2026-03-02 10:30:00"},
     )
 
     tasks = session.get("/api/tasks?is_completed=all").get_json()["tasks"]

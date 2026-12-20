@@ -17,7 +17,7 @@ def test_a_task_goes_through_its_whole_life(user_id: int) -> None:
         "update_task",
         id=created["id"],
         title="Write the report",
-        isCompleted=True,
+        status="Done",
     )
     assert updated["title"] == "Write the report"
     assert updated["isCompleted"] is True

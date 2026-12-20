@@ -3,7 +3,7 @@ from typing import Any
 
 from sqlalchemy import delete, desc, func, select
 
-from app.constants import MAX_LABELS_PER_TASK, TRASH_RETENTION_DAYS
+from app.constants import MAX_LABELS_PER_TASK, TRASH_RETENTION_DAYS, BuiltinStatus
 from app.database import db
 from app.exceptions import (
     IncompleteTaskDates,
@@ -14,7 +14,11 @@ from app.exceptions import (
     UndatedRepeatingTask,
 )
 from app.models import Task
-from app.services.column_service import ensure_column_in_project
+from app.services.column_service import (
+    ensure_column_in_project,
+    ensure_status_in_project,
+    statuses_of,
+)
 from app.services.label_service import (
     attach_label_ids,
     ensure_labels_belong_to,
@@ -136,6 +140,14 @@ def _assign_columns(items: list[dict[str, Any]]) -> None:
         ensure_column_in_project(item.get("column_id"), item.get("project_id"))
 
 
+def _resolve_status(task: Task, data: dict[str, Any]) -> None:
+    project_id = data.get("project_id", task.project_id)
+    if "status" in data:
+        ensure_status_in_project(data["status"], project_id)
+    elif project_id != task.project_id and task.status not in statuses_of(project_id):
+        data["status"] = BuiltinStatus.TO_DO
+
+
 def _resolve_column(task: Task, data: dict[str, Any]) -> None:
     project_id = data.get("project_id", task.project_id)
     if data.get("column_id") is not None:
@@ -149,6 +161,10 @@ def create_tasks(user_id: int, items: list[dict[str, Any]]) -> list[Task]:
         _resolve_names(user_id, item)
     ensure_projects_belong_to(user_id, (item.get("project_id") for item in items))
     _assign_columns(items)
+    for item in items:
+        ensure_status_in_project(
+            item.get("status", BuiltinStatus.TO_DO), item.get("project_id")
+        )
     label_ids = [item.pop("label_ids", []) for item in items]
     reminders = [item.pop("reminders", None) for item in items]
     for ids in label_ids:
@@ -237,6 +253,7 @@ def apply_task_update(user_id: int, task_id: int, data: dict[str, Any]) -> Task:
     if task.parent_id is not None:
         _check_subtask_fields(data)
     else:
+        _resolve_status(task, data)
         _resolve_column(task, data)
 
     for field, value in data.items():

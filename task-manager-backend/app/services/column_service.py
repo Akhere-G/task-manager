@@ -2,12 +2,13 @@ from typing import Any
 
 from sqlalchemy import func, select, update
 
-from app.constants import DEFAULT_COLUMNS, BuiltinStatus
+from app.constants import DEFAULT_COLUMNS, PROTECTED_STATUSES, BuiltinStatus
 from app.database import db
 from app.exceptions import (
     ColumnNameTaken,
     ColumnNotFound,
     InvalidColumn,
+    InvalidStatus,
     ProjectNotFound,
 )
 from app.models import OnDrop, Project, ProjectColumn, Task
@@ -76,6 +77,21 @@ def ensure_column_in_project(column_id: int | None, project_id: int | None) -> N
     )
     if in_project is None:
         raise InvalidColumn()
+
+
+def statuses_of(project_id: int | None) -> set[str]:
+    if project_id is None:
+        return set(BuiltinStatus)
+    return set(
+        db.session.scalars(
+            select(ProjectColumn.name).where(ProjectColumn.project_id == project_id)
+        )
+    )
+
+
+def ensure_status_in_project(status: str, project_id: int | None) -> None:
+    if status not in PROTECTED_STATUSES and status not in statuses_of(project_id):
+        raise InvalidStatus()
 
 
 def _check_name_free(project_id: int, name: str, except_id: int | None = None) -> None:

@@ -23,7 +23,7 @@ def create_daily_task(
 def complete(session: FlaskClient, task_id: int, **extra: Any) -> TestResponse:
     return session.patch(
         f"/api/tasks/{task_id}",
-        json={"isCompleted": True, "completedAt": "2026-03-02 10:30:00", **extra},
+        json={"status": "Done", "completedAt": "2026-03-02 10:30:00", **extra},
     )
 
 
@@ -40,9 +40,11 @@ def test_completing_a_repeating_task_records_it_and_moves_to_the_next_day(
 
     tasks = {t["id"]: t for t in all_tasks(session)}
     assert len(tasks) == 2
+    assert tasks[task_id]["status"] == "To Do"
     assert tasks[task_id]["isCompleted"] is False
     assert tasks[task_id]["startAt"].startswith("2026-03-03T09:00")
     history = [t for t in tasks.values() if t["id"] != task_id][0]
+    assert history["status"] == "Done"
     assert history["isCompleted"] is True
     assert history["startAt"].startswith("2026-03-02T09:00")
 
@@ -65,13 +67,48 @@ def test_completing_without_a_timestamp_still_records_when(
 ) -> None:
     task_id = session.post("/api/tasks", json=task_payload()).get_json()["id"]
 
-    done = session.patch(f"/api/tasks/{task_id}", json={"isCompleted": True}).get_json()
+    done = session.patch(f"/api/tasks/{task_id}", json={"status": "Done"}).get_json()
     assert done["isCompleted"] is True and done["completedAt"].endswith("Z")
 
-    undone = session.patch(
-        f"/api/tasks/{task_id}", json={"isCompleted": False}
-    ).get_json()
+    undone = session.patch(f"/api/tasks/{task_id}", json={"status": "To Do"}).get_json()
     assert undone["completedAt"] is None
+
+
+def test_status_is_the_only_way_to_complete_and_must_name_a_column(
+    session: FlaskClient, task_payload: Callable[..., dict[str, Any]]
+) -> None:
+    task_id = session.post("/api/tasks", json=task_payload()).get_json()["id"]
+
+    for body, field in (
+        ({"isCompleted": True}, "isCompleted"),
+        ({"status": "done"}, "status"),
+    ):
+        response = session.patch(f"/api/tasks/{task_id}", json=body)
+        assert response.status_code == 400
+        assert field in response.get_json()["errors"]
+
+
+def test_a_task_moved_to_a_project_without_its_status_goes_back_to_to_do(
+    session: FlaskClient, task_payload: Callable[..., dict[str, Any]]
+) -> None:
+    def add_project(name: str, *columns: str) -> int:
+        project_id = session.post("/api/projects", json={"name": name}).get_json()["id"]
+        for column in columns:
+            session.post(f"/api/projects/{project_id}/columns", json={"name": column})
+        return project_id
+
+    work = add_project("Work", "Review")
+    task_id = session.post(
+        "/api/tasks", json=task_payload(projectId=work, status="Review")
+    ).get_json()["id"]
+
+    def move(project_id: int) -> str:
+        return session.patch(
+            f"/api/tasks/{task_id}", json={"projectId": project_id}
+        ).get_json()["status"]
+
+    assert move(add_project("Home", "Review")) == "Review"
+    assert move(add_project("Errands")) == "To Do"
 
 
 def test_bulk_import_fixes_completion_and_repeat_flags(
@@ -80,7 +117,7 @@ def test_bulk_import_fixes_completion_and_repeat_flags(
     response = session.post(
         "/api/tasks/bulk",
         json=[
-            task_payload(isCompleted=True),
+            task_payload(status="Done"),
             task_payload(completedAt="2026-03-02 10:30:00"),
             task_payload(repeatBy="weekly"),
         ],

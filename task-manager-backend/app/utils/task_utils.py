@@ -15,6 +15,7 @@ from sqlalchemy import (
     select,
 )
 
+from app.constants import BuiltinStatus
 from app.database import db
 from app.models import Project, Task, TaskLabel
 from app.utils.dates import (
@@ -48,7 +49,7 @@ GHOST_COPIED_FIELDS = (
     "description",
     "project_id",
     "priority",
-    "is_completed",
+    "status",
     "created_at",
     "completed_at",
     "is_repeating",
@@ -105,7 +106,9 @@ def build_search_clause(search: str | None) -> Clause | None:
 def _completion_clause(is_completed: str | bool | None) -> Clause | None:
     if is_completed is None or is_completed == "all":
         return None
-    return Task.is_completed == (str(is_completed).lower() == "true")
+    if str(is_completed).lower() == "true":
+        return Task.is_completed
+    return ~Task.is_completed
 
 
 def _date_range_clause(
@@ -288,7 +291,7 @@ def _save_completed_occurrence(before: Task) -> Task:
         is_repeating=False,
         user_id=before.user_id,
         series_id=before.id,
-        is_completed=True,
+        status=BuiltinStatus.DONE,
         completed_at=before.completed_at or utc_now(),
         created_at=before.created_at,
     )
@@ -312,7 +315,7 @@ def _move_to_next_occurrence(task: Task, before: Task) -> None:
     next_start = next_task_start(before)
     task.start_at = next_start
     task.end_at = next_start + (before.end_at - before.start_at)
-    task.is_completed = False
+    task.status = BuiltinStatus.TO_DO
     task.completed_at = None
     task.series_id = task.id
     task.created_at = utc_now()

@@ -15,6 +15,7 @@ from marshmallow_sqlalchemy import auto_field
 
 from app.constants import (
     MAX_BULK_TASKS,
+    MAX_COLUMN_NAME_LENGTH,
     MAX_LABEL_NAME_LENGTH,
     MAX_LABELS_PER_TASK,
     MAX_PAGE_SIZE,
@@ -26,6 +27,7 @@ from app.constants import (
     REPEAT_FREQUENCIES,
     REPEAT_INTERVAL_LIMITS,
     TRASH_RETENTION_DAYS,
+    BuiltinStatus,
 )
 from app.models import Task
 from app.services.task_query import TaskQuery
@@ -191,7 +193,14 @@ class TaskSchema(CamelAutoSchema):
     start_at = UtcDateTime(allow_none=True)
     end_at = UtcDateTime(allow_none=True)
     created_at = UtcDateTime()
-    is_completed = fields.Boolean(**STRICT_BOOL)  # type: ignore
+    status = fields.String(
+        validate=validate.Length(
+            min=1,
+            max=MAX_COLUMN_NAME_LENGTH,
+            error=f"Status must be 1 to {MAX_COLUMN_NAME_LENGTH} characters.",
+        )
+    )
+    is_completed = fields.Boolean(dump_only=True)
     completed_at = UtcDateTime(allow_none=True)
     is_repeating = fields.Boolean(**STRICT_BOOL)  # type: ignore
     repeat_by = fields.String(
@@ -212,6 +221,15 @@ class TaskSchema(CamelAutoSchema):
             for k, v in data.items()
             if not (k == "createdAt" and v is None)
         }
+
+    @validates_schema(pass_original=True)
+    def reject_is_completed(
+        self, data: dict[str, Any], original_data: dict[str, Any], **kwargs: Any
+    ) -> None:
+        if "isCompleted" in original_data:
+            raise ValidationError(
+                "Set status instead of isCompleted.", field_name="is_completed"
+            )
 
     @validates_schema
     def validate_project_choice(self, data: dict[str, Any], **kwargs: Any) -> None:
@@ -276,9 +294,9 @@ class TaskSchema(CamelAutoSchema):
         if data.get("description") == "":
             data["description"] = None
         if not self.partial:
-            data.setdefault("is_completed", False)
-        if "is_completed" in data:
-            if not data["is_completed"]:
+            data.setdefault("status", BuiltinStatus.TO_DO)
+        if "status" in data:
+            if data["status"] != BuiltinStatus.DONE:
                 data["completed_at"] = None
             elif not self.partial:
                 data["completed_at"] = data.get("completed_at") or utc_now()

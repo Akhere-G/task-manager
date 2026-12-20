@@ -45,6 +45,7 @@ class BuiltinStatus(StrEnum):
     DONE = "Done"
 
 
+PROTECTED_STATUSES = frozenset({BuiltinStatus.TO_DO, BuiltinStatus.DONE})
 DEFAULT_COLUMNS = (
     (BuiltinStatus.TO_DO, "#64748b"),
     (BuiltinStatus.IN_PROGRESS, "#3b82f6"),

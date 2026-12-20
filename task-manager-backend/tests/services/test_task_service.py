@@ -77,7 +77,7 @@ def test_completing_an_occurrence_keeps_its_priority_in_the_history(
 ) -> None:
     task = add_task(user_id, repeatBy="daily", priority=1)
 
-    task = edit(user_id, task, isCompleted=True)
+    task = edit(user_id, task, status="Done")
 
     history = db.session.scalars(
         select(Task).where(Task.series_id == task.id, Task.id != task.id)
@@ -89,7 +89,7 @@ def test_completing_an_occurrence_keeps_its_priority_in_the_history(
 def test_completing_the_last_occurrence_ends_the_series(user_id: int) -> None:
     task = add_task(user_id, repeatBy="daily", repeatUntil="2026-03-02")
 
-    task = edit(user_id, task, isCompleted=True)
+    task = edit(user_id, task, status="Done")
 
     assert task.is_completed is True
     assert task.start_at == at(MONDAY[0])

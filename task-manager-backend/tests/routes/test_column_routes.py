@@ -144,7 +144,7 @@ def test_dropping_a_repeating_task_on_done_rolls_it_back_to_its_column(
 
 def test_dropping_on_a_nothing_column_keeps_completion(session: FlaskClient) -> None:
     project_id = add_project(session)
-    task = add_task(session, project_id, "one", isCompleted=True)
+    task = add_task(session, project_id, "one", status="Done")
     review = session.post(
         f"/api/projects/{project_id}/columns", json={"name": "Review"}
     ).get_json()

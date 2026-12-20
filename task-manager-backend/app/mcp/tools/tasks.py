@@ -114,8 +114,10 @@ TASK_TOOLS = (
         name="update_task",
         title="Update a task",
         description=(
-            "Change only the fields given on a task. Set isCompleted to complete or "
-            "reopen it; set projectId to move it."
+            "Change only the fields given on a task. status is the name of one of "
+            "the project's columns (To Do, In Progress or Done in the inbox); set "
+            "it to Done to complete the task or To Do to reopen it. Set projectId "
+            "to move it."
         ),
         input=TaskUpdateSchema,
         takes_id=True,

@@ -3,6 +3,7 @@ from typing import Any
 
 from sqlalchemy import select
 
+from app.constants import BuiltinStatus
 from app.database import db
 from app.exceptions import AppError
 from app.models import Task
@@ -46,7 +47,9 @@ def complete_tasks(user_id: int, task_ids: list[int]) -> int:
     return _apply_each(
         user_id,
         task_ids,
-        lambda user, task_id: apply_task_update(user, task_id, {"is_completed": True}),
+        lambda user, task_id: apply_task_update(
+            user, task_id, {"status": BuiltinStatus.DONE}
+        ),
     )
 
 

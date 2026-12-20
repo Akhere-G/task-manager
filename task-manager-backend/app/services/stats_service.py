@@ -53,11 +53,11 @@ def _count_if(condition: ColumnElement[bool]) -> ColumnElement[int]:
 
 
 def _is_overdue(now: datetime) -> ColumnElement[bool]:
-    return and_(Task.is_completed.is_(False), Task.end_at < now)
+    return and_(~Task.is_completed, Task.end_at < now)
 
 
 def _is_pending(now: datetime) -> ColumnElement[bool]:
-    return and_(Task.is_completed.is_(False), Task.end_at >= now)
+    return and_(~Task.is_completed, Task.end_at >= now)
 
 
 class StatsContext:
@@ -267,7 +267,7 @@ def deadline_proximity(ctx: StatsContext) -> Stats:
         select(Task.project_id, func.sum(time_left), func.count())
         .where(
             top_level_tasks_of(ctx.user_id),
-            Task.is_completed.is_(False),
+            ~Task.is_completed,
             Task.end_at.is_not(None),
         )
         .group_by(Task.project_id)
@@ -299,7 +299,7 @@ def week_overview(ctx: StatsContext) -> Stats:
         select(END_DATE, func.count(), func.coalesce(func.sum(DURATION_SECONDS), 0))
         .where(
             top_level_tasks_of(ctx.user_id),
-            Task.is_completed.is_(False),
+            ~Task.is_completed,
             Task.end_at >= week_start,
             Task.end_at < week_end,
         )
