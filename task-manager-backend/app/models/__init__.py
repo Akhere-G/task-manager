@@ -2,7 +2,7 @@ from app.models.ai import DailyBrief
 from app.models.api_tokens import ApiToken, TokenScope
 from app.models.labels import Label, TaskLabel
 from app.models.notifications import Notification, NotificationSubscription
-from app.models.project_columns import OnDrop, ProjectColumn
+from app.models.project_columns import ProjectColumn
 from app.models.projects import Project
 from app.models.reminders import TaskReminder
 from app.models.tasks import Task
@@ -17,7 +17,6 @@ __all__ = [
     "DailyBrief",
     "Label",
     "TaskLabel",
-    "OnDrop",
     "Project",
     "ProjectColumn",
     "TaskReminder",

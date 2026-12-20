@@ -190,13 +190,6 @@ PROJECT_COLOURS = {
 }
 
 
-def create_columns(session: Session, project_id: int) -> dict[str, int]:
-    columns = default_columns(project_id)
-    session.add_all(columns)
-    session.flush()
-    return {column.name: column.id for column in columns}
-
-
 def board_status(task: Task, open_index: int) -> BuiltinStatus:
     if task.is_completed:
         return BuiltinStatus.DONE
@@ -261,7 +254,7 @@ def reset_demo_account(now: datetime | None = None) -> int:
         )
 
         projects = create_projects(session, user.id, {item[2] for item in series})
-        board = create_columns(session, projects[BOARD_CATEGORY])
+        session.add_all(default_columns(projects[BOARD_CATEGORY]))
 
         count = 0
         open_on_board = 0
@@ -269,7 +262,7 @@ def reset_demo_account(now: datetime | None = None) -> int:
             task.user_id = user.id
             task.project_id = projects[category]
             if category == BOARD_CATEGORY:
-                task.column_id = board[board_status(task, open_on_board)]
+                task.status = board_status(task, open_on_board)
                 open_on_board += not task.is_completed
             session.add(task)
             session.flush()
@@ -277,8 +270,6 @@ def reset_demo_account(now: datetime | None = None) -> int:
             for past in history:
                 past.user_id, past.series_id = user.id, task.id
                 past.project_id = projects[category]
-                if category == BOARD_CATEGORY:
-                    past.column_id = board[BuiltinStatus.DONE]
             session.add_all(history)
             count += 1 + len(history)
 

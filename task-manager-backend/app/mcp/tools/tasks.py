@@ -25,7 +25,8 @@ from app.services.task_service import (
 )
 
 LIST_TASKS_DESCRIPTION = (
-    "List the user's tasks, newest page first. Filters: project and column are ids; "
+    "List the user's tasks, newest page first. Filters: project is an id; status "
+    "is a column name, and with project it leaves out sub-projects; "
     "label is comma-separated label ids; priority is comma-separated values from 1 "
     "(urgent) to 4; q searches titles and descriptions; group is one of overdue, "
     "today, upcoming, undated or completed and needs zone, an IANA time zone name "

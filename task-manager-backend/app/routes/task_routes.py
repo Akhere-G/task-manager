@@ -31,7 +31,7 @@ from app.services.bulk_target import resolve_task_ids
 from app.services.bulk_task_service import (
     complete_tasks,
     delete_tasks,
-    move_tasks_to_column,
+    move_tasks_to_status,
     set_priority,
     snooze_tasks,
 )
@@ -153,9 +153,7 @@ def prioritise_task_list() -> ResponseReturnValue:
 def move_task_list() -> ResponseReturnValue:
     return _run_bulk(
         BulkMoveSchema(),
-        lambda user_id, ids, data: move_tasks_to_column(
-            user_id, ids, data["column_id"]
-        ),
+        lambda user_id, ids, data: move_tasks_to_status(user_id, ids, data["status"]),
     )
 
 

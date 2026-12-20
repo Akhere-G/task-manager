@@ -15,7 +15,6 @@ from app.exceptions import (
 )
 from app.models import Task
 from app.services.column_service import (
-    ensure_column_in_project,
     ensure_status_in_project,
     statuses_of,
 )
@@ -135,11 +134,6 @@ def _resolve_names(
         data["label_ids"] = sorted(ids)
 
 
-def _assign_columns(items: list[dict[str, Any]]) -> None:
-    for item in items:
-        ensure_column_in_project(item.get("column_id"), item.get("project_id"))
-
-
 def _resolve_status(task: Task, data: dict[str, Any]) -> None:
     project_id = data.get("project_id", task.project_id)
     if "status" in data:
@@ -148,19 +142,10 @@ def _resolve_status(task: Task, data: dict[str, Any]) -> None:
         data["status"] = BuiltinStatus.TO_DO
 
 
-def _resolve_column(task: Task, data: dict[str, Any]) -> None:
-    project_id = data.get("project_id", task.project_id)
-    if data.get("column_id") is not None:
-        ensure_column_in_project(data["column_id"], project_id)
-    elif "project_id" in data and data["project_id"] != task.project_id:
-        data["column_id"] = None
-
-
 def create_tasks(user_id: int, items: list[dict[str, Any]]) -> list[Task]:
     for item in items:
         _resolve_names(user_id, item)
     ensure_projects_belong_to(user_id, (item.get("project_id") for item in items))
-    _assign_columns(items)
     for item in items:
         ensure_status_in_project(
             item.get("status", BuiltinStatus.TO_DO), item.get("project_id")
@@ -229,7 +214,6 @@ def _check_subtask_fields(data: dict[str, Any]) -> None:
     if data.get("is_repeating") or data.get("repeat_by"):
         raise SubtaskCannotRepeat()
     data.pop("project_id", None)
-    data.pop("column_id", None)
 
 
 def _sync_completion(task: Task, was_completed: bool) -> None:
@@ -254,7 +238,6 @@ def apply_task_update(user_id: int, task_id: int, data: dict[str, Any]) -> Task:
         _check_subtask_fields(data)
     else:
         _resolve_status(task, data)
-        _resolve_column(task, data)
 
     for field, value in data.items():
         if field not in NON_COLUMN_FIELDS:

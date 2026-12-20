@@ -7,7 +7,7 @@ from app.constants import BuiltinStatus
 from app.database import db
 from app.exceptions import AppError
 from app.models import Task
-from app.services.board_service import apply_move_to_column
+from app.services.board_service import apply_move_to_status
 from app.services.snooze_service import apply_snooze
 from app.services.task_service import apply_task_trash, apply_task_update
 from app.utils.task_utils import live_tasks_of
@@ -73,13 +73,9 @@ def set_priority(user_id: int, task_ids: list[int], priority: int) -> int:
     )
 
 
-def move_tasks_to_column(
-    user_id: int, task_ids: list[int], column_id: int | None
-) -> int:
+def move_tasks_to_status(user_id: int, task_ids: list[int], status: str) -> int:
     return _apply_each(
         user_id,
         task_ids,
-        lambda user, task_id: apply_move_to_column(
-            user, task_id, column_id, None, None
-        ),
+        lambda user, task_id: apply_move_to_status(user, task_id, status, None, None),
     )

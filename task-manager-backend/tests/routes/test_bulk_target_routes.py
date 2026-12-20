@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 from flask.testing import FlaskClient
 
-from tests.routes.test_column_routes import add_project, add_task, column_named
+from tests.routes.test_column_routes import add_project, add_task
 
 pytestmark = pytest.mark.integration
 
@@ -95,53 +95,31 @@ def test_the_priority_of_a_whole_category_changes(session: FlaskClient) -> None:
 
 def test_a_column_is_emptied_into_another_column(session: FlaskClient) -> None:
     project_id = add_project(session)
-    todo = column_named(session, project_id, "To Do")
-    doing = column_named(session, project_id, "In Progress")
-    first = add_task(session, project_id, "First")
-    second = add_task(session, project_id, "Second")
-    ids = [first["id"], second["id"]]
-    session.post("/api/tasks/bulk-move", json={"ids": ids, "columnId": todo["id"]})
+    ids = [add_task(session, project_id, name)["id"] for name in ("First", "Second")]
 
     response = session.post(
         "/api/tasks/bulk-move",
         json={
-            "filter": {"project": project_id, "column": todo["id"]},
-            "columnId": doing["id"],
+            "filter": {"project": project_id, "status": "To Do"},
+            "status": "In Progress",
         },
     )
 
     assert response.get_json() == {"updated": 2, "matched": 2}
-    assert {task_state(session, task_id)["columnId"] for task_id in ids} == {
-        doing["id"]
+    assert {task_state(session, task_id)["status"] for task_id in ids} == {
+        "In Progress"
     }
 
 
-def test_tasks_move_to_unassigned(session: FlaskClient) -> None:
-    project_id = add_project(session)
-    todo = column_named(session, project_id, "To Do")
-    task = add_task(session, project_id, "First")
-    session.post(
-        "/api/tasks/bulk-move", json={"ids": [task["id"]], "columnId": todo["id"]}
-    )
-
-    session.post(
-        "/api/tasks/bulk-move",
-        json={"ids": [task["id"]], "columnId": None},
-    )
-
-    assert task_state(session, task["id"])["columnId"] is None
-
-
-def test_a_task_from_another_project_is_skipped_by_a_move(
+def test_a_task_whose_project_lacks_the_status_is_skipped_by_a_move(
     session: FlaskClient,
 ) -> None:
     board = add_project(session)
-    other = add_project(session, "Other")
-    todo = column_named(session, board, "To Do")
-    stranger = add_task(session, other, "Stranger")
+    session.post(f"/api/projects/{board}/columns", json={"name": "Review"})
+    stranger = add_task(session, add_project(session, "Other"), "Stranger")
 
     response = session.post(
-        "/api/tasks/bulk-move", json={"ids": [stranger["id"]], "columnId": todo["id"]}
+        "/api/tasks/bulk-move", json={"ids": [stranger["id"]], "status": "Review"}
     )
 
     assert response.get_json() == {"updated": 0, "matched": 1}

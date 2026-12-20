@@ -82,6 +82,7 @@ def test_status_is_the_only_way_to_complete_and_must_name_a_column(
     for body, field in (
         ({"isCompleted": True}, "isCompleted"),
         ({"status": "done"}, "status"),
+        ({"columnId": 1}, "columnId"),
     ):
         response = session.patch(f"/api/tasks/{task_id}", json=body)
         assert response.status_code == 400

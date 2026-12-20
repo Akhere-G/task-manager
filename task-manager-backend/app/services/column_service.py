@@ -1,17 +1,16 @@
 from typing import Any
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select
 
 from app.constants import DEFAULT_COLUMNS, PROTECTED_STATUSES, BuiltinStatus
 from app.database import db
 from app.exceptions import (
     ColumnNameTaken,
     ColumnNotFound,
-    InvalidColumn,
     InvalidStatus,
     ProjectNotFound,
 )
-from app.models import OnDrop, Project, ProjectColumn, Task
+from app.models import Project, ProjectColumn
 from app.utils.ordering import follow_order
 
 
@@ -29,9 +28,6 @@ def default_columns(project_id: int) -> list[ProjectColumn]:
             project_id=project_id,
             name=name,
             colour=colour,
-            on_drop=(
-                OnDrop.COMPLETE if name == BuiltinStatus.DONE else OnDrop.UNCOMPLETE
-            ),
             position=position,
         )
         for position, (name, colour) in enumerate(DEFAULT_COLUMNS)
@@ -65,18 +61,6 @@ def get_column(user_id: int, column_id: int) -> ProjectColumn:
     if column is None:
         raise ColumnNotFound()
     return column
-
-
-def ensure_column_in_project(column_id: int | None, project_id: int | None) -> None:
-    if column_id is None:
-        return
-    in_project = db.session.scalar(
-        select(ProjectColumn.id).where(
-            ProjectColumn.id == column_id, ProjectColumn.project_id == project_id
-        )
-    )
-    if in_project is None:
-        raise InvalidColumn()
 
 
 def statuses_of(project_id: int | None) -> set[str]:
@@ -143,15 +127,3 @@ def reorder_columns(
         by_id[column_id].position = position
     db.session.commit()
     return [by_id[column_id] for column_id in ordered]
-
-
-def delete_column(user_id: int, column_id: int, move_to_id: int | None) -> None:
-    column = get_column(user_id, column_id)
-    if move_to_id == column.id:
-        raise InvalidColumn("Choose a different column for its tasks.")
-    ensure_column_in_project(move_to_id, column.project_id)
-    db.session.execute(
-        update(Task).where(Task.column_id == column.id).values(column_id=move_to_id)
-    )
-    db.session.delete(column)
-    db.session.commit()

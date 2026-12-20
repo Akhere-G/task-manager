@@ -59,9 +59,6 @@ class Task(Base):
     project_id: Mapped[int | None] = mapped_column(
         ForeignKey("projects.id", ondelete="SET NULL", name="fk_tasks_project_id")
     )
-    column_id: Mapped[int | None] = mapped_column(
-        ForeignKey("project_columns.id", ondelete="SET NULL", name="fk_tasks_column_id")
-    )
     is_deleted: Mapped[bool] = mapped_column(default=False, server_default="false")
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime)
     parent_id: Mapped[int | None] = mapped_column(
@@ -89,10 +86,10 @@ class Task(Base):
         Index("idx_tasks_parent", "parent_id", "position"),
         Index("idx_tasks_user_order", "user_id", "sort_order"),
         Index(
-            "idx_tasks_user_column_order",
+            "idx_tasks_user_status_order",
             "user_id",
             "project_id",
-            "column_id",
+            "status",
             "sort_order",
         ),
         Index("idx_tasks_user_priority_order", "user_id", "priority", "sort_order"),

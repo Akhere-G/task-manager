@@ -140,13 +140,14 @@ def _project_and_descendants(user_id: int, project_id: int) -> set[int]:
 def build_task_clauses(user_id: int, query: "TaskQuery") -> list[Clause]:
     clauses: list[Clause] = [top_level_tasks_of(user_id)]
     if query.project:
-        clauses.append(
-            Task.project_id.in_(_project_and_descendants(user_id, query.project))
+        projects = (
+            {query.project}
+            if query.status
+            else _project_and_descendants(user_id, query.project)
         )
-    if query.column:
-        clauses.append(Task.column_id == query.column)
-    if query.unassigned:
-        clauses.append(Task.column_id.is_(None))
+        clauses.append(Task.project_id.in_(projects))
+    if query.status:
+        clauses.append(Task.status == query.status)
     if query.label:
         labelled = select(TaskLabel.task_id).where(TaskLabel.label_id.in_(query.label))
         clauses.append(Task.id.in_(labelled))
@@ -283,7 +284,6 @@ def _save_completed_occurrence(before: Task) -> Task:
         title=before.title,
         description=before.description,
         project_id=before.project_id,
-        column_id=before.column_id,
         priority=before.priority,
         sort_order=before.sort_order,
         start_at=before.start_at,

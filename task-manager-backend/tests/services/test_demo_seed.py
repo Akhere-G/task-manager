@@ -59,12 +59,7 @@ def test_reset_gives_each_project_its_own_colour_and_fills_the_work_board(
         work_tasks = db.session.scalars(
             select(Task).where(Task.project_id == work.id)
         ).all()
-        by_column = {c.id: c.name for c in columns}
-        assert work_tasks and all(t.column_id in by_column for t in work_tasks)
-        assert {by_column[t.column_id] for t in work_tasks} == set(by_column.values())
-        assert all(
-            by_column[t.column_id] == "Done" for t in work_tasks if t.is_completed
-        )
+        assert {t.status for t in work_tasks} == {c.name for c in columns}
 
 
 def test_reset_refuses_to_touch_a_real_account(

@@ -3,7 +3,6 @@ from typing import Any
 from marshmallow import fields, validate
 
 from app.constants import MAX_COLUMN_NAME_LENGTH
-from app.models import OnDrop
 
 from .base import CamelSchema
 from .fields import StrippedString
@@ -25,7 +24,6 @@ class ColumnSchema(CamelSchema):
     colour = fields.String(
         validate=validate.Regexp(COLOUR_PATTERN, error="Colour must look like #1a2b3c.")
     )
-    on_drop = fields.Enum(OnDrop, by_value=True)
     position = fields.Integer(dump_only=True)
 
 
@@ -46,12 +44,11 @@ class ColumnDeleteSchema(CamelSchema):
     move_to_id = fields.Integer(
         required=True,
         strict=True,
-        allow_none=True,
         error_messages={"required": "Choose a column for its tasks."},
     )
 
 
 class BoardMoveSchema(CamelSchema):
-    column_id = fields.Integer(required=True, strict=True, allow_none=True)
+    status = fields.String(required=True)
     after_id = fields.Integer(strict=True, allow_none=True)
     before_id = fields.Integer(strict=True, allow_none=True)

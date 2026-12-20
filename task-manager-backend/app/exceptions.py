@@ -62,7 +62,7 @@ class ColumnNotFound(NotFoundError):
 
 
 class InvalidColumn(AppError):
-    field = "columnId"
+    field = "moveToId"
     message = "Choose one of this project's columns."
 
 
