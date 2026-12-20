@@ -60,6 +60,9 @@ it("gives the advanced template more rows and the completion columns", () => {
   expect(templateCsv("advanced", TODAY).split("\n")[0]).toContain(
     "Is Completed",
   );
+  expect(
+    new Set(importTemplate("advanced").map((task) => task.status)),
+  ).toEqual(new Set(["To Do", "Done"]));
   expect(templateCsv("simple", TODAY).split("\n")[0]).not.toContain(
     "Is Completed",
   );

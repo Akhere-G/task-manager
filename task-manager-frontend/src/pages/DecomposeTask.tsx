@@ -2,7 +2,12 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Sparkles, Plus, Loader2, Move } from "lucide-react";
 import TaskCard from "../features/tasks/components/TaskCard";
-import type { CreateTaskInput, Subtask, Task } from "../features/tasks/types";
+import {
+  BUILTIN_STATUS,
+  type CreateTaskInput,
+  type Subtask,
+  type Task,
+} from "../features/tasks/types";
 import useGetTask from "../features/tasks/hooks/useGetTask";
 import axios from "axios";
 import {
@@ -28,6 +33,7 @@ const toStagedTask = (task: CreateTaskInput, id: number): Task => ({
   position: id,
   subtaskCount: 0,
   subtaskCompletedCount: 0,
+  status: task.status ?? BUILTIN_STATUS.toDo,
   isCompleted: false,
   createdAt: "",
   completedAt: null,

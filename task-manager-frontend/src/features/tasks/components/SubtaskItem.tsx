@@ -7,7 +7,7 @@ import { getApiErrorMessage } from "../../../utils/errors";
 import useDeleteSubtask from "../hooks/useDeleteSubtask";
 import usePendingWrite from "../hooks/usePendingWrite";
 import useUpdateTask from "../hooks/useUpdateTask";
-import type { Subtask } from "../types";
+import { BUILTIN_STATUS, type Subtask } from "../types";
 import SavingSpinner from "./SavingSpinner";
 
 export function SubtaskItem({ subtask }: { subtask: Subtask }) {
@@ -53,9 +53,16 @@ export function SubtaskItem({ subtask }: { subtask: Subtask }) {
             disabled={isSaving}
             className="disabled:cursor-not-allowed disabled:opacity-50"
             onChange={(e) => {
-              const change = { isCompleted: e.target.checked };
+              const isCompleted = e.target.checked;
+              const status = isCompleted
+                ? BUILTIN_STATUS.done
+                : BUILTIN_STATUS.toDo;
               updateTask(
-                { id: subtask.id, newTaskData: change, preview: change },
+                {
+                  id: subtask.id,
+                  newTaskData: { status },
+                  preview: { status, isCompleted },
+                },
                 {
                   onError: (error) =>
                     showError(

@@ -1,4 +1,4 @@
-import type { Task } from "../types";
+import { BUILTIN_STATUS, type Task } from "../types";
 import useUpdateTask from "./useUpdateTask";
 import { trackEvent } from "../../../services/analytics";
 import { playSound } from "../utils";
@@ -14,14 +14,15 @@ export default function useSetIsCompleted() {
     task?: Task,
   ): Promise<boolean> {
     const completedAt = isCompleted ? new Date().toUTCString() : null;
+    const status = isCompleted ? BUILTIN_STATUS.done : BUILTIN_STATUS.toDo;
 
     if (isCompleted) playSound("/success.mp3").catch(() => {});
 
     try {
       await updateTask({
         id,
-        newTaskData: { isCompleted, completedAt },
-        preview: { isCompleted },
+        newTaskData: { status, completedAt },
+        preview: { status, isCompleted },
       });
 
       const wasOverdue = task?.endAt

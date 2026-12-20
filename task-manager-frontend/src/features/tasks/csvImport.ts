@@ -4,6 +4,7 @@ import {
   parseRepeatDays,
   parseRepeatInterval,
 } from "./recurrence";
+import { BUILTIN_STATUS } from "./types";
 import { parsePriority } from "./utils";
 
 type CsvRow = Record<string, string>;
@@ -52,7 +53,9 @@ export function parseTaskRow(row: CsvRow, zoneName = getBrowserTimeZone()) {
     description: read("description") || null,
     startAt,
     endAt: read("endat") || null,
-    isCompleted: TRUE_VALUES.includes(read("iscompleted").toLowerCase()),
+    status: TRUE_VALUES.includes(read("iscompleted").toLowerCase())
+      ? BUILTIN_STATUS.done
+      : BUILTIN_STATUS.toDo,
     completedAt: completedAt || null,
     repeatBy,
     repeatUntil: read("repeatuntil") || null,

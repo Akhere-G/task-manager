@@ -32,6 +32,7 @@ export function makeTask(overrides: Partial<Task> = {}): Task {
     subtaskCount: 0,
     subtaskCompletedCount: 0,
     priority: 4,
+    status: "To Do",
     isCompleted: false,
     startAt: "2026-03-02T09:00:00Z",
     endAt: "2026-03-02T10:00:00Z",
