@@ -59,49 +59,47 @@ export default function TaskActions({
           Delete
         </button>
       )}
-      <div className="ml-auto flex flex-wrap items-center gap-2">
-        {canSnooze && (
-          <SnoozeMenu
-            task={task}
-            label="Snooze"
-            actionText="Snooze"
-            triggerClassName="btn-ghost"
-            disabled={isSaving}
-            onSnooze={(preset, day) => snoozeTask(task, preset, day)}
-          />
-        )}
-        {canBreakDown && (
-          <button
-            type="button"
-            onClick={() => navigate(`/breakdown/${taskId}`)}
-            className={buttonClass}
-          >
-            <Sparkles aria-hidden size={16} />
-            Break down
-          </button>
-        )}
-        {showEdit && (
-          <button
-            type="button"
-            onClick={() => onEdit(seriesTask)}
-            disabled={isSaving}
-            className="btn-secondary flex items-center gap-1.5 text-sm"
-          >
-            <Pencil aria-hidden size={16} />
-            Edit
-          </button>
-        )}
-        {canStart && (
-          <button
-            type="button"
-            onClick={() => navigate(`/pomodoro/${taskId}`)}
-            className="btn-primary flex items-center gap-1.5 text-sm"
-          >
-            <Play aria-hidden size={16} />
-            Start focus
-          </button>
-        )}
-      </div>
+      {canSnooze && (
+        <SnoozeMenu
+          task={task}
+          label="Snooze"
+          actionText="Snooze"
+          triggerClassName="btn-ghost"
+          disabled={isSaving}
+          onSnooze={(preset, day) => snoozeTask(task, preset, day)}
+        />
+      )}
+      {canBreakDown && (
+        <button
+          type="button"
+          onClick={() => navigate(`/breakdown/${taskId}`)}
+          className={buttonClass}
+        >
+          <Sparkles aria-hidden size={16} />
+          Break down
+        </button>
+      )}
+      {showEdit && (
+        <button
+          type="button"
+          onClick={() => onEdit(seriesTask)}
+          disabled={isSaving}
+          className="btn-secondary flex items-center gap-1.5 text-sm"
+        >
+          <Pencil aria-hidden size={16} />
+          Edit
+        </button>
+      )}
+      {canStart && (
+        <button
+          type="button"
+          onClick={() => navigate(`/pomodoro/${taskId}`)}
+          className="btn-primary flex items-center gap-1.5 text-sm"
+        >
+          <Play aria-hidden size={16} />
+          Start focus
+        </button>
+      )}
     </div>
   );
 }
