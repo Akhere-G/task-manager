@@ -72,12 +72,13 @@ describe("ProjectSettings", () => {
   it("deletes after confirming", async () => {
     mock.onGet("/projects").reply(200, { projects: [work] });
     mock.onDelete("/projects/1").reply(200, {});
-    window.confirm = () => true;
     renderWithProviders(<ProjectSettings />);
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Delete Work" }),
     );
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete project" }));
 
     await waitFor(() => expect(mock.history.delete).toHaveLength(1));
   });

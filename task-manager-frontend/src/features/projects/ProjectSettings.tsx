@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import FormInput from "../../components/ui/FormInput";
+import { ResponsiveDialog } from "../../components/ui/ResponsiveDialog";
 import {
   useCreateProject,
   useDeleteProject,
@@ -138,15 +139,9 @@ function ProjectEditor({ projects, editing, onDone }: ProjectEditorProps) {
 export default function ProjectSettings() {
   const { data: projects = [] } = useProjects();
   const { mutate: remove } = useDeleteProject();
+  const [deleting, setDeleting] = useState<Project | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const nodes = projectTree(projects);
-
-  function handleDelete(project: Project) {
-    const ok = window.confirm(
-      `Delete "${project.name}"? Its tasks move to your Inbox and its sub-projects move up a level.`,
-    );
-    if (ok) remove(project.id);
-  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -187,7 +182,7 @@ export default function ProjectSettings() {
                       type="button"
                       aria-label={`Delete ${project.name}`}
                       className="p-1 text-text-sub hover:text-failure cursor-pointer"
-                      onClick={() => handleDelete(project)}
+                      onClick={() => setDeleting(project)}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -199,6 +194,19 @@ export default function ProjectSettings() {
         </ul>
       )}
       <ProjectEditor projects={projects} editing={null} onDone={() => {}} />
+      {deleting && (
+        <ResponsiveDialog
+          title={`Delete "${deleting.name}"?`}
+          close={() => setDeleting(null)}
+          actionText="Delete project"
+          handleConfirm={() => {
+            remove(deleting.id);
+            setDeleting(null);
+          }}
+        >
+          <p>Its tasks move to your Inbox and its sub-projects move up a level.</p>
+        </ResponsiveDialog>
+      )}
     </div>
   );
 }

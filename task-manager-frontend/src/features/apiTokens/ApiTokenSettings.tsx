@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import FormInput from "../../components/ui/FormInput";
+import { ResponsiveDialog } from "../../components/ui/ResponsiveDialog";
 import { getApiErrorMessage } from "../../utils/errors";
 import {
   useCreateApiToken,
@@ -28,6 +29,7 @@ export function ApiTokenSettings() {
   const { data: tokens = [] } = useApiTokens();
   const { mutateAsync: create, isPending } = useCreateApiToken();
   const { mutate: remove } = useDeleteApiToken();
+  const [revoking, setRevoking] = useState<ApiToken | null>(null);
   const [name, setName] = useState("");
   const [scope, setScope] = useState<TokenScope>("write");
   const [error, setError] = useState("");
@@ -42,13 +44,6 @@ export function ApiTokenSettings() {
     } catch (err) {
       setError(getApiErrorMessage(err, "Could not create the token."));
     }
-  }
-
-  function handleRevoke(token: ApiToken) {
-    const ok = window.confirm(
-      `Revoke "${token.name}"? Anything using it stops working immediately.`,
-    );
-    if (ok) remove(token.id);
   }
 
   return (
@@ -79,7 +74,7 @@ export function ApiTokenSettings() {
                 type="button"
                 aria-label={`Revoke ${token.name}`}
                 className="p-1 text-text-sub hover:text-failure cursor-pointer"
-                onClick={() => handleRevoke(token)}
+                onClick={() => setRevoking(token)}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -126,6 +121,19 @@ export function ApiTokenSettings() {
           </button>
         </div>
       </form>
+      {revoking && (
+        <ResponsiveDialog
+          title={`Revoke "${revoking.name}"?`}
+          close={() => setRevoking(null)}
+          actionText="Revoke token"
+          handleConfirm={() => {
+            remove(revoking.id);
+            setRevoking(null);
+          }}
+        >
+          <p>Anything using it stops working immediately.</p>
+        </ResponsiveDialog>
+      )}
     </div>
   );
 }

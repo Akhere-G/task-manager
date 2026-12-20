@@ -62,12 +62,13 @@ describe("LabelSettings", () => {
   it("deletes after confirming", async () => {
     mock.onGet("/labels").reply(200, { labels: [urgent] });
     mock.onDelete("/labels/1").reply(200, {});
-    window.confirm = () => true;
     renderWithProviders(<LabelSettings />);
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Delete urgent" }),
     );
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete label" }));
 
     await waitFor(() => expect(mock.history.delete).toHaveLength(1));
   });
