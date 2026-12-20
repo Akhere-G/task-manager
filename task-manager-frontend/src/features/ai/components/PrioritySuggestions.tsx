@@ -1,19 +1,20 @@
 import { Flag } from "lucide-react";
 import { useState } from "react";
 import { trackEvent } from "../../../services/analytics";
-import useUpdateTask from "../../tasks/hooks/useUpdateTask";
+import useSetPriorities from "../../tasks/hooks/useSetPriorities";
 import type { PrioritySuggestion } from "../api";
 import { useSuggestPriorities } from "../hooks";
 
 export default function PrioritySuggestions() {
   const suggest = useSuggestPriorities();
-  const { mutateAsync: updateTask } = useUpdateTask();
+  const { mutateAsync: setPriorities, isPending: isAccepting } =
+    useSetPriorities();
   const [resolvedTaskIds, setResolvedTaskIds] = useState<number[]>([]);
   const [deselectedTaskIds, setDeselectedTaskIds] = useState<number[]>([]);
   const [hasFailed, setHasFailed] = useState(false);
 
-  const resolve = (taskId: number) =>
-    setResolvedTaskIds((ids) => [...ids, taskId]);
+  const resolve = (taskIds: number[]) =>
+    setResolvedTaskIds((ids) => [...ids, ...taskIds]);
 
   const toggleSelected = (taskId: number) =>
     setDeselectedTaskIds((ids) =>
@@ -22,12 +23,14 @@ export default function PrioritySuggestions() {
         : [...ids, taskId],
     );
 
-  const accept = ({ taskId, suggestedPriority }: PrioritySuggestion) =>
-    updateTask({
-      id: taskId,
-      newTaskData: { priority: suggestedPriority },
-    }).then(
-      () => resolve(taskId),
+  const accept = (suggestions: PrioritySuggestion[]) =>
+    setPriorities(
+      suggestions.map(({ taskId, suggestedPriority }) => ({
+        id: taskId,
+        priority: suggestedPriority,
+      })),
+    ).then(
+      () => resolve(suggestions.map(({ taskId }) => taskId)),
       () => setHasFailed(true),
     );
 
@@ -61,8 +64,8 @@ export default function PrioritySuggestions() {
           <button
             type="button"
             className="btn-primary self-start"
-            disabled={selected.length === 0}
-            onClick={() => selected.forEach(accept)}
+            disabled={selected.length === 0 || isAccepting}
+            onClick={() => accept(selected)}
           >
             Accept selected ({selected.length})
           </button>
@@ -109,11 +112,12 @@ export default function PrioritySuggestions() {
             <button
               type="button"
               className="btn-primary"
-              onClick={() => accept(suggestion)}
+              disabled={isAccepting}
+              onClick={() => accept([suggestion])}
             >
               Accept
             </button>
-            <button type="button" onClick={() => resolve(suggestion.taskId)}>
+            <button type="button" onClick={() => resolve([suggestion.taskId])}>
               Dismiss
             </button>
           </div>

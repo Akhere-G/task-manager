@@ -159,6 +159,9 @@ describe("priority suggestions", () => {
   const requestSuggestions = () =>
     userEvent.click(screen.getByRole("button", { name: "Suggest priorities" }));
 
+  const bulkRequests = () =>
+    mock.history.post.filter(({ url }) => url === "/tasks/bulk-priority");
+
   it("lists the suggested changes with their reasons", async () => {
     mock
       .onPost("/ai/suggest-priorities")
@@ -175,7 +178,7 @@ describe("priority suggestions", () => {
     mock
       .onPost("/ai/suggest-priorities")
       .reply(200, { suggestions: [suggestion] });
-    mock.onPatch("/tasks/7").reply(200, {});
+    mock.onPost("/tasks/bulk-priority").reply(200, {});
     renderWithProviders(<PrioritySuggestions />);
     await requestSuggestions();
 
@@ -186,7 +189,10 @@ describe("priority suggestions", () => {
     await waitFor(() =>
       expect(screen.queryByText("Pay rent")).not.toBeInTheDocument(),
     );
-    expect(JSON.parse(mock.history.patch[0].data)).toEqual({ priority: 1 });
+    expect(JSON.parse(bulkRequests()[0].data)).toEqual({
+      ids: [7],
+      priority: 1,
+    });
   });
 
   describe("selecting suggestions", () => {
@@ -196,7 +202,7 @@ describe("priority suggestions", () => {
       mock
         .onPost("/ai/suggest-priorities")
         .reply(200, { suggestions: [suggestion, second] });
-      mock.onPatch(/\/tasks\/\d+/).reply(200, {});
+      mock.onPost("/tasks/bulk-priority").reply(200, {});
       renderWithProviders(<PrioritySuggestions />);
       await requestSuggestions();
       await screen.findByText("Pay rent");
@@ -226,12 +232,12 @@ describe("priority suggestions", () => {
         screen.getByRole("button", { name: "Accept selected (1)" }),
       );
 
-      await waitFor(() => expect(mock.history.patch).toHaveLength(1));
-      expect(mock.history.patch[0].url).toBe("/tasks/7");
+      await waitFor(() => expect(bulkRequests()).toHaveLength(1));
+      expect(JSON.parse(bulkRequests()[0].data).ids).toEqual([7]);
       expect(screen.getByText("Book dentist")).toBeInTheDocument();
     });
 
-    it("removes every accepted suggestion from the list", async () => {
+    it("removes every accepted suggestion with one request", async () => {
       await showTwoSuggestions();
 
       await userEvent.click(
@@ -242,6 +248,37 @@ describe("priority suggestions", () => {
         expect(screen.queryByText("Pay rent")).not.toBeInTheDocument(),
       );
       expect(screen.queryByText("Book dentist")).not.toBeInTheDocument();
+      expect(bulkRequests()).toHaveLength(1);
+      expect(JSON.parse(bulkRequests()[0].data)).toEqual({
+        ids: [7, 8],
+        priority: 1,
+      });
+    });
+
+    it("sends one request per distinct suggested priority", async () => {
+      const third = {
+        ...suggestion,
+        taskId: 9,
+        title: "Call mum",
+        suggestedPriority: 2,
+      };
+      mock
+        .onPost("/ai/suggest-priorities")
+        .reply(200, { suggestions: [suggestion, second, third] });
+      mock.onPost("/tasks/bulk-priority").reply(200, {});
+      renderWithProviders(<PrioritySuggestions />);
+      await requestSuggestions();
+      await screen.findByText("Pay rent");
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Accept selected (3)" }),
+      );
+
+      await waitFor(() => expect(bulkRequests()).toHaveLength(2));
+      expect(bulkRequests().map(({ data }) => JSON.parse(data))).toEqual([
+        { ids: [7, 8], priority: 1 },
+        { ids: [9], priority: 2 },
+      ]);
     });
 
     it("can reselect a deselected suggestion", async () => {
@@ -284,7 +321,7 @@ describe("priority suggestions", () => {
     );
 
     expect(screen.queryByText("Pay rent")).not.toBeInTheDocument();
-    expect(mock.history.patch).toHaveLength(0);
+    expect(bulkRequests()).toHaveLength(0);
   });
 
   it("says when nothing needs changing", async () => {
