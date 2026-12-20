@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { refreshTasksAndStats } from "../../tasks/hooks/refreshTasksAndStats";
 import { columnService } from "../api";
-import type { ColumnInput, ProjectColumn } from "../types";
+import type { ColumnInput, DeleteChoice, ProjectColumn } from "../types";
 import { columnsKey } from "./useColumns";
 
 export function useCreateColumn(projectId: number) {
@@ -17,19 +18,21 @@ export function useUpdateColumn(projectId: number) {
   return useMutation({
     mutationFn: ({ id, input }: { id: number; input: Partial<ColumnInput> }) =>
       columnService.update(id, input),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: columnsKey(projectId) }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: columnsKey(projectId) });
+      await queryClient.invalidateQueries({ queryKey: ["tasks"] });
+    },
   });
 }
 
 export function useDeleteColumn(projectId: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, moveToId }: { id: number; moveToId: number | null }) =>
-      columnService.delete(id, moveToId),
+    mutationFn: ({ id, choice }: { id: number; choice: DeleteChoice }) =>
+      columnService.delete(id, choice),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: columnsKey(projectId) });
-      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      refreshTasksAndStats(queryClient);
     },
   });
 }

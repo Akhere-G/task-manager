@@ -2,7 +2,9 @@ import { useMutationState } from "@tanstack/react-query";
 
 import type { Task } from "../types";
 
-export type TaskPreview = Partial<Pick<Task, "status" | "isCompleted" | "priority">>;
+export type TaskPreview = Partial<
+  Pick<Task, "status" | "isCompleted" | "priority">
+>;
 
 export interface TaskWrite {
   id: number;

@@ -1,17 +1,17 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 
 import type { GetTaskResult } from "../tasks/api";
-import type { ColumnKey, TasksByColumn } from "./board";
+import type { TasksByColumn } from "./board";
 import type { ProjectColumn } from "./types";
 
 /** The API params that make a task query one column of a board. */
 export const columnCategoryParams = (
-  projectId: number,
-  columnId: ColumnKey,
+  projectId: number | null,
+  status: string,
 ): Record<string, string> =>
-  columnId === null
-    ? { project: String(projectId), unassigned: "true" }
-    : { project: String(projectId), column: String(columnId) };
+  projectId === null
+    ? { view: "inbox", status }
+    : { project: String(projectId), status };
 
 // A category query's key is ["tasks", "category", { params, ... }].
 const categoryParamsOf = (queryKey: readonly unknown[]) => {
@@ -32,15 +32,14 @@ export function readBoardGroups(
     queryKey: ["tasks", "category"],
     type: "active",
   });
-  const keys: ColumnKey[] = [null, ...columns.map((column) => column.id)];
 
   return new Map(
-    keys.map((key) => {
-      const wanted = JSON.stringify(columnCategoryParams(projectId, key));
+    columns.map(({ name }) => {
+      const wanted = JSON.stringify(columnCategoryParams(projectId, name));
       const match = cached.find(
         ([queryKey]) => JSON.stringify(categoryParamsOf(queryKey)) === wanted,
       );
-      return [key, match?.[1]?.pages.flatMap((page) => page.tasks) ?? []];
+      return [name, match?.[1]?.pages.flatMap((page) => page.tasks) ?? []];
     }),
   );
 }

@@ -1,9 +1,7 @@
 import { Repeat } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
 
 import { PopupModes, useTaskContext } from "../../../context/TaskContext";
 import LabelChips from "../../labels/LabelChips";
-import ProjectLabel from "../../projects/ProjectLabel";
 import CompleteBox from "../../tasks/components/CompleteBox";
 import PriorityBadge from "../../tasks/components/PriorityBadge";
 import { SelectBox } from "../../tasks/components/SelectBox";
@@ -18,7 +16,6 @@ import { taskTargetId } from "../../tasks/utils";
 
 interface BoardTaskCardProps {
   task: Task;
-  showProject: boolean;
   setIsCompleted: (id: number, isCompleted: boolean, task?: Task) => void;
   isSaving?: boolean;
   onOpen: (task: Task) => void;
@@ -26,7 +23,6 @@ interface BoardTaskCardProps {
 
 export function BoardTaskCard({
   task,
-  showProject,
   setIsCompleted,
   isSaving = false,
   onOpen,
@@ -65,7 +61,6 @@ export function BoardTaskCard({
           />
         )}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-sub">
-          {showProject && <ProjectLabel projectId={task.projectId} />}
           {task.isRepeating && (
             <Repeat aria-hidden size={12}>
               <title>{describeRecurrence(task)}</title>
@@ -85,7 +80,6 @@ export function BoardTaskCard({
 export default function BoardTaskCardConnected({ task }: { task: Task }) {
   const { openPopup } = useTaskContext();
   const { setIsCompleted } = useSetIsCompleted();
-  const [searchParams] = useSearchParams();
   const { shown, isSaving, isRemoved } = usePendingWrite(
     taskTargetId(task),
     task,
@@ -95,7 +89,6 @@ export default function BoardTaskCardConnected({ task }: { task: Task }) {
   return (
     <BoardTaskCard
       task={shown}
-      showProject={task.projectId !== Number(searchParams.get("project"))}
       setIsCompleted={setIsCompleted}
       isSaving={isSaving}
       onOpen={() => openPopup(task, PopupModes.View)}

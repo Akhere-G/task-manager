@@ -10,20 +10,19 @@ import { columnCategoryParams } from "../boardCache";
 import type { BoardQuery, ProjectColumn } from "../types";
 import GroupActionsMenu from "../../tasks/components/GroupActionsMenu";
 import useBulkResult from "../../tasks/hooks/useBulkResult";
-import type { ColumnChoice } from "../../tasks/components/GroupActionItems";
 import ColumnCards from "./ColumnCards";
 import ColumnSettings from "./ColumnSettings";
 import ColumnTitle from "./ColumnTitle";
 import QuickAddCard from "./QuickAddCard";
 
-export const columnDragId = (id: number) => `column-${id}`;
+export const columnDragId = (status: string) => `column-${status}`;
 
 interface KanbanColumnProps extends BoardQuery {
   column: ProjectColumn;
   /** The board as just dropped, shown until the server's answer is loaded. */
   droppedTasks?: Task[];
   /** Where this column's tasks can be moved in bulk. */
-  moveChoices: ColumnChoice[];
+  moveChoices: string[];
   onDelete: () => void;
 }
 
@@ -41,7 +40,7 @@ export default function KanbanColumn({
     filters,
     search,
     view,
-    params: columnCategoryParams(column.projectId, column.id),
+    params: columnCategoryParams(column.projectId, column.name),
   };
   const feed = useCategoryTasks(query);
   const { banner, onResult } = useBulkResult();
@@ -53,8 +52,8 @@ export default function KanbanColumn({
     transition,
     isDragging,
   } = useSortable({
-    id: columnDragId(column.id),
-    data: { type: "column", columnId: column.id },
+    id: columnDragId(column.name),
+    data: { type: "column", status: column.name },
     animateLayoutChanges: () => false,
   });
 
@@ -113,11 +112,7 @@ export default function KanbanColumn({
       )}
       <ColumnCards {...feed} tasks={droppedTasks ?? feed.tasks} />
       <div>
-        <QuickAddCard
-          projectId={column.projectId}
-          columnId={column.id}
-          columnName={column.name}
-        />
+        <QuickAddCard projectId={column.projectId} status={column.name} />
       </div>
     </section>
   );

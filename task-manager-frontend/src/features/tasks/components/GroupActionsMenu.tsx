@@ -4,7 +4,6 @@ import type { BulkResult } from "../api";
 import useBulkTaskActions from "../hooks/useBulkTaskActions";
 import { buildCategoryFilter, type CategoryQuery } from "../taskParams";
 import GroupActionItems, {
-  type ColumnChoice,
   type GroupActions,
   type PriorityChoice,
 } from "./GroupActionItems";
@@ -18,7 +17,7 @@ interface GroupActionsMenuProps {
   onResult: (result: BulkResult) => void;
   canComplete?: boolean;
   priorityChoices?: PriorityChoice[];
-  columnChoices?: ColumnChoice[];
+  columnChoices?: string[];
 }
 
 export default function GroupActionsMenu({
@@ -41,7 +40,7 @@ export default function GroupActionsMenu({
     remove: () => bulk.remove.mutate(target, report),
     setPriority: (priority) =>
       bulk.setPriority.mutate({ target, priority }, report),
-    move: (columnId) => bulk.move.mutate({ target, columnId }, report),
+    move: (status) => bulk.move.mutate({ target, status }, report),
   };
 
   return (

@@ -19,7 +19,7 @@ interface PriorityRequest {
 
 interface MoveRequest {
   target: BulkTarget;
-  columnId: number | null;
+  status: string;
 }
 
 function useBulkMutation<Request>(
@@ -48,8 +48,8 @@ export default function useBulkTaskActions() {
   const setPriority = useBulkMutation(({ target, priority }: PriorityRequest) =>
     taskService.bulkPriority(target, priority),
   );
-  const move = useBulkMutation(({ target, columnId }: MoveRequest) =>
-    taskService.bulkMove(target, columnId),
+  const move = useBulkMutation(({ target, status }: MoveRequest) =>
+    taskService.bulkMove(target, status),
   );
 
   return { complete, remove, snooze, setPriority, move };

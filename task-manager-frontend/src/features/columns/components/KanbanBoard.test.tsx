@@ -10,25 +10,18 @@ import KanbanBoard from "./KanbanBoard";
 
 const mock = mockApi();
 
-const column = (
-  id: number,
-  name: string,
-  overrides: Partial<ProjectColumn> = {},
-): ProjectColumn => ({
+const column = (id: number, name: string): ProjectColumn => ({
   id,
   projectId: 7,
   name,
-  status: name.toLowerCase(),
   colour: "#64748b",
-  onDrop: "nothing",
   position: id,
-  ...overrides,
 });
 
 const columns = [
   column(1, "To Do"),
   column(2, "In Progress"),
-  column(3, "Done", { onDrop: "complete" }),
+  column(3, "Done"),
 ];
 
 const filters: TaskFilters = {
@@ -44,16 +37,15 @@ const filters: TaskFilters = {
 };
 
 const tasks = [
-  makeTask({ id: 11, title: "Plan", projectId: 7, columnId: 1 }),
-  makeTask({ id: 12, title: "Build", projectId: 7, columnId: 2 }),
+  makeTask({ id: 11, title: "Plan", projectId: 7, status: "To Do" }),
+  makeTask({ id: 12, title: "Build", projectId: 7, status: "In Progress" }),
   makeTask({
     id: 13,
     title: "Ship",
     projectId: 7,
-    columnId: 3,
+    status: "Done",
     isCompleted: true,
   }),
-  makeTask({ id: 15, title: "Loose end", projectId: 7, columnId: null }),
 ];
 
 const PAGE_SIZE = 10;
@@ -62,11 +54,7 @@ const PAGE_SIZE = 10;
 function serveTasks(all: Task[]) {
   mock.onGet(/\/tasks/).reply((config) => {
     const params = new URL(config.url ?? "", "http://api").searchParams;
-    const inColumn = all.filter((task) =>
-      params.get("unassigned") === "true"
-        ? task.columnId === null
-        : String(task.columnId) === params.get("column"),
-    );
+    const inColumn = all.filter((task) => task.status === params.get("status"));
     const page = Number(params.get("page"));
     return [
       200,
@@ -89,11 +77,9 @@ const roadmap = {
   position: 0,
 };
 
-const sprint = { ...roadmap, id: 8, name: "Sprint", parentId: 7, position: 1 };
-
 const board = (boardTasks: Task[] = tasks) => {
   mock.onGet("/projects/7/columns").reply(200, { columns });
-  mock.onGet("/projects").reply(200, { projects: [roadmap, sprint] });
+  mock.onGet("/projects").reply(200, { projects: [roadmap] });
   mock.onGet("/labels").reply(200, { labels: [] });
   serveTasks(boardTasks);
   return renderWithProviders(
@@ -105,6 +91,9 @@ const board = (boardTasks: Task[] = tasks) => {
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+
+const taskGets = () =>
+  mock.history.get.filter((request) => request.url?.startsWith("/tasks"));
 
 const region = (name: string) => screen.findByRole("region", { name });
 
@@ -121,38 +110,21 @@ describe("KanbanBoard", () => {
     expect(await within(await region("Done")).findByText("Ship")).toBeVisible();
   });
 
-  it("names the project only on cards from a sub-project of the board", async () => {
-    board([
-      makeTask({ id: 11, title: "Plan", projectId: 7, columnId: 1 }),
-      makeTask({ id: 12, title: "Nested", projectId: 8, columnId: 1 }),
-    ]);
-
-    const todo = await region("To Do");
-    await within(todo).findByText("Plan");
-
-    expect(await within(todo).findByText("Roadmap / Sprint")).toBeVisible();
-    expect(within(todo).queryByText("Roadmap")).not.toBeInTheDocument();
-  });
-
   it("asks for ten tasks per column, not the whole board", async () => {
     board();
 
     await region("To Do");
-    await waitFor(() => expect(mock.history.get.length).toBeGreaterThan(3));
-    const taskRequests = mock.history.get
-      .filter((request) => request.url?.startsWith("/tasks"))
-      .map((request) => new URL(request.url ?? "", "http://api").searchParams);
-    expect(taskRequests).toHaveLength(4);
+    await waitFor(() => expect(taskGets()).toHaveLength(3));
+    const taskRequests = taskGets().map(
+      (request) => new URL(request.url ?? "", "http://api").searchParams,
+    );
     taskRequests.forEach((params) => {
       expect(params.get("limit")).toBe("10");
       expect(params.get("project")).toBe("7");
     });
-    expect(taskRequests.map((params) => params.get("column"))).toEqual(
-      expect.arrayContaining(["1", "2", "3"]),
+    expect(taskRequests.map((params) => params.get("status"))).toEqual(
+      expect.arrayContaining(["To Do", "In Progress", "Done"]),
     );
-    expect(
-      taskRequests.some((params) => params.get("unassigned") === "true"),
-    ).toBe(true);
   });
 
   it("totals a column and shows how many of its tasks are unloaded", async () => {
@@ -162,7 +134,6 @@ describe("KanbanBoard", () => {
           id: index + 1,
           title: `Card ${index + 1}`,
           projectId: 7,
-          columnId: 1,
         }),
       ),
     );
@@ -190,7 +161,6 @@ describe("KanbanBoard", () => {
           id: index + 1,
           title: `Card ${index + 1}`,
           projectId: 7,
-          columnId: 1,
         }),
       ),
     );
@@ -203,98 +173,93 @@ describe("KanbanBoard", () => {
     expect(within(todo).getByText("Showing 12 of 12")).toBeVisible();
   });
 
-  it("shows tasks with no column in Unassigned, the first column", async () => {
-    board();
-
-    const unassigned = await region("Unassigned");
-    expect(await within(unassigned).findByText("Loose end")).toBeVisible();
-    const regions = screen.getAllByRole("region").map((r) => r.ariaLabel);
-    expect(regions[0]).toBe("Unassigned");
-  });
-
-  it.each([
-    {
-      column: "Unassigned",
-      title: "Idea",
-      expected: { projectId: 7, columnId: null },
-    },
-    {
-      column: "To Do",
-      title: "Write docs",
-      expected: { projectId: 7, columnId: 1 },
-    },
-  ])(
-    "adds a task straight into $column",
-    async ({ column, title, expected }) => {
+  it.each(["To Do", "In Progress"])(
+    "adds a task straight into %s",
+    async (status) => {
       mock.onPost("/tasks").reply(201, {});
       board();
 
-      const scope = await region(column);
+      const scope = await region(status);
       await userEvent.click(
         within(scope).getByRole("button", { name: "Add task" }),
       );
       await userEvent.type(
-        within(scope).getByLabelText(`New task in ${column}`),
-        `${title}{Enter}`,
+        within(scope).getByLabelText(`New task in ${status}`),
+        "Write docs{Enter}",
       );
 
       await waitFor(() => expect(mock.history.post).toHaveLength(1));
       expect(JSON.parse(mock.history.post[0].data)).toMatchObject({
-        title,
-        ...expected,
+        title: "Write docs",
+        projectId: 7,
+        status,
       });
     },
   );
 
+  const openSettings = async (name: string) => {
+    const scope = await region(name);
+    await userEvent.click(
+      within(scope).getByRole("button", { name: `Settings for ${name}` }),
+    );
+    return within(scope);
+  };
+
   it.each([
-    { destination: "", moveToId: null },
-    { destination: "3", moveToId: 3 },
+    { destination: undefined, sent: { moveToId: 1 } },
+    { destination: "Move to Done", sent: { moveToId: 3 } },
+    { destination: "Move to trash", sent: { trashTasks: true } },
   ])(
-    "deleting a column moves its tasks to $moveToId",
-    async ({ destination, moveToId }) => {
-      mock.onDelete("/columns/1").reply(200, {});
+    "deleting a column sends $sent for its tasks",
+    async ({ destination, sent }) => {
+      mock.onDelete("/columns/2").reply(200, {});
       board();
 
-      const todo = await region("To Do");
+      const settings = await openSettings("In Progress");
       await userEvent.click(
-        within(todo).getByRole("button", { name: "Settings for To Do" }),
+        settings.getByRole("button", { name: "Delete column" }),
       );
-      await userEvent.click(
-        within(todo).getByRole("button", { name: "Delete column" }),
-      );
-      await userEvent.selectOptions(
-        screen.getByLabelText("Move its tasks to"),
-        destination,
-      );
+      const choice = screen.getByLabelText("Its tasks");
+      expect(choice).toHaveDisplayValue("Move to To Do");
+      if (destination) await userEvent.selectOptions(choice, destination);
       const [, confirm] = screen.getAllByRole("button", {
         name: "Delete column",
       });
       await userEvent.click(confirm);
 
       await waitFor(() => expect(mock.history.delete).toHaveLength(1));
-      expect(JSON.parse(mock.history.delete[0].data)).toEqual({ moveToId });
+      expect(JSON.parse(mock.history.delete[0].data)).toEqual(sent);
     },
   );
 
-  it("changes what a column does on drop from its settings", async () => {
+  it.each(["To Do", "Done"])(
+    "offers only a colour in the settings of %s",
+    async (name) => {
+      board();
+
+      const settings = await openSettings(name);
+
+      expect(settings.getByLabelText("Colour")).toBeInTheDocument();
+      expect(settings.queryByLabelText("Name")).not.toBeInTheDocument();
+      expect(
+        settings.queryByRole("button", { name: "Delete column" }),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it("renames a column and reloads the tasks", async () => {
     mock.onPatch("/columns/2").reply(200, columns[1]);
     board();
+    const settings = await openSettings("In Progress");
+    await waitFor(() => expect(taskGets()).toHaveLength(3));
 
-    const progress = await region("In Progress");
-    await userEvent.click(
-      within(progress).getByRole("button", {
-        name: "Settings for In Progress",
-      }),
-    );
-    await userEvent.selectOptions(
-      within(progress).getByLabelText("When a task is dropped here"),
-      "delete",
-    );
+    const name = settings.getByLabelText("Name");
+    await userEvent.clear(name);
+    await userEvent.type(name, "Doing");
+    await userEvent.tab();
 
-    await waitFor(() => expect(mock.history.patch).toHaveLength(1));
-    expect(JSON.parse(mock.history.patch[0].data)).toEqual({
-      onDrop: "delete",
-    });
+    await waitFor(() => expect(taskGets().length).toBeGreaterThan(3));
+    expect(JSON.parse(mock.history.patch[0].data)).toEqual({ name: "Doing" });
   });
 
   it("adds a column", async () => {

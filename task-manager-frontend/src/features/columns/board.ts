@@ -1,13 +1,13 @@
 import { arrayMove } from "@dnd-kit/sortable";
-import type { Task } from "../tasks/types";
-import type { BoardMoveInput, OnDrop, ProjectColumn } from "./types";
+import { BUILTIN_STATUS, type Task } from "../tasks/types";
+import type { BoardMoveInput } from "./types";
 
-/** A column's id; `null` is the Unassigned column. */
-export type ColumnKey = number | null;
+/** A column's name, which is the status of its tasks. */
+export type ColumnKey = string;
 export type TasksByColumn = Map<ColumnKey, Task[]>;
 
 export type DropTarget =
-  { type: "task"; taskId: number } | { type: "column"; columnId: ColumnKey };
+  { type: "task"; taskId: number } | { type: "column"; status: ColumnKey };
 
 export interface BoardDrop {
   columns: TasksByColumn;
@@ -23,7 +23,7 @@ export function dropTask(
   const fromKey = findColumnOf(groups, taskId);
   const toKey =
     target.type === "column"
-      ? target.columnId
+      ? target.status
       : findColumnOf(groups, target.taskId);
   if (fromKey === undefined || toKey === undefined) return null;
 
@@ -60,7 +60,7 @@ export function dropTask(
   return {
     columns,
     move: {
-      columnId: toKey,
+      status: toKey,
       afterId: next[index - 1]?.id ?? null,
       beforeId: next[index + 1]?.id ?? null,
     },
@@ -75,15 +75,8 @@ function findColumnOf(groups: TasksByColumn, taskId: number) {
 }
 
 /** What a drop does to a task locally, before the server answers. */
-export function applyOnDrop(
-  task: Task,
-  column: Pick<ProjectColumn, "id" | "onDrop"> | null,
-): Task | null {
-  if (column === null) return { ...task, columnId: null };
-  const onDrop: OnDrop = column.onDrop;
-  if (onDrop === "delete") return null;
-  const moved = { ...task, columnId: column.id };
-  if (onDrop === "complete") return { ...moved, isCompleted: true };
-  if (onDrop === "uncomplete") return { ...moved, isCompleted: false };
-  return moved;
-}
+export const applyStatus = (task: Task, status: string): Task => ({
+  ...task,
+  status,
+  isCompleted: status === BUILTIN_STATUS.done,
+});

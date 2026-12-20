@@ -153,33 +153,26 @@ describe("GroupActionsMenu", () => {
     });
   });
 
-  it("moves a column's tasks to another column or to unassigned", async () => {
+  it("moves a column's tasks to another column", async () => {
     mock.onPost("/tasks/bulk-move").reply(200, { updated: 2, matched: 2 });
     renderWithProviders(
       <GroupActionsMenu
         name="To Do"
         count={2}
-        query={{ ...overdue, params: { project: "3", column: "9" } }}
+        query={{ ...overdue, params: { project: "3", status: "To Do" } }}
         onResult={onResult}
-        columnChoices={[
-          { id: null, name: "Unassigned" },
-          { id: 12, name: "Done" },
-        ]}
+        columnChoices={["Review", "Done"]}
       />,
     );
 
     const user = await openMenu("To Do");
     await user.click(screen.getByRole("menuitem", { name: "Done" }));
+
     await waitFor(() => expect(mock.history.post).toHaveLength(1));
     expect(lastBody()).toMatchObject({
-      columnId: 12,
-      filter: { project: "3", column: "9" },
+      status: "Done",
+      filter: { project: "3", status: "To Do" },
     });
-
-    await user.click(screen.getByRole("button", { name: "Actions for To Do" }));
-    await user.click(screen.getByRole("menuitem", { name: "Unassigned" }));
-    await waitFor(() => expect(mock.history.post).toHaveLength(2));
-    expect(lastBody().columnId).toBeNull();
   });
 
   it("reports the counts when only some of the tasks were updated", async () => {

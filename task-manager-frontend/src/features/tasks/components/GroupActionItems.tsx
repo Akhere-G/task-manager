@@ -4,12 +4,6 @@ import { menuItemClass } from "../../../components/ui/menuStyles";
 import type { Priority, SnoozePreset } from "../types";
 import SnoozeOptions from "./SnoozeOptions";
 
-export interface ColumnChoice {
-  /** The column id, or null for the board's unassigned column. */
-  id: number | null;
-  name: string;
-}
-
 export interface PriorityChoice {
   priority: Priority;
   title: string;
@@ -20,14 +14,14 @@ export interface GroupActions {
   snooze: (preset: SnoozePreset, day?: string) => void;
   remove: () => void;
   setPriority: (priority: Priority) => void;
-  move: (columnId: number | null) => void;
+  move: (status: string) => void;
 }
 
 interface GroupActionItemsProps {
   count: number;
   canComplete: boolean;
   priorityChoices: PriorityChoice[];
-  columnChoices: ColumnChoice[];
+  columnChoices: string[];
   actions: GroupActions;
   close: () => void;
 }
@@ -116,13 +110,13 @@ export default function GroupActionItems({
       {columnChoices.length > 0 && (
         <>
           <p className={sectionHeading}>Move to column</p>
-          {columnChoices.map(({ id, name }) => (
+          {columnChoices.map((name) => (
             <button
-              key={id ?? "unassigned"}
+              key={name}
               type="button"
               role="menuitem"
               className={menuItemClass}
-              onClick={() => act(() => actions.move(id))}
+              onClick={() => act(() => actions.move(name))}
             >
               {name}
             </button>

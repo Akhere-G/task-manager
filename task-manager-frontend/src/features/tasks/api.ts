@@ -110,8 +110,8 @@ export const taskService = {
     postBulk("snooze", target, snooze),
   bulkPriority: (target: BulkTarget, priority: Priority) =>
     postBulk("priority", target, { priority }),
-  bulkMove: (target: BulkTarget, columnId: number | null) =>
-    postBulk("move", target, { columnId }),
+  bulkMove: (target: BulkTarget, status: string) =>
+    postBulk("move", target, { status }),
   createAll: async (tasksData: CreateTaskInput[]) => {
     const response = await apiClient.post("/tasks/bulk", tasksData);
     return response.data;

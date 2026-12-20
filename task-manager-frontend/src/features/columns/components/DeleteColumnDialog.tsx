@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Popup } from "../../../components/ui";
+import { BUILTIN_STATUS } from "../../tasks/types";
 import { useDeleteColumn } from "../hooks/useColumnMutations";
-import type { ProjectColumn } from "../types";
+import type { DeleteChoice, ProjectColumn } from "../types";
 
 interface DeleteColumnDialogProps {
   column: ProjectColumn;
@@ -9,18 +10,26 @@ interface DeleteColumnDialogProps {
   close: () => void;
 }
 
+const TRASH = "trash";
+
 export default function DeleteColumnDialog({
   column,
   otherColumns,
   close,
 }: DeleteColumnDialogProps) {
-  const [moveToId, setMoveToId] = useState<number | null>(
-    otherColumns[0]?.id ?? null,
+  const [destination, setDestination] = useState(() =>
+    String(
+      otherColumns.find((other) => other.name === BUILTIN_STATUS.toDo)?.id,
+    ),
   );
   const { mutate: deleteColumn, isPending } = useDeleteColumn(column.projectId);
 
   const confirm = () => {
-    deleteColumn({ id: column.id, moveToId }, { onSuccess: close });
+    const choice: DeleteChoice =
+      destination === TRASH
+        ? { trashTasks: true }
+        : { moveToId: Number(destination) };
+    deleteColumn({ id: column.id, choice }, { onSuccess: close });
   };
 
   return (
@@ -32,20 +41,18 @@ export default function DeleteColumnDialog({
       actionText="Delete column"
     >
       <label className="flex flex-col gap-2 text-text-main">
-        Move its tasks to
+        Its tasks
         <select
-          value={moveToId ?? ""}
-          onChange={(event) =>
-            setMoveToId(event.target.value ? Number(event.target.value) : null)
-          }
-          className="rounded-lg border border-slate-300 bg-canvas px-2 py-1 dark:border-slate-700"
+          value={destination}
+          onChange={(event) => setDestination(event.target.value)}
+          className="field px-2 py-1"
         >
-          <option value="">Unassigned</option>
           {otherColumns.map((other) => (
             <option key={other.id} value={other.id}>
-              {other.name}
+              Move to {other.name}
             </option>
           ))}
+          <option value={TRASH}>Move to trash</option>
         </select>
       </label>
     </Popup>

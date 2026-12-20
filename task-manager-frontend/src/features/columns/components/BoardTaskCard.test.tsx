@@ -7,20 +7,9 @@ import BoardTaskCard from "./BoardTaskCard";
 
 const mock = mockApi();
 
-const roadmap = {
-  id: 7,
-  name: "Roadmap",
-  colour: "#2563eb",
-  parentId: null,
-  position: 0,
-};
-
-const sprint = { ...roadmap, id: 8, name: "Sprint", parentId: 7, position: 1 };
-
-function renderCard(task = makeTask(), route = "/?project=7") {
-  mock.onGet("/projects").reply(200, { projects: [roadmap, sprint] });
+function renderCard(task = makeTask()) {
   mock.onGet("/labels").reply(200, { labels: [] });
-  return renderWithProviders(<BoardTaskCard task={task} />, { route });
+  return renderWithProviders(<BoardTaskCard task={task} />);
 }
 
 describe("BoardTaskCard", () => {
@@ -39,20 +28,6 @@ describe("BoardTaskCard", () => {
     const line = lowestCommonAncestor(range, duration);
     expect(line).not.toBeNull();
     expect(line).not.toHaveTextContent("Draft the spec");
-  });
-
-  it("leaves the project off a task of the board's own project", async () => {
-    renderCard(makeTask({ title: "Own task", projectId: 7 }));
-
-    await screen.findByText("Own task");
-
-    expect(screen.queryByText("Roadmap")).not.toBeInTheDocument();
-  });
-
-  it("names the sub-project of a task that belongs to one", async () => {
-    renderCard(makeTask({ title: "Nested task", projectId: 8 }));
-
-    expect(await screen.findByText("Roadmap / Sprint")).toBeVisible();
   });
 
   it("flags priorities one to three and shows nothing for the default", () => {
