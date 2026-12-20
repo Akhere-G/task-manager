@@ -1,6 +1,6 @@
 from typing import Any
 
-from marshmallow import fields, validate
+from marshmallow import ValidationError, fields, validate, validates_schema
 
 from app.constants import MAX_COLUMN_NAME_LENGTH
 
@@ -41,11 +41,16 @@ class ColumnOrderSchema(CamelSchema):
 
 
 class ColumnDeleteSchema(CamelSchema):
-    move_to_id = fields.Integer(
-        required=True,
-        strict=True,
-        error_messages={"required": "Choose a column for its tasks."},
-    )
+    move_to_id = fields.Integer(strict=True)
+    trash_tasks = fields.Boolean(truthy={True}, falsy={False})
+
+    @validates_schema
+    def validate_one_choice(self, data: dict[str, Any], **kwargs: Any) -> None:
+        if ("move_to_id" in data) == data.get("trash_tasks", False):
+            raise ValidationError(
+                "Choose a column for its tasks, or trash them.",
+                field_name="move_to_id",
+            )
 
 
 class BoardMoveSchema(CamelSchema):

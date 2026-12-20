@@ -60,7 +60,7 @@ def _reorder_columns(user_id: int, data: dict[str, Any]) -> dict[str, Any]:
 
 
 def _delete_column(user_id: int, data: dict[str, Any]) -> dict[str, Any]:
-    delete_column(user_id, data["id"], data["move_to_id"])
+    delete_column(user_id, data["id"], data.get("move_to_id"))
     return {"id": data["id"], "message": "Deleted"}
 
 
@@ -104,8 +104,9 @@ COLUMN_TOOLS = (
         name="update_column",
         title="Update a column",
         description=(
-            "Rename or recolour a column. Only the fields given change. Use "
-            "reorder_columns to change its position."
+            "Rename or recolour a column. Only the fields given change. Renaming "
+            "changes the status of its tasks to match; To Do and Done cannot be "
+            "renamed. Use reorder_columns to change its position."
         ),
         input=ColumnUpdateSchema,
         takes_id=True,
@@ -129,9 +130,11 @@ COLUMN_TOOLS = (
         name="delete_column",
         title="Delete a column",
         description=(
-            "Permanently delete a column. Its tasks are kept and moved to the column "
-            "moveToId (in the same project). This cannot be undone. Confirm with "
-            "the user before calling."
+            "Permanently delete a column. Give exactly one of moveToId, a column in "
+            "the same project that takes its tasks, or trashTasks true, which "
+            "moves every task in the column to the trash. To Do and Done cannot "
+            "be deleted. This cannot be undone. Confirm the column and what "
+            "happens to its tasks with the user before calling."
         ),
         input=ColumnDeleteSchema,
         takes_id=True,

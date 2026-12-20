@@ -1,16 +1,17 @@
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app.constants import DEFAULT_COLUMNS, PROTECTED_STATUSES, BuiltinStatus
 from app.database import db
 from app.exceptions import (
+    ColumnLocked,
     ColumnNameTaken,
     ColumnNotFound,
     InvalidStatus,
     ProjectNotFound,
 )
-from app.models import Project, ProjectColumn
+from app.models import Project, ProjectColumn, Task
 from app.utils.ordering import follow_order
 
 
@@ -107,10 +108,26 @@ def create_column(user_id: int, project_id: int, data: dict[str, Any]) -> Projec
     return column
 
 
+def ensure_not_protected(column: ProjectColumn) -> None:
+    if column.name in PROTECTED_STATUSES:
+        raise ColumnLocked()
+
+
+def _rename_statuses(column: ProjectColumn, name: str) -> None:
+    ensure_not_protected(column)
+    _check_name_free(column.project_id, name, except_id=column.id)
+    db.session.execute(
+        update(Task)
+        .where(Task.project_id == column.project_id, Task.status == column.name)
+        .values(status=name)
+    )
+
+
 def update_column(user_id: int, column_id: int, data: dict[str, Any]) -> ProjectColumn:
     column = get_column(user_id, column_id)
-    if "name" in data:
-        _check_name_free(column.project_id, data["name"], except_id=column.id)
+    name = data.get("name", column.name)
+    if name != column.name:
+        _rename_statuses(column, name)
     for field, value in data.items():
         setattr(column, field, value)
     db.session.commit()

@@ -86,14 +86,13 @@ routes or services.
 | trash           | Soft-deleted tasks (`is_deleted`), kept for `TRASH_RETENTION_DAYS`.          |
 | restore         | Taking a task out of the trash.                                               |
 | project         | A user-made folder for tasks (`projects`), nestable to `MAX_PROJECT_DEPTH`.   |
-| column          | A user-made stage of a project's kanban board (`project_columns`); a task sits in one via `column_id`. |
-| `status`        | The label a column carries; a task's status is its column's.                  |
-| `on_drop`       | What dropping a task on a column does: `nothing`, `complete`, `uncomplete` or `delete` (to trash). |
+| column          | A user-made stage of a project's kanban board (`project_columns`); its tasks are those with its name as `status`. |
+| `status`        | The name of the column a task sits in; `Done` means completed. `To Do` and `Done` cannot be renamed or deleted. |
 | label           | A user-made tag (`labels`); a task has up to `MAX_LABELS_PER_TASK`.           |
 | inbox           | Tasks with no `project_id`.                                                   |
 | view            | `inbox` (tasks with no project) or `all`.                                     |
 | group           | A disjoint bucket of a list: overdue, today, upcoming, undated or completed, split at the viewer's now and tomorrow. |
-| bulk target     | The tasks a bulk action applies to: listed `ids`, or a `filter` naming a category (group, priority, column or unassigned). |
+| bulk target     | The tasks a bulk action applies to: listed `ids`, or a `filter` naming a category (group, priority or status). |
 | undated task    | A task with no `start_at` and `end_at`; never repeating.                      |
 | subtask         | A task with a `parent_id`; one level deep, never repeating, hidden from lists. |
 | snooze          | Moving a task to a later day, keeping its time of day and length.             |

@@ -85,6 +85,11 @@ class ApiTokenNotFound(NotFoundError):
     message = "No token with that id exists."
 
 
+class ColumnLocked(AppError):
+    field = "name"
+    message = "The To Do and Done columns cannot be renamed or deleted."
+
+
 class InvalidApiToken(AppError):
     status_code = 401
     message = "The token is missing, invalid or has been revoked."

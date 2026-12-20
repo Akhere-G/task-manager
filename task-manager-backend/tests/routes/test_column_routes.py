@@ -157,12 +157,90 @@ def test_deleting_a_column_moves_its_tasks(session: FlaskClient) -> None:
     assert len(columns_of(session, project_id)) == 3
 
 
-def test_deleting_a_column_needs_a_different_target(session: FlaskClient) -> None:
-    project_id = add_project(session)
-    ids = [c["id"] for c in columns_of(session, project_id)]
+def status_of(session: FlaskClient, task_id: int) -> str:
+    return session.get(f"/api/tasks/{task_id}").get_json()["status"]
 
-    for body in ({}, {"moveToId": None}, {"moveToId": ids[0]}):
-        assert session.delete(f"/api/columns/{ids[0]}", json=body).status_code == 400
+
+def add_column(session: FlaskClient, project_id: int, name: str) -> dict[str, Any]:
+    response = session.post(f"/api/projects/{project_id}/columns", json={"name": name})
+    assert response.status_code == 201, response.get_json()
+    return response.get_json()
+
+
+def test_renaming_a_column_renames_the_status_of_its_tasks_alone(
+    session: FlaskClient,
+) -> None:
+    project_id, other_id = add_project(session), add_project(session, "Other")
+    review = add_column(session, project_id, "Review")
+    add_column(session, other_id, "Review")
+    live, binned = (
+        add_task(session, project_id, name, status="Review")["id"] for name in "ab"
+    )
+    elsewhere = add_task(session, other_id, "c", status="Review")["id"]
+    session.delete(f"/api/tasks/{binned}")
+
+    for name in ("QA", "qa"):
+        session.patch(f"/api/columns/{review['id']}", json={"name": name})
+
+    session.post(f"/api/tasks/{binned}/restore")
+    assert [status_of(session, i) for i in (live, binned, elsewhere)] == [
+        "qa",
+        "qa",
+        "Review",
+    ]
+
+
+def test_to_do_and_done_can_only_be_recoloured(session: FlaskClient) -> None:
+    project_id = add_project(session)
+
+    for name in ("To Do", "Done"):
+        url = f"/api/columns/{column_named(session, project_id, name)['id']}"
+        recoloured = session.patch(url, json={"name": name, "colour": "#ff0000"})
+        assert recoloured.status_code == 200
+        assert session.patch(url, json={"name": "Other"}).status_code == 400
+        assert session.delete(url, json={"trashTasks": True}).status_code == 400
+
+
+def test_a_column_can_be_deleted_with_its_tasks_which_come_back_as_to_do(
+    session: FlaskClient,
+) -> None:
+    project_id = add_project(session)
+    review = add_column(session, project_id, "Review")
+    task_id = add_task(session, project_id, "one", status="Review")["id"]
+
+    response = session.delete(f"/api/columns/{review['id']}", json={"trashTasks": True})
+
+    assert response.status_code == 200
+    trash = session.get("/api/tasks/trash").get_json()["tasks"]
+    assert [t["id"] for t in trash] == [task_id]
+    session.post(f"/api/tasks/{task_id}/restore")
+    assert status_of(session, task_id) == "To Do"
+
+
+def test_deleting_a_project_leaves_inbox_statuses_on_its_tasks(
+    session: FlaskClient,
+) -> None:
+    project_id = add_project(session)
+    add_column(session, project_id, "Review")
+    kept, reset = (
+        add_task(session, project_id, status, status=status)["id"]
+        for status in ("In Progress", "Review")
+    )
+
+    session.delete(f"/api/projects/{project_id}")
+
+    assert [status_of(session, i) for i in (kept, reset)] == ["In Progress", "To Do"]
+
+
+def test_deleting_a_column_needs_exactly_one_choice_for_its_tasks(
+    session: FlaskClient,
+) -> None:
+    project_id = add_project(session)
+    review = add_column(session, project_id, "Review")["id"]
+    done = column_named(session, project_id, "Done")["id"]
+
+    for body in ({}, {"moveToId": review}, {"moveToId": done, "trashTasks": True}):
+        assert session.delete(f"/api/columns/{review}", json=body).status_code == 400
 
 
 def test_other_users_cannot_see_or_change_columns(

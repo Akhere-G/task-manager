@@ -1,13 +1,14 @@
 from collections.abc import Iterable
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 
 from app.constants import (
     INBOX_NAME,
     MAX_PROJECT_DEPTH,
     MAX_PROJECT_NAME_LENGTH,
     PROJECT_PATH_SEPARATOR,
+    BuiltinStatus,
 )
 from app.database import db
 from app.exceptions import (
@@ -17,7 +18,7 @@ from app.exceptions import (
     ProjectNotFound,
     ProjectTooDeep,
 )
-from app.models import Project
+from app.models import Project, Task
 from app.services.column_service import create_default_columns
 from app.utils.project_tree import (
     Parents,
@@ -157,11 +158,17 @@ def update_project(user_id: int, project_id: int, data: dict[str, Any]) -> Proje
 
 def delete_project(user_id: int, project_id: int) -> None:
     get_project(user_id, project_id)
+    project_ids = descendant_project_ids(user_id, project_id)
     db.session.execute(
-        delete(Project).where(
-            Project.user_id == user_id,
-            Project.id.in_(descendant_project_ids(user_id, project_id)),
+        update(Task)
+        .where(
+            Task.project_id.in_(project_ids),
+            Task.status.not_in(list(BuiltinStatus)),
         )
+        .values(status=BuiltinStatus.TO_DO)
+    )
+    db.session.execute(
+        delete(Project).where(Project.user_id == user_id, Project.id.in_(project_ids))
     )
     db.session.commit()
 

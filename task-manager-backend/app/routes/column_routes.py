@@ -59,7 +59,7 @@ def edit(column_id: int) -> ResponseReturnValue:
 @jwt_required()
 def remove(column_id: int) -> ResponseReturnValue:
     data = ColumnDeleteSchema().load(get_json_body())
-    delete_column(authenticated_user_id(), column_id, data["move_to_id"])
+    delete_column(authenticated_user_id(), column_id, data.get("move_to_id"))
     return jsonify({"id": column_id, "message": "Deleted successfully"})
 
 
