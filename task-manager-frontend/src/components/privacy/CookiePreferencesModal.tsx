@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Popup from "../ui/Popup";
+import { ResponsiveDialog } from "../ui/ResponsiveDialog";
 import Toggle from "../ui/Toggle";
 import type { CookiePreferences } from "../../services/cookiePreferences";
 
@@ -17,7 +17,7 @@ export default function CookiePreferencesModal({
   const [analytics, setAnalytics] = useState(initialPreferences.analytics);
 
   return (
-    <Popup
+    <ResponsiveDialog
       title="Cookie preferences"
       close={onClose}
       handleConfirm={() => onSave({ analytics, version: 1 })}
@@ -63,6 +63,6 @@ export default function CookiePreferencesModal({
           </div>
         </section>
       </div>
-    </Popup>
+    </ResponsiveDialog>
   );
 }

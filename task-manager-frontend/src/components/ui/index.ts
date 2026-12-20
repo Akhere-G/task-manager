@@ -6,6 +6,6 @@ export { default as InlineError } from "./InlineError";
 export { default as LoadingState } from "./LoadingState";
 export { default as PageHeader } from "./PageHeader";
 export { default as Pagination } from "./Pagination";
-export { default as Popup } from "./Popup";
+export { ResponsiveDialog } from "./ResponsiveDialog";
 export { default as SettingsSection } from "./SettingsSection";
 export { default as Toggle } from "./Toggle";

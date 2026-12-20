@@ -222,10 +222,9 @@ describe("KanbanBoard", () => {
       const choice = screen.getByLabelText("Its tasks");
       expect(choice).toHaveDisplayValue("Move to To Do");
       if (destination) await userEvent.selectOptions(choice, destination);
-      const [, confirm] = screen.getAllByRole("button", {
-        name: "Delete column",
-      });
-      await userEvent.click(confirm);
+      await userEvent.click(
+        screen.getByRole("button", { name: "Delete column" }),
+      );
 
       await waitFor(() => expect(mock.history.delete).toHaveLength(1));
       expect(JSON.parse(mock.history.delete[0].data)).toEqual(sent);

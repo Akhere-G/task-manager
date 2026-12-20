@@ -1,7 +1,7 @@
 import { RefreshCw, Sparkles } from "lucide-react";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Popup } from "../../../components/ui";
+import { ResponsiveDialog } from "../../../components/ui";
 import { trackEvent } from "../../../services/analytics";
 import { useGetDailyBrief } from "../hooks";
 
@@ -17,7 +17,7 @@ function BriefModal({ onClose }: { onClose: () => void }) {
   } = useGetDailyBrief();
 
   return (
-    <Popup
+    <ResponsiveDialog
       title="Daily brief"
       close={onClose}
       footer={
@@ -48,7 +48,7 @@ function BriefModal({ onClose }: { onClose: () => void }) {
           </ReactMarkdown>
         </div>
       )}
-    </Popup>
+    </ResponsiveDialog>
   );
 }
 

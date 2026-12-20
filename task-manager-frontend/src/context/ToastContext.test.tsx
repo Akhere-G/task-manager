@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import Popup from "../components/ui/Popup";
+import { ResponsiveDialog } from "../components/ui/ResponsiveDialog";
 import { ToastProvider, useToast } from "./ToastContext";
 
 function Trigger({ onUndo }: { onUndo: () => void }) {
@@ -96,14 +96,15 @@ describe("ToastContext", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
-  it("keeps a toast action usable while a popup is open", () => {
+  it("keeps a toast action usable while a dialog is open", () => {
     const onUndo = vi.fn();
+    const close = vi.fn();
     render(
       <ToastProvider>
         <Trigger onUndo={onUndo} />
-        <Popup title="Edit task" close={() => {}}>
+        <ResponsiveDialog title="Edit task" close={close}>
           <p>Form</p>
-        </Popup>
+        </ResponsiveDialog>
       </ToastProvider>,
     );
 
@@ -111,7 +112,10 @@ describe("ToastContext", () => {
     const undo = screen.getByRole("button", { name: "Undo" });
 
     expect(undo.closest("[inert]")).toBeNull();
+    fireEvent.pointerDown(undo);
+    fireEvent.mouseDown(undo);
     fireEvent.click(undo);
     expect(onUndo).toHaveBeenCalledTimes(1);
+    expect(close).not.toHaveBeenCalled();
   });
 });

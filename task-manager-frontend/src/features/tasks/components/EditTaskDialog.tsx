@@ -1,4 +1,4 @@
-import { Popup } from "../../../components/ui";
+import { ResponsiveDialog } from "../../../components/ui";
 import type { CreateTaskInput, Task } from "../types";
 import TaskForm from "./TaskForm";
 
@@ -14,13 +14,13 @@ export default function EditTaskDialog({
   close,
 }: EditTaskDialogProps) {
   return (
-    <Popup title="Edit task" close={close} showCloseButton={false}>
+    <ResponsiveDialog title="Edit task" close={close} showCloseButton={false}>
       <TaskForm
         confirmButtonText="Save changes"
         initialData={task}
         submitAction={onSubmit}
         close={close}
       />
-    </Popup>
+    </ResponsiveDialog>
   );
 }
