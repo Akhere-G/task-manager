@@ -1,3 +1,4 @@
+import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react-swc";
 
@@ -5,6 +6,9 @@ import react from "@vitejs/plugin-react-swc";
 process.env.TZ = "UTC";
 
 export default defineConfig({
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+  },
   plugins: [react()],
   test: {
     environment: "jsdom",
