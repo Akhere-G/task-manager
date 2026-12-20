@@ -78,7 +78,7 @@ test("a board card leaves out the project name inside a project", async ({
   await signedIn.createTask({ title: "Plan", projectId });
   await page.goto(`/?layout=kanban&project=${projectId}`);
 
-  const cards = page.getByRole("region", { name: "Unassigned" });
+  const cards = page.getByRole("region", { name: "To Do" });
   await expect(cards.getByText("Plan")).toBeVisible();
   await expect(cards.getByText("Roadmap")).toHaveCount(0);
 });

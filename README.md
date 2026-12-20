@@ -30,7 +30,7 @@ Screenshots are from the demo account's sample data.
 ## What it does
 
 * **Calendar, list and Eisenhower matrix views:** drag a task onto a new day to reschedule it, or onto a quadrant to change its priority.
-* **Kanban board:** each project has columns, and each column can complete, reopen or trash a card dropped into it.
+* **Kanban board:** each project and the Inbox have a board, and dragging a card to another column sets the task's status.
 * **Repeating tasks:** daily, weekly, monthly or yearly repeats, with chosen days, that show on the calendar ahead of time.
 * **Reminders:** several push reminders per task.
 * **AI that suggests, never decides:** priority suggestions, task breakdown and quick-add all wait for you to accept them.
@@ -41,7 +41,7 @@ Screenshots are from the demo account's sample data.
 <summary>Full feature list</summary>
 
 * **Smart Views:** Inbox, Today, Upcoming, Overdue, This week and This month sit in a sidebar (a closable panel on mobile), each with a live count. Switch any view between a list, a calendar and an Eisenhower matrix (priorities 1 to 4 as four quadrants; drag a task to another quadrant to change its priority); everything, including search and sort, lives in the URL so views can be bookmarked.
-* **Kanban Board:** Pick a project and switch to Board to see its tasks as cards in columns. Every project starts with To Do, In Progress and Done; add, rename, recolour, reorder or delete your own. Each column decides what dropping a card does: do nothing, mark it complete, mark it incomplete, or move it to the trash. Tasks without a column sit in an Unassigned column, and each column shows a count chip.
+* **Kanban Board:** Switch a project or the Inbox to Board to see its tasks as cards in columns. A column is a status: dragging a card to another column changes the task's status, and Done means completed. Every project has To Do and Done, which cannot be renamed or deleted, and starts with In Progress; add, rename, recolour, reorder or delete your own. The Inbox has To Do, In Progress and Done. Each column shows a count chip.
 * **Projects & Labels:** Organise tasks into nested projects and tag them with labels. Pick a project, or "All", from the sidebar to filter the list.
 * **Inbox:** Capture a title-only task in one line, with no date or project, and triage it later.
 * **Priorities:** Mark tasks P1 to P4, then filter or sort by priority.
@@ -151,7 +151,7 @@ To use it from Claude on the web, the site must be reachable from the public int
   * Projects and labels: `list_projects`, `get_project`, `create_project`, `update_project`, `delete_project`, `list_labels`, `create_label`, `update_label`, `delete_label`.
   * Kanban columns: `list_columns`, `create_column`, `update_column`, `reorder_columns`, `delete_column`, `move_task_to_column`.
   * Stats (read only): `get_productivity_trend`, `get_time_spent`, `get_hourly_productivity`, `get_turnaround_time`, `get_estimation_accuracy`, `get_distribution_trend`, `get_project_volume`, `get_backlog_health`, `get_overdue_distribution`, `get_deadline_proximity`, `get_week_overview`.
-* Deleting a task moves it to the trash, so `restore_task` can bring it back for 30 days; a subtask is deleted permanently. Deleting a project, label or column and replacing subtasks are permanent, and the tools are marked destructive so Claude asks first. Deleting a column keeps its tasks and moves them to the column you choose, or to Unassigned.
+* Deleting a task moves it to the trash, so `restore_task` can bring it back for 30 days; a subtask is deleted permanently. Deleting a project, label or column and replacing subtasks are permanent, and the tools are marked destructive so Claude asks first. Deleting a column either moves its tasks to the column you choose or sends them to the trash.
 * Tokens act as their owner, are rate limited per token (120 requests a minute) and can be revoked any time from Settings. The shared demo account cannot create them.
 * The endpoint is a stateless JSON-over-HTTP subset of MCP's Streamable HTTP transport (protocol versions 2025-06-18 and 2025-03-26): one `POST /mcp`, no sessions and no server-sent events, so it runs on the existing gunicorn setup. It does not support OAuth, so it works with clients that can send a bearer header (Claude Code, and claude.ai custom connectors with a request header), not with connectors that require an OAuth sign-in.
 
