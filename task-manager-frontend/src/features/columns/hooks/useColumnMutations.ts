@@ -37,12 +37,17 @@ export function useDeleteColumn(projectId: number) {
   });
 }
 
-export function useReorderColumns(projectId: number) {
+interface ReorderRequest {
+  projectId: number;
+  columnIds: number[];
+}
+
+export function useReorderColumns() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (columnIds: number[]) =>
+    mutationFn: ({ projectId, columnIds }: ReorderRequest) =>
       columnService.reorder(projectId, columnIds),
-    onMutate: (columnIds) => {
+    onMutate: ({ projectId, columnIds }) => {
       const key = columnsKey(projectId);
       const before = queryClient.getQueryData<ProjectColumn[]>(key);
       queryClient.setQueryData<ProjectColumn[]>(
@@ -55,9 +60,9 @@ export function useReorderColumns(projectId: number) {
       );
       return { before };
     },
-    onError: (_error, _ids, context) =>
+    onError: (_error, { projectId }, context) =>
       queryClient.setQueryData(columnsKey(projectId), context?.before),
-    onSettled: () =>
+    onSettled: (_data, _error, { projectId }) =>
       queryClient.invalidateQueries({ queryKey: columnsKey(projectId) }),
   });
 }

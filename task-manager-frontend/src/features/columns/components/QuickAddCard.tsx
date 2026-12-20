@@ -4,7 +4,7 @@ import useCreateTask from "../../tasks/hooks/useCreateTask";
 import { DEFAULT_PRIORITY } from "../../tasks/types";
 
 interface QuickAddCardProps {
-  projectId: number;
+  projectId: number | null;
   status: string;
 }
 

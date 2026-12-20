@@ -262,6 +262,53 @@ describe("KanbanBoard", () => {
     expect(JSON.parse(mock.history.patch[0].data)).toEqual({ name: "Doing" });
   });
 
+  it("gives the inbox its three fixed columns", async () => {
+    mock.onPost("/tasks").reply(201, {});
+    mock.onGet("/labels").reply(200, { labels: [] });
+    mock.onGet("/projects").reply(200, { projects: [] });
+    serveTasks([makeTask({ id: 11, title: "Sort post", status: "Done" })]);
+    renderWithProviders(
+      <KanbanBoard
+        projectId={null}
+        filters={{ ...filters, project: "" }}
+        search=""
+        view="inbox"
+      />,
+      { route: "/?view=inbox" },
+    );
+
+    const done = await region("Done");
+    expect(await within(done).findByText("Sort post")).toBeVisible();
+    expect(screen.getAllByRole("region").map((r) => r.ariaLabel)).toEqual([
+      "To Do",
+      "In Progress",
+      "Done",
+    ]);
+    expect(
+      screen.queryByRole("button", {
+        name: /^(Settings for|Drag column|Add column)/,
+      }),
+    ).not.toBeInTheDocument();
+    taskGets().forEach((request) =>
+      expect(request.url).toContain("view=inbox"),
+    );
+
+    const progress = await region("In Progress");
+    await userEvent.click(
+      within(progress).getByRole("button", { name: "Add task" }),
+    );
+    await userEvent.type(
+      within(progress).getByLabelText("New task in In Progress"),
+      "Reply{Enter}",
+    );
+
+    await waitFor(() => expect(mock.history.post).toHaveLength(1));
+    expect(JSON.parse(mock.history.post[0].data)).toMatchObject({
+      projectId: null,
+      status: "In Progress",
+    });
+  });
+
   it("adds a column", async () => {
     mock.onPost("/projects/7/columns").reply(201, column(4, "Review"));
     board();

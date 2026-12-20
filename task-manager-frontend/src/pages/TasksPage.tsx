@@ -79,7 +79,7 @@ export default function TasksPage() {
           updateFilters={updateFilters}
           resetFilters={resetFilters}
           layout={layout}
-          hasProject={projectId !== null}
+          hasBoard={projectId !== null || view === "inbox"}
           onSelectLayout={selectLayout}
           sortable={!isCalendar && !isKanban}
           canFilterCompleted={canFilterCompleted}

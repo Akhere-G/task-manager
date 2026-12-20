@@ -52,7 +52,7 @@ export default function TasksBody({
     );
   }
   if (layout === "kanban") {
-    if (projectId === null) {
+    if (projectId === null && view !== "inbox") {
       return <EmptyState searchMessage="Select a project to see its board." />;
     }
     return (

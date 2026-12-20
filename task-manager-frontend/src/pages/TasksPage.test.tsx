@@ -122,7 +122,7 @@ describe("tasks toolbar", () => {
     );
   });
 
-  it("offers the board only inside a project", async () => {
+  it("offers the board inside a project and the inbox", async () => {
     serve();
     const { unmount } = renderPage("/");
     await screen.findByRole("button", { name: "List" });
@@ -131,9 +131,19 @@ describe("tasks toolbar", () => {
     ).not.toBeInTheDocument();
     unmount();
 
-    renderPage("/?project=3");
+    const everything = renderPage("/?layout=kanban");
+    expect(
+      await screen.findByText("Select a project to see its board."),
+    ).toBeVisible();
+    everything.unmount();
 
-    expect(await screen.findByRole("button", { name: "Board" })).toBeVisible();
+    for (const route of ["/?project=3", "/?view=inbox"]) {
+      const page = renderPage(route);
+      expect(
+        await screen.findByRole("button", { name: "Board" }),
+      ).toBeVisible();
+      page.unmount();
+    }
   });
 
   it("offers the daily brief beside the view switch", async () => {

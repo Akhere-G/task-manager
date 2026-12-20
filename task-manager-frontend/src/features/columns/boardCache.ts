@@ -2,7 +2,7 @@ import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 
 import type { GetTaskResult } from "../tasks/api";
 import type { TasksByColumn } from "./board";
-import type { ProjectColumn } from "./types";
+import type { BoardColumn } from "./types";
 
 /** The API params that make a task query one column of a board. */
 export const columnCategoryParams = (
@@ -25,8 +25,8 @@ const categoryParamsOf = (queryKey: readonly unknown[]) => {
 /** The tasks each column has loaded so far, read from the query cache. */
 export function readBoardGroups(
   queryClient: QueryClient,
-  projectId: number,
-  columns: ProjectColumn[],
+  projectId: number | null,
+  columns: readonly BoardColumn[],
 ): TasksByColumn {
   const cached = queryClient.getQueriesData<InfiniteData<GetTaskResult>>({
     queryKey: ["tasks", "category"],

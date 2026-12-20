@@ -35,14 +35,19 @@ import { readDragRef } from "../dragRef";
 import { useReorderColumns } from "../hooks/useColumnMutations";
 import useColumns from "../hooks/useColumns";
 import useMoveTaskToColumn from "../hooks/useMoveTaskToColumn";
-import type { BoardQuery, ProjectColumn } from "../types";
+import {
+  INBOX_COLUMNS,
+  type BoardColumn,
+  type BoardQuery,
+  type ProjectColumn,
+} from "../types";
 import BoardTaskCard from "./BoardTaskCard";
 import AddColumnForm from "./AddColumnForm";
 import DeleteColumnDialog from "./DeleteColumnDialog";
 import KanbanColumn, { columnDragId } from "./KanbanColumn";
 
 interface KanbanBoardProps extends BoardQuery {
-  projectId: number;
+  projectId: number | null;
 }
 
 const collide: CollisionDetection = (args) => {
@@ -75,9 +80,11 @@ export default function KanbanBoard({
   view,
 }: KanbanBoardProps) {
   const queryClient = useQueryClient();
-  const { data: columns = [], isLoading, error } = useColumns(projectId);
+  const { data: projectColumns = [], isLoading, error } = useColumns(projectId);
+  const columns: readonly BoardColumn[] =
+    projectId === null ? INBOX_COLUMNS : projectColumns;
   const { mutate: moveTask } = useMoveTaskToColumn();
-  const { mutate: reorderColumns } = useReorderColumns(projectId);
+  const { mutate: reorderColumns } = useReorderColumns();
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [deleting, setDeleting] = useState<ProjectColumn | null>(null);
   // Each column loads its own tasks. After a drop the board shows the dropped
@@ -130,10 +137,13 @@ export default function KanbanBoard({
   };
 
   const reorder = (status: string, over: string) => {
-    const names = columns.map((column) => column.name);
-    const ids = columns.map((column) => column.id);
+    if (projectId === null) return;
+    const names = projectColumns.map((column) => column.name);
+    const ids = projectColumns.map((column) => column.id);
     const next = arrayMove(ids, names.indexOf(status), names.indexOf(over));
-    if (next.some((id, index) => id !== ids[index])) reorderColumns(next);
+    if (next.some((id, index) => id !== ids[index])) {
+      reorderColumns({ projectId, columnIds: next });
+    }
   };
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
@@ -169,19 +179,20 @@ export default function KanbanBoard({
         >
           {columns.map((column) => (
             <KanbanColumn
-              key={column.id}
+              key={column.id ?? column.name}
               column={column}
+              projectId={projectId}
               filters={filters}
               search={search}
               view={view}
               droppedTasks={dropped?.get(column.name)}
               moveChoices={columns.flatMap((other) =>
-                other.id === column.id ? [] : [other.name],
+                other.name === column.name ? [] : [other.name],
               )}
-              onDelete={() => setDeleting(column)}
+              onDelete={setDeleting}
             />
           ))}
-          <AddColumnForm projectId={projectId} />
+          {projectId !== null && <AddColumnForm projectId={projectId} />}
         </div>
       </SortableContext>
       {/* A transformed ancestor would offset the overlay's fixed position. */}
@@ -194,7 +205,9 @@ export default function KanbanBoard({
       {deleting && (
         <DeleteColumnDialog
           column={deleting}
-          otherColumns={columns.filter((column) => column.id !== deleting.id)}
+          otherColumns={projectColumns.filter(
+            (column) => column.id !== deleting.id,
+          )}
           close={() => setDeleting(null)}
         />
       )}

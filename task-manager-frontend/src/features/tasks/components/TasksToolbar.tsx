@@ -14,7 +14,7 @@ interface TasksToolbarProps {
   updateFilters: (name: string, value: string) => void;
   resetFilters: () => void;
   layout: TaskLayout;
-  hasProject: boolean;
+  hasBoard: boolean;
   onSelectLayout: (layout: TaskLayout) => void;
   sortable?: boolean;
   canFilterCompleted?: boolean;
@@ -27,7 +27,7 @@ export default function TasksToolbar({
   updateFilters,
   resetFilters,
   layout,
-  hasProject,
+  hasBoard,
   onSelectLayout,
   sortable = true,
   canFilterCompleted = true,
@@ -51,7 +51,7 @@ export default function TasksToolbar({
             />
             <LayoutToggle
               layout={layout}
-              hasProject={hasProject}
+              hasBoard={hasBoard}
               onSelect={onSelectLayout}
             />
             <DailyBrief />
