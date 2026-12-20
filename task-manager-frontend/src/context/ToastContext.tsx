@@ -66,6 +66,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {createPortal(
         <div
           data-toast-region
+          aria-live="polite"
           className="fixed bottom-5 right-5 z-120 flex flex-col gap-2"
         >
           {toasts.map((toast) => (
