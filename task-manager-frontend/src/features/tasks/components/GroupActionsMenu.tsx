@@ -1,5 +1,5 @@
 import { MoreHorizontal } from "lucide-react";
-import DropdownMenu from "../../../components/ui/DropdownMenu";
+import { ResponsiveMenu } from "../../../components/ui/ResponsiveMenu";
 import type { BulkResult } from "../api";
 import useBulkTaskActions from "../hooks/useBulkTaskActions";
 import { buildCategoryFilter, type CategoryQuery } from "../taskParams";
@@ -45,7 +45,7 @@ export default function GroupActionsMenu({
 
   return (
     <div className="flex items-center gap-1">
-      <DropdownMenu
+      <ResponsiveMenu
         label={`Actions for ${name}`}
         triggerClassName="cursor-pointer rounded-md border bg-surface p-1 text-text-sub hover:bg-surface-muted"
         trigger={<MoreHorizontal aria-hidden size={14} />}
@@ -60,7 +60,7 @@ export default function GroupActionsMenu({
             close={close}
           />
         )}
-      </DropdownMenu>
+      </ResponsiveMenu>
     </div>
   );
 }

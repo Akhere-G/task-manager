@@ -1,6 +1,6 @@
 import { AlarmClockPlus } from "lucide-react";
 
-import DropdownMenu from "../../../components/ui/DropdownMenu";
+import { ResponsiveMenu } from "../../../components/ui/ResponsiveMenu";
 import type { SnoozePreset, Task } from "../types";
 import SnoozeOptions from "./SnoozeOptions";
 
@@ -25,7 +25,7 @@ export default function SnoozeMenu({
   disabled,
 }: SnoozeMenuProps) {
   return (
-    <DropdownMenu
+    <ResponsiveMenu
       label={label ?? `Snooze task: ${task?.title}`}
       placement="above"
       disabled={disabled}
@@ -46,6 +46,6 @@ export default function SnoozeMenu({
           }}
         />
       )}
-    </DropdownMenu>
+    </ResponsiveMenu>
   );
 }

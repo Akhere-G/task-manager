@@ -35,3 +35,28 @@ test("snoozing a task to tomorrow moves it from Today to Upcoming", async ({
   );
   expect(stored?.startAt).not.toContain(day);
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("the snooze options open in a drawer that stays on screen", async ({
+    page,
+    signedIn,
+  }) => {
+    await signedIn.createTask({ title: "Practise piano", ...dueToday() });
+    await page.goto("/");
+    await page
+      .getByRole("button", { name: "Open task: Practise piano" })
+      .click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Snooze" })
+      .click();
+
+    const tomorrow = page.getByRole("menuitem", { name: "Tomorrow" });
+    await expect(tomorrow).toBeInViewport({ ratio: 1 });
+    await tomorrow.click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});

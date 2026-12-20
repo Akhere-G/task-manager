@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 
 const BREAKPOINTS = {
   "2xl": 1536,
@@ -36,4 +36,19 @@ export function useBreakpoint(): Breakpoint {
   if (width >= BREAKPOINTS.md) return "md";
   if (width >= BREAKPOINTS.sm) return "sm";
   return "xs";
+}
+
+const MOBILE_QUERY = `(max-width: ${BREAKPOINTS.md - 1}px)`;
+
+const subscribeToMobile = (onChange: () => void) => {
+  const query = window.matchMedia(MOBILE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+
+export function useIsMobile() {
+  return useSyncExternalStore(
+    subscribeToMobile,
+    () => window.matchMedia(MOBILE_QUERY).matches,
+  );
 }
