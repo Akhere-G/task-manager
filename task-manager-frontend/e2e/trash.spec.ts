@@ -71,7 +71,7 @@ test.describe("trash", () => {
     ]);
   });
 
-  test("a dialog makes the page behind it inert until it closes", async ({
+  test("a dialog puts the page behind it out of reach until it closes", async ({
     page,
     signedIn,
   }) => {
@@ -87,10 +87,10 @@ test.describe("trash", () => {
       .getByRole("button", { name: /Edit task/ })
       .click();
     await expect(page.getByRole("dialog")).toBeVisible();
-    await expect(page.locator("#root")).toHaveAttribute("inert", "");
+    await expect(page.getByRole("article")).toHaveCount(0);
 
     await page.getByRole("button", { name: "Cancel" }).click();
     await expect(page.getByRole("dialog")).toBeHidden();
-    await expect(page.locator("#root")).not.toHaveAttribute("inert");
+    await expect(card(page, "Water the plants")).toBeVisible();
   });
 });

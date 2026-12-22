@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Popup } from "../../../components/ui";
+import { ResponsiveDialog } from "../../../components/ui";
 import { BUILTIN_STATUS } from "../../tasks/types";
 import { useDeleteColumn } from "../hooks/useColumnMutations";
 import type { DeleteChoice, ProjectColumn } from "../types";
@@ -33,7 +33,7 @@ export default function DeleteColumnDialog({
   };
 
   return (
-    <Popup
+    <ResponsiveDialog
       title={`Delete "${column.name}"`}
       close={close}
       handleConfirm={confirm}
@@ -55,6 +55,6 @@ export default function DeleteColumnDialog({
           <option value={TRASH}>Move to trash</option>
         </select>
       </label>
-    </Popup>
+    </ResponsiveDialog>
   );
 }

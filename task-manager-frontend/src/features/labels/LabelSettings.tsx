@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import FormInput from "../../components/ui/FormInput";
+import { ResponsiveDialog } from "../../components/ui/ResponsiveDialog";
 import { trackEvent } from "../../services/analytics";
 import { getApiErrorMessage } from "../../utils/errors";
 import {
@@ -107,14 +108,8 @@ function LabelEditor({ editing, onDone }: LabelEditorProps) {
 export default function LabelSettings() {
   const { data: labels = [] } = useLabels();
   const { mutate: remove } = useDeleteLabel();
+  const [deleting, setDeleting] = useState<Label | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
-
-  function handleDelete(label: Label) {
-    const ok = window.confirm(
-      `Delete "${label.name}"? It is removed from every task that uses it.`,
-    );
-    if (ok) remove(label.id);
-  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -154,7 +149,7 @@ export default function LabelSettings() {
                       type="button"
                       aria-label={`Delete ${label.name}`}
                       className="p-1 text-text-sub hover:text-failure cursor-pointer"
-                      onClick={() => handleDelete(label)}
+                      onClick={() => setDeleting(label)}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -166,6 +161,19 @@ export default function LabelSettings() {
         </ul>
       )}
       <LabelEditor editing={null} onDone={() => {}} />
+      {deleting && (
+        <ResponsiveDialog
+          title={`Delete "${deleting.name}"?`}
+          close={() => setDeleting(null)}
+          actionText="Delete label"
+          handleConfirm={() => {
+            remove(deleting.id);
+            setDeleting(null);
+          }}
+        >
+          <p>It is removed from every task that uses it.</p>
+        </ResponsiveDialog>
+      )}
     </div>
   );
 }

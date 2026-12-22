@@ -1,4 +1,4 @@
-import { Popup } from "../../../components/ui";
+import { ResponsiveDialog } from "../../../components/ui";
 import useGetTask from "../hooks/useGetTask";
 import usePendingWrite from "../hooks/usePendingWrite";
 import type { SnoozePreset, Task } from "../types";
@@ -36,7 +36,7 @@ export default function TaskDetails({
   );
 
   return (
-    <Popup
+    <ResponsiveDialog
       title={shown.title}
       close={close}
       showCloseButton={false}
@@ -66,6 +66,6 @@ export default function TaskDetails({
           subtasks={seriesTask?.subtasks ?? []}
         />
       </div>
-    </Popup>
+    </ResponsiveDialog>
   );
 }

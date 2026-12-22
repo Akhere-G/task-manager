@@ -71,24 +71,25 @@ describe("ApiTokenSettings", () => {
   it("revokes a token after confirming", async () => {
     mock.onGet("/api-tokens").reply(200, { tokens: [laptop] });
     mock.onDelete("/api-tokens/1").reply(200, {});
-    window.confirm = () => true;
     renderWithProviders(<ApiTokenSettings />);
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Revoke laptop" }),
     );
+
+    await userEvent.click(screen.getByRole("button", { name: "Revoke token" }));
 
     await waitFor(() => expect(mock.history.delete).toHaveLength(1));
   });
 
   it("does not revoke when the confirmation is declined", async () => {
     mock.onGet("/api-tokens").reply(200, { tokens: [laptop] });
-    window.confirm = () => false;
     renderWithProviders(<ApiTokenSettings />);
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Revoke laptop" }),
     );
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(mock.history.delete).toHaveLength(0);
   });

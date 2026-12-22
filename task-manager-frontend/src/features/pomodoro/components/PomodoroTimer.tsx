@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
-import { Popup } from "../../../components/ui";
+import { ResponsiveDialog } from "../../../components/ui";
 import { trackEvent } from "../../../services/analytics";
 import { requestNotificationPermission } from "../alerts";
 import { PHASE_LABEL } from "../constants";
@@ -148,7 +148,7 @@ export function PomodoroTimer({
       </div>
 
       {showCompleteModal && (
-        <Popup
+        <ResponsiveDialog
           close={() => setShowCompleteModal(false)}
           title={`Complete task: ${taskTitle}?`}
           handleConfirm={onCompleteTask}
@@ -165,7 +165,7 @@ export function PomodoroTimer({
             </p>
             <p className="mt-4">Mark the entire task as complete now?</p>
           </div>
-        </Popup>
+        </ResponsiveDialog>
       )}
     </div>
   );

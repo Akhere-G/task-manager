@@ -1,4 +1,13 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-text-main);
+  --color-foreground: var(--color-text-main);
+  --color-muted: var(--color-surface-muted);
+  --color-muted-foreground: var(--color-text-sub);
+}
 
 @theme {
   /* --- Canvas & Surface (Layout) --- */
@@ -284,7 +293,7 @@
   }
 
   body {
-    @apply bg-canvas text-text-main antialiased transition-colors duration-200;
+    @apply relative bg-canvas text-text-main antialiased transition-colors duration-200;
   }
 
   * {
