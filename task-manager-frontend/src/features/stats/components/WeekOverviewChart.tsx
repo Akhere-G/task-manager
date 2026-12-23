@@ -37,7 +37,7 @@ export default function WeekOverviewChart() {
     <ResponsiveContainer width="100%" height="100%">
       <ComposedChart
         data={weekOverview}
-        margin={{ top: 0, right: -40, left: -0, bottom: 0 }}
+        margin={{ top: 0, right: 0, left: 0, bottom: 0 }}
       >
         <CartesianGrid
           strokeDasharray="3 3"
@@ -60,6 +60,8 @@ export default function WeekOverviewChart() {
         <YAxis
           yAxisId="right"
           orientation="right"
+          width={30}
+          allowDecimals={false}
           stroke="var(--color-brand)"
           tick={{ fill: "var(--color-text-main)", fontSize: 12 }}
         />
