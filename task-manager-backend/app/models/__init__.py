@@ -1,5 +1,6 @@
 from app.models.ai import DailyBrief
 from app.models.api_tokens import ApiToken, TokenScope
+from app.models.enquiries import Enquiry
 from app.models.labels import Label, TaskLabel
 from app.models.notifications import Notification, NotificationSubscription
 from app.models.project_columns import ProjectColumn
@@ -15,6 +16,7 @@ __all__ = [
     "ApiToken",
     "TokenScope",
     "DailyBrief",
+    "Enquiry",
     "Label",
     "TaskLabel",
     "Project",
