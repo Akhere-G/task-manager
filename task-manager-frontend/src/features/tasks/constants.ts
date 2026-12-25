@@ -1,5 +1,7 @@
 import type { Priority } from "./types";
 
+export const SNOOZE_NUDGE_AT = 3;
+
 export const priorityOptions = [
   { name: "P1 · Urgent", value: "1" },
   { name: "P2 · High", value: "2" },

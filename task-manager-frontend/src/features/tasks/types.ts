@@ -43,6 +43,7 @@ export interface Task {
   position: number;
   subtaskCount: number;
   subtaskCompletedCount: number;
+  snoozeCount: number;
   subtasks?: Subtask[];
   priority: Priority;
   status: string;
@@ -81,6 +82,7 @@ export type CreateTaskInput = Omit<
   | "position"
   | "subtaskCount"
   | "subtaskCompletedCount"
+  | "snoozeCount"
   | "subtasks"
 > & {
   status?: string;

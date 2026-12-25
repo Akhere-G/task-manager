@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   beforeEach,
@@ -219,6 +219,27 @@ describe("snoozing a task", () => {
       zoneName: expect.any(String),
     });
     await waitFor(() => expect(gets("/tasks")).toBe(2));
+  });
+
+  it("asks to break down or delete a task snoozed many times before", async () => {
+    mock.onPost("/tasks/1/snooze").reply(200, {});
+    renderCard(makeTask({ snoozeCount: 3 }));
+
+    await openMenu();
+    await userEvent.click(screen.getByRole("menuitem", { name: "Tomorrow" }));
+
+    const nudge = await screen.findByRole("dialog");
+    expect(
+      within(nudge).getByRole("button", { name: /Break down/ }),
+    ).toBeVisible();
+    expect(within(nudge).getByRole("button", { name: /Delete/ })).toBeVisible();
+    expect(posts()).toHaveLength(0);
+    await userEvent.click(
+      within(nudge).getByRole("button", { name: /Snooze anyway/ }),
+    );
+
+    await waitFor(() => expect(posts()).toHaveLength(1));
+    expect(JSON.parse(posts()[0].data)).toMatchObject({ preset: "tomorrow" });
   });
 
   it("offers the next occurrence only for a repeating task", async () => {

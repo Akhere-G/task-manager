@@ -30,6 +30,7 @@ export function makeTask(overrides: Partial<Task> = {}): Task {
     position: 0,
     subtaskCount: 0,
     subtaskCompletedCount: 0,
+    snoozeCount: 0,
     priority: 4,
     status: "To Do",
     isCompleted: false,

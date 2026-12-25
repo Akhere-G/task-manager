@@ -32,6 +32,7 @@ const toStagedTask = (task: CreateTaskInput, id: number): Task => ({
   position: id,
   subtaskCount: 0,
   subtaskCompletedCount: 0,
+  snoozeCount: 0,
   status: task.status ?? BUILTIN_STATUS.toDo,
   isCompleted: false,
   createdAt: "",
