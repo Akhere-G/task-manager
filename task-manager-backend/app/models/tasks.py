@@ -65,6 +65,7 @@ class Task(Base):
         ForeignKey("tasks.id", ondelete="CASCADE", name="fk_tasks_parent")
     )
     position: Mapped[int] = mapped_column(default=0, server_default="0")
+    snooze_count: Mapped[int] = mapped_column(default=0, server_default="0")
     sort_order: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE", name="fk_user")
