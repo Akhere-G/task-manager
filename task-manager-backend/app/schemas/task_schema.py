@@ -146,6 +146,7 @@ class TaskSchema(CamelAutoSchema):
     sort_order = auto_field(dump_only=True)
     parent_id = fields.Integer(dump_only=True, allow_none=True)
     position = fields.Integer(dump_only=True)
+    snooze_count = fields.Integer(dump_only=True)
     subtask_count = fields.Integer(dump_only=True, dump_default=0)
     subtask_completed_count = fields.Integer(dump_only=True, dump_default=0)
     subtasks = fields.Nested("SubtaskSchema", many=True, dump_only=True)

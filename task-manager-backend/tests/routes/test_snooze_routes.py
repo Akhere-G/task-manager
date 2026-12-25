@@ -81,6 +81,20 @@ def test_next_occurrence_advances_a_repeating_task(session: FlaskClient) -> None
     assert moved["isCompleted"] is False
 
 
+def test_every_snooze_is_counted_until_the_task_is_restored(
+    session: FlaskClient,
+) -> None:
+    task = add(session, repeatBy="daily", **today_at(8))
+
+    snooze(session, task, preset="tomorrow")
+    counted = snooze(session, task, preset="next_occurrence").get_json()
+    session.delete(f"/api/tasks/{task['id']}")
+    restored = session.post(f"/api/tasks/{task['id']}/restore").get_json()
+
+    assert counted["snoozeCount"] == 2
+    assert restored["snoozeCount"] == 0
+
+
 def test_next_occurrence_is_refused_past_the_end_of_the_series(
     session: FlaskClient,
 ) -> None:

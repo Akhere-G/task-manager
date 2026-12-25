@@ -374,6 +374,7 @@ def restore_task(user_id: int, task_id: int) -> Task:
     if task.is_deleted:
         task.is_deleted = False
         task.deleted_at = None
+        task.snooze_count = 0
         if task.status not in statuses_of(task.project_id):
             task.status = BuiltinStatus.TO_DO
         set_subtasks_deleted(task, False)

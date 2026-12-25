@@ -40,7 +40,7 @@ def _move_repeating(task: Task, day: date, data: dict[str, Any]) -> Task:
     )
 
 
-def apply_snooze(user_id: int, task_id: int, data: dict[str, Any]) -> Task:
+def _move(user_id: int, task_id: int, data: dict[str, Any]) -> Task:
     task = get_task(user_id, task_id, lock=True)
     if data["preset"] == "next_occurrence":
         return _move_to_next_occurrence(task)
@@ -53,6 +53,12 @@ def apply_snooze(user_id: int, task_id: int, data: dict[str, Any]) -> Task:
         task.start_at, task.end_at, day, data["zone_name"]
     )
     sync_reminders(task)
+    return task
+
+
+def apply_snooze(user_id: int, task_id: int, data: dict[str, Any]) -> Task:
+    task = _move(user_id, task_id, data)
+    task.snooze_count += 1
     return task
 
 
