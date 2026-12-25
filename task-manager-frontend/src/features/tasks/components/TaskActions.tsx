@@ -67,6 +67,7 @@ export default function TaskActions({
           triggerClassName="btn-ghost"
           disabled={isSaving}
           onSnooze={(preset, day) => snoozeTask(task, preset, day)}
+          onDelete={() => onDelete(seriesTask)}
         />
       )}
       {canBreakDown && (

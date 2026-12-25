@@ -126,6 +126,9 @@ export function TaskRow({
             task={task}
             disabled={isSaving}
             onSnooze={(preset, day) => snoozeTask(task, preset, day)}
+            onDelete={() =>
+              onDelete(isGhost ? { ...task, id: seriesId } : task)
+            }
           />
         )}
         {!isCompleted && (
