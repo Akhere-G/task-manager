@@ -38,6 +38,7 @@ def _sort_clauses(query: TaskQuery) -> list[UnaryExpression[Any]]:
         "created_at": Task.created_at,
         "title": Task.title,
         "start_at": Task.start_at,
+        "end_at": Task.end_at,
         "duration": DURATION_MINUTES,
         "priority": Task.priority,
         "manual": Task.sort_order,

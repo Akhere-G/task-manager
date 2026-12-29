@@ -65,9 +65,11 @@ def local_today(zone_name: str | None) -> date:
     return datetime.now(get_zone(zone_name)).date()
 
 
-def local_day_bounds(zone_name: str | None) -> tuple[datetime, datetime]:
+def local_day_bounds(
+    zone_name: str | None, now: datetime | None = None
+) -> tuple[datetime, datetime]:
     zone = get_zone(zone_name)
-    today = datetime.now(zone).date()
+    today = as_aware_utc(now or utc_now()).astimezone(zone).date()
     start = datetime.combine(today, time.min, tzinfo=zone)
     end = datetime.combine(today + timedelta(days=1), time.min, tzinfo=zone)
     return as_naive_utc(start), as_naive_utc(end)

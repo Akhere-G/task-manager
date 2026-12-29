@@ -11,11 +11,14 @@ class TaskQuery:
     view: str | None = None
     group: str | None = None
     zone: str | None = None
+    now: datetime | None = None
     search: str | None = None
     duration: str | None = None
     is_completed: str | bool | None = None
     start_date: str | datetime | None = None
     end_date: str | datetime | None = None
+    completed_start: datetime | None = None
+    completed_end: datetime | None = None
     sort_by: str | None = None
     order: str | None = None
     limit: int | None = None
