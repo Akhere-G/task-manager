@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from app.models import Task
@@ -41,11 +41,13 @@ def _list_tasks(user_id: int, query: TaskQuery) -> list[Task]:
     return get_all_tasks(user_id, query)["tasks"]
 
 
-def _tomorrows_tasks(
-    user_id: int, zone_name: str | None, day_end: datetime
-) -> list[Task]:
-    start, end = local_day_bounds(zone_name, day_end)
-    query = TaskQuery(start_date=start, end_date=end, is_completed=False)
+def _open_tasks_between(user_id: int, start: datetime, end: datetime) -> list[Task]:
+    query = TaskQuery(
+        start_date=start,
+        end_date=end - timedelta(microseconds=1),
+        is_completed=False,
+        project_repeating=True,
+    )
     return _list_tasks(user_id, query)
 
 
@@ -57,14 +59,13 @@ def build_brief_context(
     is_evening = local_now.hour >= EVENING_HOUR
     day_start, day_end = local_day_bounds(timezone_name, now)
 
-    today = TaskQuery(group="today", zone=timezone_name, now=now)
     completed_today = TaskQuery(
         is_completed=True, completed_start=day_start, completed_end=now
     )
     overdue = TaskQuery(
         group="overdue",
         zone=timezone_name,
-        now=now,
+        now=day_start,
         sort_by="end_at",
         limit=MAX_OVERDUE_IN_BRIEF,
     )
@@ -74,12 +75,13 @@ def build_brief_context(
 
     tomorrow = []
     if is_evening:
-        tomorrow = _tomorrows_tasks(user_id, timezone_name, day_end)
+        _, day_after = local_day_bounds(timezone_name, day_end)
+        tomorrow = _open_tasks_between(user_id, day_end, day_after)
 
     return BriefContext(
         now=local_now,
         is_evening=is_evening,
-        today=_list_tasks(user_id, today),
+        today=_open_tasks_between(user_id, day_start, day_end),
         completed_today=_list_tasks(user_id, completed_today),
         overdue=_list_tasks(user_id, overdue),
         tomorrow=tomorrow,

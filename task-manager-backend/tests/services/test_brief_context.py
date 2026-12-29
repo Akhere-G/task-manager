@@ -70,3 +70,32 @@ def test_task_ids_cover_every_listed_task(user_id: int) -> None:
 
     assert context.task_ids == {task.id for task in listed}
     assert context.undated_inbox_count == 1
+
+
+def test_work_left_from_earlier_today_stays_in_today(user_id: int) -> None:
+    for day in range(1, 12):
+        due(user_id, f"2026-07-{day:02} 09:00:00")
+    missed = due(user_id, "2026-07-14 09:00:00")
+
+    context = build_brief_context(user_id, ZONE, MORNING)
+
+    assert context.today == [missed]
+    assert missed not in context.overdue
+
+
+def test_a_task_ending_at_local_midnight_belongs_to_the_next_day(user_id: int) -> None:
+    task = due(user_id, "2026-07-14 23:00:00")
+
+    context = build_brief_context(user_id, ZONE, EVENING)
+
+    assert context.today == []
+    assert context.tomorrow == [task]
+
+
+def test_tomorrow_includes_repeats_without_offering_their_ids(user_id: int) -> None:
+    task = due(user_id, "2026-07-14 09:00:00", repeatBy="daily")
+
+    context = build_brief_context(user_id, ZONE, EVENING)
+
+    assert [occurrence.series_id for occurrence in context.tomorrow] == [task.id]
+    assert context.task_ids == {task.id}
