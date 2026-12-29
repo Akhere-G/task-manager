@@ -34,7 +34,9 @@ const MONTH_PREFIXES = [
 const MONTH_SOURCE =
   "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
 
-const DURATION = tokenPattern("for\\s+(?:(\\d+)h(?:(\\d{1,2})m?|\\s+(\\d{1,2})m)?|(\\d+)m)");
+const DURATION = tokenPattern(
+  "for\\s+(?:(\\d+)h(?:(\\d{1,2})m?|\\s+(\\d{1,2})m)?|(\\d+)m)",
+);
 
 const DATE = tokenPattern(
   `(today|tomorrow)|(${FULL_WEEKDAY_SOURCE})|(\\d{1,2})/(\\d{1,2})|(\\d{1,2})\\s+(${MONTH_SOURCE})`,
