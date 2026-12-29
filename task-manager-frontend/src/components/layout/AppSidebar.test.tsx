@@ -105,6 +105,7 @@ describe("AppSidebar navigation", () => {
       "Work",
       "Reports",
       "Stats",
+      "Review",
       "Trash",
       "Settings",
       "Dark mode",
@@ -122,6 +123,7 @@ describe("AppSidebar navigation", () => {
     const destinations = {
       "Add task": "/addtask",
       Stats: "/stats",
+      Review: "/review",
       Trash: "/trash",
       Settings: "/settings",
       About: "/about",

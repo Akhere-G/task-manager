@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  ClipboardCheck,
   LogOut,
   Moon,
   Plus,
@@ -81,6 +82,9 @@ export function SidebarNav({ onNavigate }: SidebarNavProps) {
       <div className="mt-auto flex flex-col gap-1">
         <SidebarLink to="/stats" icon={BarChart3} onNavigate={onNavigate}>
           Stats
+        </SidebarLink>
+        <SidebarLink to="/review" icon={ClipboardCheck} onNavigate={onNavigate}>
+          Review
         </SidebarLink>
         <SidebarLink to="/trash" icon={Trash2} onNavigate={onNavigate}>
           Trash

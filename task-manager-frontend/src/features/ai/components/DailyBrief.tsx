@@ -1,10 +1,10 @@
 import { RefreshCw, Sparkles } from "lucide-react";
 import { useState } from "react";
-import ReactMarkdown from "react-markdown";
 import { ResponsiveDialog } from "../../../components/ui";
 import { trackEvent } from "../../../services/analytics";
 import { useGetDailyBrief } from "../hooks";
 import { BriefActions } from "./BriefActions";
+import { BriefText } from "./BriefText";
 
 const buttonClass = "btn-ghost flex items-center gap-1.5 text-sm text-brand";
 
@@ -37,13 +37,7 @@ function BriefModal({ onClose }: { onClose: () => void }) {
       {isError && <p className="text-failure">Error loading brief...</p>}
       {data?.brief && (
         <>
-          <div className="daily-brief">
-            <ReactMarkdown
-              allowedElements={["h1", "h2", "h3", "h4", "p", "strong"]}
-            >
-              {data.brief}
-            </ReactMarkdown>
-          </div>
+          <BriefText text={data.brief} />
           <BriefActions key={dataUpdatedAt} actions={data.actions} />
         </>
       )}
