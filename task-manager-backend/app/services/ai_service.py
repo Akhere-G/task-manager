@@ -1,14 +1,14 @@
 import json
 import logging
 import os
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, tzinfo
 from typing import Any, TypedDict
 
 from google import genai
 from google.genai import types
 from groq import Groq
 from marshmallow import ValidationError
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.exc import IntegrityError
 
 from app import aws
 from app.constants import DEFAULT_PRIORITY, INBOX_NAME, MAX_TASKS_TO_PRIORITISE
@@ -16,11 +16,18 @@ from app.database import db
 from app.exceptions import AIUnavailable
 from app.models import DailyBrief, Task
 from app.schemas.ai_schema import AiTaskSchema, PrioritySuggestionSchema
+from app.services.brief_actions import (
+    BRIEF_ACTION_KINDS,
+    BRIEF_SNOOZE_PRESETS,
+    MAX_BRIEF_ACTION_TASKS,
+    MAX_BRIEF_ACTIONS,
+    valid_brief_actions,
+)
+from app.services.brief_context import BriefContext, build_brief_context
 from app.services.project_service import project_paths
-from app.services.stats_service import get_brief_stats
 from app.services.task_listing import get_all_tasks
 from app.services.task_query import TaskQuery
-from app.utils.dates import local_day_bounds, local_today
+from app.utils.dates import as_aware_utc, local_today
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +41,7 @@ GEMINI_TIMEOUT_MS = 15_000
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 BEDROCK_MODEL = os.getenv("BEDROCK_CHAT_MODEL_ID", "eu.amazon.nova-micro-v1:0")
+MAX_BRIEF_WORDS = 150
 SYSTEM_PROMPT = (
     "You are an encouraging, positive and grounded productivity coach "
     "who uses British English."
@@ -133,67 +141,105 @@ def _store_brief(user_id: int, day: date, text: str) -> str:
     return text
 
 
-def _brief_prompt(
-    day: date, tasks: list[Task], stats: dict[str, Any], paths: dict[int, str]
-) -> str:
-    completed_this_week = sum(d["tasks"] for d in stats["productivity"][-7:])
+def _local_time(value: datetime | None, zone: tzinfo) -> str:
+    if value is None:
+        return "undated"
+    return as_aware_utc(value).astimezone(zone).strftime("%a %d %b %H:%M")
+
+
+def _brief_task_line(task: Task, ctx: BriefContext) -> str:
+    project = ctx.paths.get(task.project_id, INBOX_NAME)
+    start = _local_time(task.start_at, ctx.now.tzinfo)
+    end = _local_time(task.end_at, ctx.now.tzinfo)
+    details = f"{task.title} (P{task.priority}, {project}, {start} - {end})"
+    if isinstance(task.id, int):
+        return f"[{task.id}] {details}"
+    return f"- {details} (upcoming repeat, not actionable)"
+
+
+def _brief_task_list(tasks: list[Task], ctx: BriefContext) -> str:
+    return "\n".join(_brief_task_line(task, ctx) for task in tasks) or "None."
+
+
+def _brief_prompt(ctx: BriefContext) -> str:
+    completed_this_week = sum(d["tasks"] for d in ctx.stats["productivity"][-7:])
     average = completed_this_week / 7
     minutes_today = sum(
         int((t.end_at - t.start_at).total_seconds() / 60)
-        for t in tasks
+        for t in ctx.today
         if t.start_at and t.end_at
     )
     volume = "\n".join(
         f"- {v['project']}: {v['pending']} pending, {v['overdue']} overdue"
-        for v in stats["projectVolume"]
+        for v in ctx.stats["projectVolume"]
     )
-    schedule = "\n".join(
-        f"- {t.title} (P{t.priority}, {paths.get(t.project_id, INBOX_NAME)}, "
-        f"{t.start_at} - {t.end_at})"
-        for t in tasks
-    )
+    sections = [
+        f"Overdue:\n{_brief_task_list(ctx.overdue, ctx)}",
+        f"Still open today ({minutes_today}m scheduled):\n"
+        f"{_brief_task_list(ctx.today, ctx)}",
+        f"Completed today:\n{_brief_task_list(ctx.completed_today, ctx)}",
+    ]
+    if ctx.is_evening:
+        sections.append(f"Tomorrow:\n{_brief_task_list(ctx.tomorrow, ctx)}")
+        focus = "today's wins, what slipped, and the plan for tomorrow"
+    else:
+        focus = (
+            "the vibe check, the main event, overdue, and workload against the average"
+        )
+    listing = "\n\n".join(sections)
 
     return f"""
-    Persona: Encouraging, positive and grounded productivity coach.
-    Date: {day.strftime("%A, %d %B")}
-    Recent Productivity: {completed_this_week} completed this week. Avg
-    {average:.1f}/day.
-    Current Volume:
-    {volume}
+Now: {ctx.now.strftime("%A, %d %B, %H:%M")}
+Recent productivity: {completed_this_week} completed this week,
+average {average:.1f} a day.
+Current volume:
+{volume}
+Undated tasks in the Inbox: {ctx.undated_inbox_count}
 
-    Today's Schedule ({minutes_today}m):
-    {schedule or "No tasks scheduled."}
+{listing}
 
-    Instructions:
-    1. Give a 'Vibe Check'.
-    2. Identify the 'Main Event'.
-    3. Address high overdue counts.
-    4. Compare today's workload to the {average:.1f} average.
-    5. Under 125 words, British English, Markdown format.
-    """
+Cover {focus}.
+Return ONLY a JSON object with these keys:
+- markdown: the brief, under {MAX_BRIEF_WORDS} words, British English, Markdown format.
+Never mention task ids in it.
+- actions: a list of at most {MAX_BRIEF_ACTIONS} suggested actions, or [].
+Each action has:
+- kind: one of {", ".join(BRIEF_ACTION_KINDS)}
+- label: short button text
+- taskIds: 1 to {MAX_BRIEF_ACTION_TASKS} of the numbers in square brackets above,
+  only for tasks that are not completed
+The kinds are:
+- snooze: move tasks later. Also give preset: {" or ".join(BRIEF_SNOOZE_PRESETS)}.
+- priority: change priority. Also give priority: 1 (urgent) to 4 (none).
+- breakdown: split one large task into steps. Exactly one id.
+- focus: start a focus timer on one task. Exactly one id.
+"""
+
+
+def _read_brief(reply: str, allowed_ids: set[int]) -> tuple[str, list[dict[str, Any]]]:
+    brief = _extract_json(reply)
+    match brief:
+        case {"markdown": str(markdown)} if markdown.strip():
+            return markdown, valid_brief_actions(brief.get("actions"), allowed_ids)
+    raise ValueError("Expected a brief with markdown")
 
 
 def generate_daily_brief(
-    user_id: int, timezone_name: str | None = None
-) -> tuple[str, bool]:
+    user_id: int, timezone_name: str | None
+) -> tuple[str, list[dict[str, Any]], bool]:
     try:
         day = local_today(timezone_name)
         if existing := _find_brief(user_id, day):
-            return existing.brief_text, False
+            return existing.brief_text, [], False
 
-        day_start, day_end = local_day_bounds(timezone_name)
-        todays_tasks = get_all_tasks(
-            user_id,
-            TaskQuery(start_date=day_start, end_date=day_end, is_completed=False),
-        )["tasks"]
-        prompt = _brief_prompt(
-            day, todays_tasks, get_brief_stats(user_id), project_paths(user_id)
-        )
-        return _store_brief(user_id, day, get_generated_text(prompt)), False
-    except (Exception, SQLAlchemyError) as err:
+        ctx = build_brief_context(user_id, timezone_name)
+        reply = get_generated_text(_brief_prompt(ctx))
+        brief, actions = _read_brief(reply, ctx.task_ids)
+        return _store_brief(user_id, day, brief), actions, False
+    except Exception as err:
         db.session.rollback()
         logger.warning("Could not generate the daily brief: %s", type(err).__name__)
-        return FALLBACK_BRIEF, True
+        return FALLBACK_BRIEF, [], True
 
 
 def _project_choices(paths: dict[int, str]) -> str:

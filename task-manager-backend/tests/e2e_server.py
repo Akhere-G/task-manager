@@ -79,7 +79,9 @@ def _stub_reply(prompt: str) -> str:
             for n in range(1, 4)
         ]
         return json.dumps(steps)
-    return "Start with your most important task."
+    return json.dumps(
+        {"markdown": "Start with your most important task.", "actions": []}
+    )
 
 
 if __name__ == "__main__":

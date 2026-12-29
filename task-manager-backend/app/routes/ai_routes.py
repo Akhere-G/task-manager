@@ -23,9 +23,11 @@ ai_bp = Blueprint("ai", __name__)
 def get_daily_brief_route() -> ResponseReturnValue:
     user_id = authenticated_user_id()
 
-    brief_text, is_fallback = generate_daily_brief(user_id, request.args.get("tz"))
+    brief, actions, is_fallback = generate_daily_brief(user_id, request.args.get("tz"))
 
-    return jsonify({"success": True, "brief": brief_text, "fallback": is_fallback}), 200
+    return jsonify(
+        {"success": True, "brief": brief, "actions": actions, "fallback": is_fallback}
+    ), 200
 
 
 @ai_bp.route("/api/ai/parse-task", methods=["POST"])
