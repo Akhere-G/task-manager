@@ -177,6 +177,16 @@ const cases: Case[] = [
       repeat: { repeatBy: "weekly", repeatInterval: 1, repeatDays: [1, 3, 5] },
     },
   },
+  {
+    name: "keeps a leading repeat word in the title",
+    input: "Daily standup notes",
+    expected: { title: "Daily standup notes", startAt: null, repeat: null },
+  },
+  {
+    name: "keeps a middle repeat word in the title",
+    input: "Write weekly report",
+    expected: { title: "Write weekly report", startAt: null, repeat: null },
+  },
 ];
 
 describe("parseQuickAdd", () => {

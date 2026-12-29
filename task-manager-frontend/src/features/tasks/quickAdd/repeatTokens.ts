@@ -10,12 +10,17 @@ export interface RepeatRule {
 
 const SEPARATOR_SOURCE = "\\s*[,&]\\s*|\\s+and\\s+";
 
+const LAST_WORD_SOURCE = "(?=[\\s,.;!?]*$)";
+
+const frequencySource = (word: string, unit: string) =>
+  `(${word}${LAST_WORD_SOURCE}|every\\s+${unit})`;
+
 const REPEAT = tokenPattern(
   [
-    "(daily|every\\s+day)",
-    "(weekly|every\\s+week)",
-    "(monthly|every\\s+month)",
-    "(yearly|every\\s+year)",
+    frequencySource("daily", "day"),
+    frequencySource("weekly", "week"),
+    frequencySource("monthly", "month"),
+    frequencySource("yearly", "year"),
     "every\\s+([1-9]\\d*)\\s+weeks",
     `every\\s+((?:${WEEKDAY_SOURCE})(?:(?:${SEPARATOR_SOURCE})(?:${WEEKDAY_SOURCE}))*)`,
   ].join("|"),
