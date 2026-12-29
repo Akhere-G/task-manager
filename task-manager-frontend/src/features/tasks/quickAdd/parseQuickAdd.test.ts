@@ -187,6 +187,11 @@ const cases: Case[] = [
     input: "Write weekly report",
     expected: { title: "Write weekly report", startAt: null, repeat: null },
   },
+  {
+    name: "keeps a duration with nothing to schedule",
+    input: "Practice piano for 30m",
+    expected: { title: "Practice piano for 30m", startAt: null, repeat: null },
+  },
 ];
 
 describe("parseQuickAdd", () => {

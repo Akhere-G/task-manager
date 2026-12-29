@@ -74,11 +74,14 @@ export function parseQuickAdd(
   projects: ProjectRef[],
 ): QuickAddResult {
   const repeat = takeRepeat(text);
-  const duration = takeDuration(repeat.rest);
-  const date = takeDate(duration.rest, now);
+  const date = takeDate(repeat.rest, now);
   const time = takeTime(date.rest);
+  const isScheduled = Boolean(date.value || time.value || repeat.value);
+  const duration = isScheduled
+    ? takeDuration(time.rest)
+    : { value: null, rest: time.rest };
   const priority = takeToken(
-    time.rest,
+    duration.rest,
     PRIORITY,
     ([, level]) => PRIORITIES.find((value) => value === Number(level)) ?? null,
   );
