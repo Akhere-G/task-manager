@@ -21,7 +21,11 @@ const applyAction = (action: RunnableAction) => {
 
 const previousFields = (action: RunnableAction, task: Task) =>
   action.kind === "snooze"
-    ? { startAt: task.startAt, endAt: task.endAt }
+    ? {
+        startAt: task.startAt,
+        endAt: task.endAt,
+        repeatDays: task.repeatDays,
+      }
     : { priority: task.priority };
 
 export default function useRunBriefAction() {
