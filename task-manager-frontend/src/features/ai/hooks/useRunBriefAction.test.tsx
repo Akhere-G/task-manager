@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { mockApi } from "../../../test/api";
 import { makeTask, renderHookWithProviders } from "../../../test/render";
 import type { BriefAction } from "../briefActions";
-import useRunBriefAction from "./useRunBriefAction";
+import { useRunBriefAction } from "./useRunBriefAction";
 
 const mock = mockApi();
 

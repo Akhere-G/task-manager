@@ -20,7 +20,7 @@ const applyAction = (action: RunnableAction) => {
     : taskService.bulkPriority(target, action.priority);
 };
 
-export default function useRunBriefAction() {
+export function useRunBriefAction() {
   const queryClient = useQueryClient();
   const { showError, showMessage } = useToast();
   const refresh = () => refreshTasksAndStats(queryClient);
