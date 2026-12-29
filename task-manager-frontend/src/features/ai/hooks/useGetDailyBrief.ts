@@ -4,10 +4,7 @@ import { aiService } from "../api";
 export default function useGetDailyBrief() {
   return useQuery({
     queryKey: ["dailyBrief"],
-    queryFn: async () => {
-      const data = await aiService.getDailyBrief();
-      return data.brief;
-    },
+    queryFn: aiService.getDailyBrief,
     staleTime: 1000 * 60 * 60,
     retry: 1,
   });

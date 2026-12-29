@@ -70,10 +70,10 @@ export default function useRunBriefAction() {
     onSettled: refresh,
   });
 
-  const run = (action: RunnableAction): Promise<void> =>
+  const run = (action: RunnableAction): Promise<boolean> =>
     mutateAsync(action).then(
-      () => undefined,
-      () => undefined,
+      () => true,
+      () => false,
     );
 
   return { run, isPending };
