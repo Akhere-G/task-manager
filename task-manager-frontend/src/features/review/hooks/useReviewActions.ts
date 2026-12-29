@@ -1,7 +1,10 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "../../../context/ToastContext";
+import { trackEvent } from "../../../services/analytics";
 import { getApiErrorMessage } from "../../../utils/errors";
+import { taskService } from "../../tasks/api";
+import { refreshTasksAndStats } from "../../tasks/hooks/refreshTasksAndStats";
 import useBulkTaskActions from "../../tasks/hooks/useBulkTaskActions";
-import useRestoreTask from "../../tasks/hooks/useRestoreTask";
 import { useUndoSnapshot } from "../../tasks/hooks/useUndoSnapshot";
 import type { Task } from "../../tasks/types";
 import { snapshotTasks } from "../../tasks/undoSnapshot";
@@ -12,8 +15,16 @@ const MAX_BULK_IDS = 100;
 export function useReviewActions() {
   const { showError, showMessage } = useToast();
   const { snooze, remove } = useBulkTaskActions();
-  const { mutate: restore } = useRestoreTask();
   const undoMove = useUndoSnapshot("Could not undo the move");
+  const queryClient = useQueryClient();
+  const { mutate: restoreAll } = useMutation({
+    mutationFn: (ids: number[]) => Promise.all(ids.map(taskService.restore)),
+    onSuccess: () => trackEvent("task_restored"),
+    onError: (error) => {
+      showError(getApiErrorMessage(error, "Could not restore the tasks"));
+    },
+    onSettled: () => refreshTasksAndStats(queryClient),
+  });
 
   const moveToNextWeek = async (tasks: SlippedTask[]) => {
     const snapshots = snapshotTasks("snooze", tasks);
@@ -40,7 +51,7 @@ export function useReviewActions() {
       await remove.mutateAsync({ ids });
       showMessage("Tasks deleted", {
         label: "Undo",
-        onClick: () => ids.forEach((id) => restore(id)),
+        onClick: () => restoreAll(ids),
       });
     } catch (error) {
       showError(getApiErrorMessage(error, "Could not delete the tasks"));
