@@ -3,8 +3,9 @@ import { useToast } from "../../../context/ToastContext";
 import { getApiErrorMessage } from "../../../utils/errors";
 import { taskService } from "../../tasks/api";
 import { refreshTasksAndStats } from "../../tasks/hooks/refreshTasksAndStats";
+import { useUndoSnapshot } from "../../tasks/hooks/useUndoSnapshot";
 import { getBrowserTimeZone } from "../../tasks/recurrence";
-import { restoreTasks, snapshotTasks } from "../../tasks/undoSnapshot";
+import { snapshotTasks } from "../../tasks/undoSnapshot";
 import type { BriefAction } from "../briefActions";
 
 type RunnableAction = Extract<BriefAction, { kind: "snooze" | "priority" }>;
@@ -23,14 +24,7 @@ export default function useRunBriefAction() {
   const queryClient = useQueryClient();
   const { showError, showMessage } = useToast();
   const refresh = () => refreshTasksAndStats(queryClient);
-
-  const { mutate: undo } = useMutation({
-    mutationFn: restoreTasks,
-    onError: (error) => {
-      showError(getApiErrorMessage(error, "Could not undo the action"));
-    },
-    onSettled: refresh,
-  });
+  const undo = useUndoSnapshot("Could not undo the action");
 
   const { mutateAsync, isPending } = useMutation({
     mutationFn: async (action: RunnableAction) => {

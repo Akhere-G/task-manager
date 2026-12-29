@@ -16,6 +16,15 @@ const later = makeTask({
   repeatBy: "weekly",
   repeatDays: [0],
 });
+const undoFields = (id: number) => ({
+  id,
+  startAt: "2026-03-02T09:00:00Z",
+  endAt: "2026-03-02T10:00:00Z",
+  repeatDays: id === 3 ? [0] : null,
+});
+const slippedAll = Array.from({ length: 102 }, (_, index) =>
+  undoFields(index === 0 ? 2 : index === 1 ? 3 : index + 100),
+);
 const next = makeTask({ id: 4, title: "Plan offsite" });
 const old = makeTask({ id: 5, title: "Old idea", startAt: null, endAt: null });
 const older = makeTask({
@@ -30,7 +39,8 @@ const review = {
   completed: [done],
   completedTotal: 1,
   slipped: [late, later],
-  slippedTotal: 2,
+  slippedTotal: 102,
+  slippedAll,
   upcoming: [next],
   upcomingTotal: 1,
   upcomingByDay: [
@@ -47,6 +57,7 @@ const empty = {
   completedTotal: 0,
   slipped: [],
   slippedTotal: 0,
+  slippedAll: [],
   upcoming: [],
   upcomingTotal: 0,
   upcomingByDay: [],
@@ -73,7 +84,7 @@ describe("Weekly review page", () => {
 
     const expected = [
       ["Completed in the last 7 days", "1", "Shipped"],
-      ["Slipped", "2", "Late report"],
+      ["Slipped", "102", "Late report"],
       ["Next 7 days", "1", "Plan offsite"],
       ["Stale in the Inbox", "60", "Old idea"],
     ];
@@ -112,9 +123,10 @@ describe("Weekly review page", () => {
     expect(screen.queryByRole("button", { name: "Delete all" })).toBeNull();
   });
 
-  it("moves the slipped tasks to next week and undoes it", async () => {
-    const held = heldReply(200, { updated: 2, matched: 2 });
-    mock.onPost("/tasks/bulk-snooze").reply(held.reply);
+  it("moves every slipped task to next week and undoes it", async () => {
+    const held = heldReply(200, { updated: 100, matched: 100 });
+    mock.onPost("/tasks/bulk-snooze").replyOnce(held.reply);
+    mock.onPost("/tasks/bulk-snooze").reply(200, { updated: 2, matched: 2 });
     mock.onPatch(/\/tasks\/\d/).reply(200, {});
     await setup();
 
@@ -125,19 +137,17 @@ describe("Weekly review page", () => {
     expect(button).toBeDisabled();
     held.release();
     await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
-    await waitFor(() => expect(mock.history.patch).toHaveLength(2));
+    await waitFor(() => expect(mock.history.patch).toHaveLength(102));
 
-    expect(JSON.parse(mock.history.post[0].data)).toMatchObject({
-      ids: [2, 3],
-      preset: "next_week",
-    });
-    expect(sent(mock.history.patch)).toEqual([
-      ["/tasks/2", { startAt: late.startAt, endAt: late.endAt }],
-      [
-        "/tasks/3",
-        { startAt: later.startAt, endAt: later.endAt, repeatDays: [0] },
-      ],
-    ]);
+    const snoozes = mock.history.post.map(({ data }) => JSON.parse(data));
+    expect(snoozes.map(({ ids }) => ids.length)).toEqual([100, 2]);
+    expect(snoozes.flatMap(({ ids }) => ids)).toEqual(
+      slippedAll.map(({ id }) => id),
+    );
+    expect(snoozes.every(({ preset }) => preset === "next_week")).toBe(true);
+    expect(sent(mock.history.patch)).toEqual(
+      slippedAll.map(({ id, ...fields }) => [`/tasks/${id}`, fields]),
+    );
   });
 
   it("deletes the stale tasks and restores each on undo", async () => {
@@ -145,7 +155,7 @@ describe("Weekly review page", () => {
     mock.onPost(/\/tasks\/\d\/restore/).reply(200, {});
     await setup();
 
-    await userEvent.click(screen.getByRole("button", { name: "Delete all" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete 2" }));
     await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
 
     await waitFor(() => expect(mock.history.post).toHaveLength(3));
@@ -156,11 +166,19 @@ describe("Weekly review page", () => {
     ]);
   });
 
+  it("offers to delete all when every stale task is listed", async () => {
+    await setup({ ...review, staleInboxTotal: 2 });
+
+    expect(
+      screen.getByRole("button", { name: "Delete all" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows an error with no undo when a section action fails", async () => {
     mock.onPost("/tasks/bulk-delete").reply(500);
     await setup();
 
-    await userEvent.click(screen.getByRole("button", { name: "Delete all" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete 2" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Could not delete the tasks",

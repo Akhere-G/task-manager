@@ -29,7 +29,7 @@ export default function WeeklyReview() {
           emptyMessage="Nothing slipped"
           action={{
             label: "Move all to next week",
-            run: () => moveToNextWeek(data.slipped),
+            run: () => moveToNextWeek(data.slippedAll),
           }}
         />
         <ReviewSection
@@ -55,7 +55,10 @@ export default function WeeklyReview() {
           total={data.staleInboxTotal}
           emptyMessage="Nothing stale"
           action={{
-            label: "Delete all",
+            label:
+              data.staleInboxTotal > data.staleInbox.length
+                ? `Delete ${data.staleInbox.length}`
+                : "Delete all",
             run: () => deleteAll(data.staleInbox),
           }}
         />

@@ -9,11 +9,14 @@ export interface ReviewDay {
   totalMinutes: number;
 }
 
+export type SlippedTask = Pick<Task, "id" | "startAt" | "endAt" | "repeatDays">;
+
 export interface WeeklyReview {
   completed: Task[];
   completedTotal: number;
   slipped: Task[];
   slippedTotal: number;
+  slippedAll: SlippedTask[];
   upcoming: Task[];
   upcomingTotal: number;
   upcomingByDay: ReviewDay[];

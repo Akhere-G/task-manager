@@ -1,32 +1,30 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "../../../context/ToastContext";
 import { getApiErrorMessage } from "../../../utils/errors";
-import { refreshTasksAndStats } from "../../tasks/hooks/refreshTasksAndStats";
 import useBulkTaskActions from "../../tasks/hooks/useBulkTaskActions";
 import useRestoreTask from "../../tasks/hooks/useRestoreTask";
+import { useUndoSnapshot } from "../../tasks/hooks/useUndoSnapshot";
 import type { Task } from "../../tasks/types";
-import { restoreTasks, snapshotTasks } from "../../tasks/undoSnapshot";
+import { snapshotTasks } from "../../tasks/undoSnapshot";
+import type { SlippedTask } from "../api";
+
+const MAX_BULK_IDS = 100;
 
 export function useReviewActions() {
-  const queryClient = useQueryClient();
   const { showError, showMessage } = useToast();
   const { snooze, remove } = useBulkTaskActions();
   const { mutate: restore } = useRestoreTask();
-  const { mutate: undoMove } = useMutation({
-    mutationFn: restoreTasks,
-    onError: (error) => {
-      showError(getApiErrorMessage(error, "Could not undo the move"));
-    },
-    onSettled: () => refreshTasksAndStats(queryClient),
-  });
+  const undoMove = useUndoSnapshot("Could not undo the move");
 
-  const moveToNextWeek = async (tasks: Task[]) => {
+  const moveToNextWeek = async (tasks: SlippedTask[]) => {
     const snapshots = snapshotTasks("snooze", tasks);
+    const ids = tasks.map((task) => task.id);
     try {
-      await snooze.mutateAsync({
-        target: { ids: tasks.map((task) => task.id) },
-        preset: "next_week",
-      });
+      for (let start = 0; start < ids.length; start += MAX_BULK_IDS) {
+        await snooze.mutateAsync({
+          target: { ids: ids.slice(start, start + MAX_BULK_IDS) },
+          preset: "next_week",
+        });
+      }
       showMessage("Moved to next week", {
         label: "Undo",
         onClick: () => undoMove(snapshots),
