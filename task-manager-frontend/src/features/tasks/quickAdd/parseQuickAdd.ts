@@ -73,15 +73,11 @@ export function parseQuickAdd(
   now: Date,
   projects: ProjectRef[],
 ): QuickAddResult {
-  const repeat = takeRepeat(text);
-  const date = takeDate(repeat.rest, now);
+  const earlyRepeat = takeRepeat(text);
+  const date = takeDate(earlyRepeat.rest, now);
   const time = takeTime(date.rest);
-  const isScheduled = Boolean(date.value || time.value || repeat.value);
-  const duration = isScheduled
-    ? takeDuration(time.rest)
-    : { value: null, rest: time.rest };
   const priority = takeToken(
-    duration.rest,
+    time.rest,
     PRIORITY,
     ([, level]) => PRIORITIES.find((value) => value === Number(level)) ?? null,
   );
@@ -94,15 +90,22 @@ export function parseQuickAdd(
       null,
   );
 
+  const duration = takeDuration(project.rest);
+  const repeat = earlyRepeat.value
+    ? { value: earlyRepeat.value, rest: duration.rest }
+    : takeRepeat(duration.rest);
+  const isScheduled = Boolean(date.value || time.value || repeat.value);
+  const minutes = isScheduled ? duration.value : null;
+
   const startAt = findStart(date.value, time.value, repeat.value, now);
 
   return {
-    title: tidyTitle(project.rest),
+    title: tidyTitle(isScheduled ? repeat.rest : project.rest),
     priority: priority.value ?? DEFAULT_PRIORITY,
     projectId: project.value?.id ?? null,
     labelNames: labels.labelNames,
     startAt,
-    endAt: startAt && addMinutes(startAt, duration.value ?? DEFAULT_MINUTES),
+    endAt: startAt && addMinutes(startAt, minutes ?? DEFAULT_MINUTES),
     repeat: repeat.value,
   };
 }

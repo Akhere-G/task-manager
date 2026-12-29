@@ -210,6 +210,22 @@ const cases: Case[] = [
     input: "call mum 5 pm",
     expected: { title: "call mum", startAt: at(11, 29, 17) },
   },
+  {
+    name: "reads a repeat word before a label",
+    input: "pay card monthly @bills",
+    expected: {
+      title: "pay card",
+      repeat: { repeatBy: "monthly", repeatInterval: 1, repeatDays: null },
+    },
+  },
+  {
+    name: "reads a repeat word before a time",
+    input: "gym daily 7am",
+    expected: {
+      title: "gym",
+      repeat: { repeatBy: "daily", repeatInterval: 1, repeatDays: null },
+    },
+  },
 ];
 
 describe("parseQuickAdd", () => {
