@@ -1,10 +1,12 @@
 import apiClient from "../../services/api";
 import type { CreateTaskInput, Priority, Subtask } from "../tasks/types";
+import type { BriefAction } from "./briefActions";
 
 export type ExistingSubtask = Pick<Subtask, "title" | "description">;
 
 export interface DailyBrief {
   brief: string;
+  actions: BriefAction[];
 }
 
 export interface DecomposeTaskResult {
