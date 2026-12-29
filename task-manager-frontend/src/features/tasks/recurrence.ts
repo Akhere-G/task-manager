@@ -36,6 +36,8 @@ export const MONTH_NAMES = [
 export const getBrowserTimeZone = (): string | null =>
   Intl.DateTimeFormat().resolvedOptions().timeZone || null;
 
+export const getZoneName = (): string => getBrowserTimeZone() ?? "UTC";
+
 export const pad = (n: number) => String(n).padStart(2, "0");
 
 export function ordinal(n: number) {

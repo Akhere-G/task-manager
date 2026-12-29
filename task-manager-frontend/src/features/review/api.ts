@@ -1,6 +1,6 @@
 import apiClient from "../../services/api";
 import type { BriefAction } from "../ai/briefActions";
-import { getBrowserTimeZone } from "../tasks/recurrence";
+import { getZoneName } from "../tasks/recurrence";
 import type { Task } from "../tasks/types";
 
 export interface ReviewDay {
@@ -29,7 +29,7 @@ export interface WeekSummaryResult {
   actions: BriefAction[];
 }
 
-const zoneParams = () => ({ zone: getBrowserTimeZone() ?? "UTC" });
+const zoneParams = () => ({ zone: getZoneName() });
 
 export const reviewService = {
   getWeeklyReview: async (): Promise<WeeklyReview> => {

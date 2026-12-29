@@ -4,7 +4,7 @@ import { getApiErrorMessage } from "../../../utils/errors";
 import { taskService } from "../../tasks/api";
 import { refreshTasksAndStats } from "../../tasks/hooks/refreshTasksAndStats";
 import { useUndoSnapshot } from "../../tasks/hooks/useUndoSnapshot";
-import { getBrowserTimeZone } from "../../tasks/recurrence";
+import { getZoneName } from "../../tasks/recurrence";
 import { snapshotTasks } from "../../tasks/undoSnapshot";
 import type { BriefAction } from "../briefActions";
 
@@ -15,7 +15,7 @@ const applyAction = (action: RunnableAction) => {
   return action.kind === "snooze"
     ? taskService.bulkSnooze(target, {
         preset: action.preset,
-        zoneName: getBrowserTimeZone() ?? "UTC",
+        zoneName: getZoneName(),
       })
     : taskService.bulkPriority(target, action.priority);
 };

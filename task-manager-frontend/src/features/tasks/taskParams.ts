@@ -1,4 +1,4 @@
-import { getBrowserTimeZone } from "./recurrence";
+import { getZoneName } from "./recurrence";
 import { calendarRange } from "./utils";
 import type { TaskView } from "./views";
 
@@ -106,7 +106,7 @@ export const buildCategoryParams = (query: CategoryQuery, page: number) => {
     page,
     limit: CATEGORY_PAGE_SIZE,
   });
-  queryParams.set("zone", getBrowserTimeZone() ?? "UTC");
+  queryParams.set("zone", getZoneName());
   for (const [name, value] of Object.entries(params ?? {})) {
     queryParams.set(name, value);
   }

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { taskService, type BulkResult, type BulkTarget } from "../api";
-import { getBrowserTimeZone } from "../recurrence";
+import { getZoneName } from "../recurrence";
 import { useTaskSelection } from "../selection/useTaskSelection";
 import type { Priority, SnoozePreset } from "../types";
 import { refreshTasksAndStats } from "./refreshTasksAndStats";
@@ -42,7 +42,7 @@ export default function useBulkTaskActions() {
     taskService.bulkSnooze(target, {
       preset,
       day,
-      zoneName: getBrowserTimeZone() ?? "UTC",
+      zoneName: getZoneName(),
     }),
   );
   const setPriority = useBulkMutation(({ target, priority }: PriorityRequest) =>

@@ -1,4 +1,4 @@
-import { getBrowserTimeZone } from "./recurrence";
+import { getZoneName } from "./recurrence";
 import type { Reminder } from "./types";
 
 export const START_OF_DAY = "09:00";
@@ -16,7 +16,7 @@ export const clockReminder = (timeOfDay: string): Reminder => ({
   minutesBefore: null,
   daysBefore: 0,
   timeOfDay,
-  zoneName: getBrowserTimeZone() ?? "UTC",
+  zoneName: getZoneName(),
 });
 
 export const REMINDER_PRESETS: { label: string; reminder: () => Reminder }[] = [
