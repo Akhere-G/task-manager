@@ -57,17 +57,18 @@ def test_overdue_is_capped_at_ten_oldest_first(user_id: int) -> None:
     assert context.overdue == oldest_first[:10]
 
 
-def test_task_ids_cover_every_listed_task(user_id: int) -> None:
+def test_task_ids_cover_every_open_listed_task(user_id: int) -> None:
     listed = [
         due(user_id, "2026-07-13 10:00:00"),
         due(user_id, "2026-07-14 20:00:00"),
         due(user_id, "2026-07-15 10:00:00"),
-        completed(user_id, "2026-07-14 08:00:00"),
     ]
+    done = completed(user_id, "2026-07-14 08:00:00")
     add_task(user_id, startAt=None, endAt=None)
 
     context = build_brief_context(user_id, ZONE, EVENING)
 
+    assert context.completed_today == [done]
     assert context.task_ids == {task.id for task in listed}
     assert context.undated_inbox_count == 1
 

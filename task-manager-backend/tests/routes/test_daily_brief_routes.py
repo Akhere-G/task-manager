@@ -7,8 +7,10 @@ from flask import Flask
 from flask.testing import FlaskClient
 
 import app.services.ai_service as ai_service
+from app.constants import BuiltinStatus
 from app.database import db
 from app.models import User
+from app.utils.dates import utc_now
 from tests.builders import add_task
 
 
@@ -84,7 +86,14 @@ def test_brief_drops_actions_for_unknown_task_ids(
     other_user_id = make_user(email="other@example.com")
     with app.app_context():
         foreign = add_task(other_user_id).id
+        user_id = db.session.scalar(db.select(User.id).order_by(User.id))
+        done = add_task(user_id)
+        done.status = BuiltinStatus.DONE
+        done.completed_at = utc_now()
+        db.session.commit()
+        completed = done.id
     actions = [
+        action("focus", [completed]),
         action("focus", [foreign]),
         action("snooze", [own, foreign + 999], preset="tomorrow"),
     ]

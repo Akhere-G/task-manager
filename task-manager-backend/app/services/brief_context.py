@@ -33,7 +33,7 @@ class BriefContext:
 
     @property
     def task_ids(self) -> set[int]:
-        listed = [*self.today, *self.completed_today, *self.overdue, *self.tomorrow]
+        listed = [*self.today, *self.overdue, *self.tomorrow]
         return {task.id for task in listed if isinstance(task.id, int)}
 
 

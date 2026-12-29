@@ -257,12 +257,7 @@ def summarise_week(
 ) -> tuple[str, list[dict[str, Any]]]:
     review = weekly_review(user_id, timezone_name)
     prompt = _weekly_prompt(review, project_paths(user_id), get_zone(timezone_name))
-    listed = [
-        *review["completed"],
-        *review["slipped"],
-        *review["upcoming"],
-        *review["staleInbox"],
-    ]
+    listed = [*review["slipped"], *review["upcoming"], *review["staleInbox"]]
     reply = get_generated_text(prompt)
     try:
         return _read_reply(reply, "summary", {task.id for task in listed})

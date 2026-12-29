@@ -10,8 +10,10 @@ from flask.testing import FlaskClient
 import app.routes.ai_routes as ai_routes
 import app.services.ai_service as ai_service
 from app import config
+from app.constants import BuiltinStatus
 from app.database import db
 from app.models import User
+from app.utils.dates import utc_now
 from tests.builders import add_task
 
 
@@ -111,9 +113,18 @@ def test_weekly_review_returns_the_summary_and_only_actions_for_reviewed_tasks(
         later = add_task(
             user_id, startAt="2099-01-01 09:00:00", endAt="2099-01-01 10:00:00"
         ).id
+        done = add_task(user_id)
+        done.status = BuiltinStatus.DONE
+        done.completed_at = utc_now()
+        db.session.commit()
+        completed = done.id
     kept = {"kind": "focus", "label": "Start", "taskIds": [slipped]}
-    dropped = {"kind": "focus", "label": "Start", "taskIds": [later]}
-    reply = json.dumps({"summary": "A steady week.", "actions": [kept, dropped]})
+    actions = [
+        kept,
+        {"kind": "focus", "label": "Start", "taskIds": [later]},
+        {"kind": "focus", "label": "Start", "taskIds": [completed]},
+    ]
+    reply = json.dumps({"summary": "A steady week.", "actions": actions})
 
     response = summarise_week(session, reply)
 
