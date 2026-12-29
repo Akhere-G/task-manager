@@ -11,7 +11,6 @@ from marshmallow import ValidationError
 
 from app import aws
 from app.constants import DEFAULT_PRIORITY, INBOX_NAME, MAX_TASKS_TO_PRIORITISE
-from app.database import db
 from app.exceptions import AIUnavailable
 from app.models import Task
 from app.schemas.ai_schema import AiTaskSchema, PrioritySuggestionSchema
@@ -215,7 +214,6 @@ def generate_daily_brief(
         brief, actions = _read_reply(reply, "markdown", ctx.task_ids)
         return brief, actions, False
     except Exception as err:
-        db.session.rollback()
         logger.warning("Could not generate the daily brief: %s", type(err).__name__)
         return FALLBACK_BRIEF, [], True
 
