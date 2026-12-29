@@ -5,7 +5,12 @@ import { useRunBriefAction } from "../hooks";
 
 const taskPaths = { breakdown: "breakdown", focus: "pomodoro" } as const;
 
-export function BriefActionButton({ action }: { action: BriefAction }) {
+interface BriefActionButtonProps {
+  action: BriefAction;
+  onDone?: (action: BriefAction) => void;
+}
+
+export function BriefActionButton({ action, onDone }: BriefActionButtonProps) {
   const navigate = useNavigate();
   const { run, isPending } = useRunBriefAction();
   const [isDone, setIsDone] = useState(false);
@@ -14,7 +19,10 @@ export function BriefActionButton({ action }: { action: BriefAction }) {
 
   const handleClick = async () => {
     if (action.kind === "snooze" || action.kind === "priority") {
-      setIsDone(await run(action));
+      if (await run(action)) {
+        setIsDone(true);
+        onDone?.(action);
+      }
     } else {
       navigate(`/${taskPaths[action.kind]}/${action.taskIds[0]}`);
     }

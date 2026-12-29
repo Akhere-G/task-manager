@@ -63,7 +63,7 @@ describe("daily brief actions", () => {
     expect(screen.getByText("Focus timer")).toBeInTheDocument();
   });
 
-  it("disables a running action and hides it once done", async () => {
+  it("disables a running action and keeps it gone once done", async () => {
     const held = heldReply(200, { updated: 1, matched: 1 });
     mock.onGet("tasks/1").reply(200, makeTask({ id: 1 }));
     mock.onPost("/tasks/bulk-snooze").reply(held.reply);
@@ -74,6 +74,17 @@ describe("daily brief actions", () => {
     expect(button(snooze)).toBeDisabled();
     held.release();
     await waitFor(() => expect(button(snooze)).not.toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole("button", { name: "close" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Open daily brief" }),
+    );
+
+    expect(screen.getByText("Be kind.")).toBeInTheDocument();
+    expect(button(snooze)).not.toBeInTheDocument();
+    expect(
+      mock.history.get.filter(({ url }) => url === "/ai/daily-brief"),
+    ).toHaveLength(1);
   });
 
   it("keeps an action that failed", async () => {

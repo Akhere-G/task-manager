@@ -72,12 +72,10 @@ describe("natural-language quick add", () => {
 
 describe("daily brief", () => {
   it("renders the generated brief as formatted text", async () => {
-    mock
-      .onGet("/ai/daily-brief")
-      .reply(200, {
-        brief: "## Today\n\nStart with **the report**.",
-        actions: [],
-      });
+    mock.onGet("/ai/daily-brief").reply(200, {
+      brief: "## Today\n\nStart with **the report**.",
+      actions: [],
+    });
     renderWithProviders(<DailyBrief />);
 
     await userEvent.click(
@@ -105,17 +103,18 @@ describe("daily brief", () => {
   });
 
   it("does not render raw HTML from the model", async () => {
-    mock
-      .onGet("/ai/daily-brief")
-      .reply(200, {
-        brief: "Hello <img src=x onerror=alert(1)> there",
-        actions: [],
-      });
+    mock.onGet("/ai/daily-brief").reply(200, {
+      brief: "Hello <img src=x onerror=alert(1)> there",
+      actions: [],
+    });
     const { container } = renderWithProviders(<DailyBrief />);
 
-    await screen.findByRole("button", { name: "Open daily brief" });
+    await userEvent.click(
+      screen.getByRole("button", { name: "Open daily brief" }),
+    );
 
-    expect(container.querySelector("img")).toBeNull();
+    expect(await screen.findByText(/Hello/)).toBeInTheDocument();
+    expect(container.ownerDocument.querySelector("img")).toBeNull();
   });
 
   it("reloads on request", async () => {
@@ -136,16 +135,19 @@ describe("daily brief", () => {
     expect(await screen.findByText("Second")).toBeInTheDocument();
   });
 
-  it("renders nothing when the brief is empty", async () => {
-    mock.onGet("/ai/daily-brief").reply(200, { brief: "", actions: [] });
+  it("asks for the brief only once it is opened", async () => {
+    mock
+      .onGet("/ai/daily-brief")
+      .reply(200, { brief: "Be kind.", actions: [] });
     renderWithProviders(<DailyBrief />);
 
-    await waitFor(() => expect(mock.history.get).toHaveLength(1));
-    await waitFor(() =>
-      expect(
-        screen.queryByRole("button", { name: "Open daily brief" }),
-      ).not.toBeInTheDocument(),
+    expect(mock.history.get).toHaveLength(0);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Open daily brief" }),
     );
+
+    expect(await screen.findByText("Be kind.")).toBeInTheDocument();
+    expect(mock.history.get).toHaveLength(1);
   });
 });
 

@@ -1,7 +1,12 @@
 import type { BriefAction } from "../briefActions";
 import { BriefActionButton } from "./BriefActionButton";
 
-export function BriefActions({ actions }: { actions: BriefAction[] }) {
+interface BriefActionsProps {
+  actions: BriefAction[];
+  onDone?: (action: BriefAction) => void;
+}
+
+export function BriefActions({ actions, onDone }: BriefActionsProps) {
   if (actions.length === 0) return null;
 
   return (
@@ -10,8 +15,8 @@ export function BriefActions({ actions }: { actions: BriefAction[] }) {
       aria-label="Suggested actions"
       className="mt-4 flex flex-wrap gap-2"
     >
-      {actions.map((action, index) => (
-        <BriefActionButton key={index} action={action} />
+      {actions.map((action) => (
+        <BriefActionButton key={action.label} action={action} onDone={onDone} />
       ))}
     </div>
   );

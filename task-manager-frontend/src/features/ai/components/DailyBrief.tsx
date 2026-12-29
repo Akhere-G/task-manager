@@ -2,15 +2,15 @@ import { RefreshCw, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { ResponsiveDialog } from "../../../components/ui";
 import { trackEvent } from "../../../services/analytics";
-import { useGetDailyBrief } from "../hooks";
+import { useGetDailyBrief, useRemoveBriefAction } from "../hooks";
 import { BriefActions } from "./BriefActions";
 import { BriefText } from "./BriefText";
 
 const buttonClass = "btn-ghost flex items-center gap-1.5 text-sm text-brand";
 
 function BriefModal({ onClose }: { onClose: () => void }) {
-  const { data, dataUpdatedAt, isLoading, isError, refetch, isFetching } =
-    useGetDailyBrief();
+  const { data, isLoading, isError, refetch, isFetching } = useGetDailyBrief();
+  const removeAction = useRemoveBriefAction();
 
   return (
     <ResponsiveDialog
@@ -38,7 +38,7 @@ function BriefModal({ onClose }: { onClose: () => void }) {
       {data?.brief && (
         <>
           <BriefText text={data.brief} />
-          <BriefActions key={dataUpdatedAt} actions={data.actions} />
+          <BriefActions actions={data.actions} onDone={removeAction} />
         </>
       )}
     </ResponsiveDialog>
@@ -46,11 +46,7 @@ function BriefModal({ onClose }: { onClose: () => void }) {
 }
 
 export default function DailyBrief() {
-  const { data, isLoading, isError } = useGetDailyBrief();
   const [isOpen, setIsOpen] = useState(false);
-
-  const hasNothingToShow = !isLoading && !isError && !data?.brief;
-  if (hasNothingToShow) return null;
 
   const open = () => {
     setIsOpen(true);
