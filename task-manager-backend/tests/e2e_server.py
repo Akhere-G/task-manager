@@ -80,16 +80,24 @@ def _stub_reply(prompt: str) -> str:
             for n in range(1, 4)
         ]
         return json.dumps(steps)
+    if "the shape of next week" in prompt:
+        slipped = r"^Slipped \(\d+ in total\):\n\[(\d+)\] "
+        return json.dumps(
+            {
+                "summary": "You kept things moving. Reschedule what slipped.",
+                "actions": _stub_snooze_actions(slipped, prompt),
+            }
+        )
     return json.dumps(
         {
             "markdown": "Start with your most important task.",
-            "actions": _stub_brief_actions(prompt),
+            "actions": _stub_snooze_actions(r"^\[(\d+)\] ", prompt),
         }
     )
 
 
-def _stub_brief_actions(prompt: str) -> list[dict[str, object]]:
-    listed = re.search(r"^\[(\d+)\] ", prompt, re.MULTILINE)
+def _stub_snooze_actions(pattern: str, prompt: str) -> list[dict[str, object]]:
+    listed = re.search(pattern, prompt, re.MULTILINE)
     if listed is None:
         return []
     return [
