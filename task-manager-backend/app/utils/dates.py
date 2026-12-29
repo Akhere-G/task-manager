@@ -61,10 +61,6 @@ def is_valid_zone(zone_name: object) -> bool:
     return True
 
 
-def local_today(zone_name: str | None) -> date:
-    return datetime.now(get_zone(zone_name)).date()
-
-
 def local_day_bounds(
     zone_name: str | None, now: datetime | None = None
 ) -> tuple[datetime, datetime]:

@@ -8,13 +8,12 @@ from google import genai
 from google.genai import types
 from groq import Groq
 from marshmallow import ValidationError
-from sqlalchemy.exc import IntegrityError
 
 from app import aws
 from app.constants import DEFAULT_PRIORITY, INBOX_NAME, MAX_TASKS_TO_PRIORITISE
 from app.database import db
 from app.exceptions import AIUnavailable
-from app.models import DailyBrief, Task
+from app.models import Task
 from app.schemas.ai_schema import AiTaskSchema, PrioritySuggestionSchema
 from app.services.brief_actions import (
     BRIEF_ACTION_KINDS,
@@ -27,7 +26,7 @@ from app.services.brief_context import BriefContext, build_brief_context
 from app.services.project_service import project_paths
 from app.services.task_listing import get_all_tasks
 from app.services.task_query import TaskQuery
-from app.utils.dates import as_aware_utc, local_today
+from app.utils.dates import as_aware_utc
 
 logger = logging.getLogger(__name__)
 
@@ -112,33 +111,6 @@ def _extract_json(raw: str | None) -> Any:
         if text.lower().startswith("json"):
             text = text[4:].strip()
     return json.loads(text)
-
-
-def _find_brief(user_id: int, day: date) -> DailyBrief | None:
-    return db.session.scalar(
-        db.select(DailyBrief).where(
-            DailyBrief.user_id == user_id, DailyBrief.generated_date == day
-        )
-    )
-
-
-def _store_brief(user_id: int, day: date, text: str) -> str:
-    """Save the brief; if a parallel request saved one first, return that instead."""
-    db.session.add(DailyBrief(user_id=user_id, brief_text=text, generated_date=day))
-    try:
-        db.session.commit()
-    except IntegrityError:
-        db.session.rollback()
-        return (
-            db.session.execute(
-                db.select(DailyBrief).where(
-                    DailyBrief.user_id == user_id, DailyBrief.generated_date == day
-                )
-            )
-            .scalar_one()
-            .brief_text
-        )
-    return text
 
 
 def _local_time(value: datetime | None, zone: tzinfo) -> str:
@@ -228,14 +200,10 @@ def generate_daily_brief(
     user_id: int, timezone_name: str | None
 ) -> tuple[str, list[dict[str, Any]], bool]:
     try:
-        day = local_today(timezone_name)
-        if existing := _find_brief(user_id, day):
-            return existing.brief_text, [], False
-
         ctx = build_brief_context(user_id, timezone_name)
         reply = get_generated_text(_brief_prompt(ctx))
         brief, actions = _read_brief(reply, ctx.task_ids)
-        return _store_brief(user_id, day, brief), actions, False
+        return brief, actions, False
     except Exception as err:
         db.session.rollback()
         logger.warning("Could not generate the daily brief: %s", type(err).__name__)
