@@ -14,6 +14,7 @@ E2E_API_PORT (5001).
 
 import json
 import os
+import re
 import sys
 
 from sqlalchemy.engine import make_url
@@ -80,8 +81,25 @@ def _stub_reply(prompt: str) -> str:
         ]
         return json.dumps(steps)
     return json.dumps(
-        {"markdown": "Start with your most important task.", "actions": []}
+        {
+            "markdown": "Start with your most important task.",
+            "actions": _stub_brief_actions(prompt),
+        }
     )
+
+
+def _stub_brief_actions(prompt: str) -> list[dict[str, object]]:
+    listed = re.search(r"^\[(\d+)\] ", prompt, re.MULTILINE)
+    if listed is None:
+        return []
+    return [
+        {
+            "kind": "snooze",
+            "label": "Move it to tomorrow",
+            "taskIds": [int(listed[1])],
+            "preset": "tomorrow",
+        }
+    ]
 
 
 if __name__ == "__main__":
