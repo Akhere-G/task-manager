@@ -103,3 +103,10 @@ export function parseQuickAdd(
     repeat: repeat.value,
   };
 }
+
+export const hasParsedParts = (result: QuickAddResult) =>
+  result.startAt !== null ||
+  result.priority !== DEFAULT_PRIORITY ||
+  result.projectId !== null ||
+  result.labelNames.length > 0 ||
+  result.repeat !== null;

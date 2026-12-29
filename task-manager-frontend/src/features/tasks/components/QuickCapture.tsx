@@ -1,28 +1,43 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
+import useProjects from "../../projects/hooks/useProjects";
 import useCreateTask from "../hooks/useCreateTask";
-import { DEFAULT_PRIORITY } from "../types";
+import { hasParsedParts, parseQuickAdd } from "../quickAdd/parseQuickAdd";
+import { getBrowserTimeZone } from "../recurrence";
 import { trackEvent } from "../../../services/analytics";
+import { QuickAddPreview } from "./QuickAddPreview";
 
 export default function QuickCapture() {
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
   const { mutateAsync: createTask, isPending } = useCreateTask();
+  const { data: projects = [] } = useProjects();
+  const trimmed = title.trim();
+  const result = parseQuickAdd(trimmed, new Date(), projects);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const trimmed = title.trim();
     if (!trimmed) return;
+    const { repeat } = result;
     try {
       await createTask({
-        title: trimmed,
+        title: result.title || trimmed,
         description: null,
-        projectId: null,
-        priority: DEFAULT_PRIORITY,
-        startAt: null,
-        endAt: null,
+        projectId: result.projectId,
+        priority: result.priority,
+        labelNames: result.labelNames,
+        startAt: result.startAt?.toISOString() ?? null,
+        endAt: result.endAt?.toISOString() ?? null,
+        ...(repeat && {
+          ...repeat,
+          isRepeating: true,
+          repeatTimezone: getBrowserTimeZone(),
+        }),
       });
-      trackEvent("task_created", { source: "quick_capture" });
+      trackEvent("task_created", {
+        source: "quick_capture",
+        parsed: hasParsedParts(result),
+      });
       setTitle("");
       setError("");
     } catch {
@@ -44,12 +59,13 @@ export default function QuickCapture() {
         <button
           type="submit"
           className="btn-primary flex items-center gap-1"
-          disabled={isPending || !title.trim()}
+          disabled={isPending || !trimmed}
         >
           <Plus size={18} />
           Capture
         </button>
       </div>
+      <QuickAddPreview result={result} />
       {error && (
         <p role="alert" className="text-failure">
           {error}
