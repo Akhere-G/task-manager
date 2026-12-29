@@ -68,6 +68,7 @@ describe("QuickCapture", () => {
       repeatBy: "weekly",
       repeatInterval: 1,
       repeatDays: [0, 3],
+      repeatTimezone: expect.any(String),
     });
   });
 
@@ -107,13 +108,17 @@ describe("QuickCapture", () => {
   });
 
   it("keeps the text and says so when the server fails", async () => {
-    mock.onPost("/tasks").reply(500);
+    mock.onPost("/tasks").reply(400, {
+      errors: { labelNames: "A task can have at most 10 labels." },
+    });
     renderWithProviders(<QuickCapture />);
 
     await userEvent.type(screen.getByLabelText("Quick capture"), "Call mum");
     await userEvent.click(screen.getByRole("button", { name: "Capture" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Could not add");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "A task can have at most 10 labels.",
+    );
     expect(screen.getByLabelText("Quick capture")).toHaveValue("Call mum");
   });
 });

@@ -5,6 +5,7 @@ import useCreateTask from "../hooks/useCreateTask";
 import { hasParsedParts, parseQuickAdd } from "../quickAdd/parseQuickAdd";
 import { getBrowserTimeZone } from "../recurrence";
 import { trackEvent } from "../../../services/analytics";
+import { getApiErrorMessage } from "../../../utils/errors";
 import { QuickAddPreview } from "./QuickAddPreview";
 
 export default function QuickCapture() {
@@ -40,8 +41,8 @@ export default function QuickCapture() {
       });
       setTitle("");
       setError("");
-    } catch {
-      setError("Could not add the task. Try again.");
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Could not add the task. Try again."));
     }
   }
 

@@ -33,6 +33,10 @@ describe("getApiErrorMessage", () => {
     expect(getApiErrorMessage(err, "Could not save.")).toBe(
       "Name is required.",
     );
+    const nested = { errors: { labelNames: [{}, { general: "Too long." }] } };
+    expect(getApiErrorMessage(axiosError(400, {}, nested), "Nope")).toBe(
+      "Too long.",
+    );
   });
 
   it("falls back to the error message, then to the fallback", () => {

@@ -12,9 +12,20 @@ export function getRateLimitMessage(err: unknown): string | null {
   return `Too many attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
 }
 
+function findMessage(value: unknown): string | null {
+  if (typeof value === "string") return value;
+  if (typeof value !== "object" || value === null) return null;
+
+  for (const nested of Object.values(value)) {
+    const message = findMessage(nested);
+    if (message) return message;
+  }
+  return null;
+}
+
 export function getApiErrorMessage(err: unknown, fallback: string): string {
   if (!axios.isAxiosError(err)) return fallback;
   const errors = err.response?.data?.errors;
-  if (errors) return String(Object.values(errors)[0]);
+  if (errors) return findMessage(errors) ?? fallback;
   return err.response?.data?.error ?? fallback;
 }
