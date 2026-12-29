@@ -62,6 +62,12 @@ function findStart(
   return upcoming ? onDay(upcoming) : null;
 }
 
+const tidyTitle = (text: string) =>
+  text
+    .replace(/\s+/g, " ")
+    .replace(/ ([,.;!?]+)(?!\S)/g, "$1")
+    .replace(/^[ ,;]+|[ ,;]+$/g, "");
+
 export function parseQuickAdd(
   text: string,
   now: Date,
@@ -88,7 +94,7 @@ export function parseQuickAdd(
   const startAt = findStart(date.value, time.value, repeat.value, now);
 
   return {
-    title: project.rest.replace(/\s+/g, " ").trim(),
+    title: tidyTitle(project.rest),
     priority: priority.value ?? DEFAULT_PRIORITY,
     projectId: project.value?.id ?? null,
     labelNames: labels.labelNames,

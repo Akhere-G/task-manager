@@ -115,6 +115,68 @@ const cases: Case[] = [
       endAt: at(11, 30, 10, 30),
     },
   },
+  {
+    name: "keeps everyday words that abbreviate weekdays",
+    input: "buy sun cream",
+    expected: {
+      title: "buy sun cream",
+      startAt: null,
+    },
+  },
+  {
+    name: "reads the date after an everyday word",
+    input: "buy sun cream tomorrow",
+    expected: {
+      title: "buy sun cream",
+      startAt: at(11, 30, 9),
+    },
+  },
+  {
+    name: "leaves no space before stranded punctuation",
+    input: "call mum tomorrow.",
+    expected: {
+      title: "call mum.",
+    },
+  },
+  {
+    name: "drops a trailing separator",
+    input: "call mum, tomorrow",
+    expected: {
+      title: "call mum",
+    },
+  },
+  {
+    name: "parses a daily repeat",
+    input: "stretch daily",
+    expected: {
+      title: "stretch",
+      repeat: { repeatBy: "daily", repeatInterval: 1, repeatDays: null },
+    },
+  },
+  {
+    name: "parses a yearly repeat",
+    input: "renew passport yearly",
+    expected: {
+      title: "renew passport",
+      repeat: { repeatBy: "yearly", repeatInterval: 1, repeatDays: null },
+    },
+  },
+  {
+    name: "parses an every week repeat",
+    input: "review every week",
+    expected: {
+      title: "review",
+      repeat: { repeatBy: "weekly", repeatInterval: 1, repeatDays: null },
+    },
+  },
+  {
+    name: "parses a listed weekday repeat",
+    input: "run every tue, thu & sat",
+    expected: {
+      title: "run",
+      repeat: { repeatBy: "weekly", repeatInterval: 1, repeatDays: [1, 3, 5] },
+    },
+  },
 ];
 
 describe("parseQuickAdd", () => {

@@ -9,6 +9,9 @@ export interface TimeOfDay {
 export const WEEKDAY_SOURCE =
   "mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?";
 
+const FULL_WEEKDAY_SOURCE =
+  "monday|tuesday|wednesday|thursday|friday|saturday|sunday";
+
 const WEEKDAY_PREFIXES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 const MONDAY_FIRST_DAYS: Day[] = [1, 2, 3, 4, 5, 6, 0];
@@ -34,7 +37,7 @@ const MONTH_SOURCE =
 const DURATION = tokenPattern("for\\s+(?:(\\d+)h(?:(\\d{1,2})m?)?|(\\d+)m)");
 
 const DATE = tokenPattern(
-  `(today|tomorrow)|(${WEEKDAY_SOURCE})|(\\d{1,2})/(\\d{1,2})|(\\d{1,2})\\s+(${MONTH_SOURCE})`,
+  `(today|tomorrow)|(${FULL_WEEKDAY_SOURCE})|(\\d{1,2})/(\\d{1,2})|(\\d{1,2})\\s+(${MONTH_SOURCE})`,
 );
 
 const TIME = tokenPattern(
@@ -73,8 +76,8 @@ export function takeDate(text: string, now: Date): Extraction<Date> {
         return addDays(startOfDay(now), offset);
       }
       if (weekday) {
-        const day = MONDAY_FIRST_DAYS[weekdayIndex(weekday)];
-        return nextDay(startOfDay(now), day);
+        const weekdayNumber = MONDAY_FIRST_DAYS[weekdayIndex(weekday)];
+        return nextDay(startOfDay(now), weekdayNumber);
       }
       if (monthName) {
         const prefix = monthName.slice(0, 3).toLowerCase();
