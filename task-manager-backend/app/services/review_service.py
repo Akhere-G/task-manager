@@ -1,6 +1,10 @@
 from datetime import date, datetime, timedelta, tzinfo
 from typing import Any
 
+from sqlalchemy import Row, select
+
+from app.constants import MAX_BULK_FILTER_TASKS
+from app.database import db
 from app.models import Task
 from app.services.task_listing import get_all_tasks, task_minutes
 from app.services.task_query import TaskQuery
@@ -11,6 +15,7 @@ from app.utils.dates import (
     local_day_bounds,
     utc_now,
 )
+from app.utils.task_utils import build_task_clauses
 
 REVIEW_DAYS = 7
 STALE_INBOX_DAYS = 14
@@ -29,6 +34,16 @@ def _upcoming_by_day(
         {"date": day, "count": len(minutes), "totalMinutes": sum(minutes)}
         for day, minutes in minutes_by_day.items()
     ]
+
+
+def _undo_fields(user_id: int, query: TaskQuery) -> list[Row]:
+    stmt = (
+        select(Task.id, Task.start_at, Task.end_at, Task.repeat_days)
+        .where(*build_task_clauses(user_id, query))
+        .order_by(Task.end_at, Task.id)
+        .limit(MAX_BULK_FILTER_TASKS)
+    )
+    return list(db.session.execute(stmt))
 
 
 def weekly_review(
@@ -53,16 +68,14 @@ def weekly_review(
             limit=MAX_REVIEW_TASKS,
         ),
     )
-    slipped = get_all_tasks(
-        user_id,
-        TaskQuery(
-            group="overdue",
-            zone=timezone_name,
-            now=today_start,
-            sort_by="end_at",
-            limit=MAX_REVIEW_TASKS,
-        ),
+    slipped_query = TaskQuery(
+        group="overdue",
+        zone=timezone_name,
+        now=today_start,
+        sort_by="end_at",
+        limit=MAX_REVIEW_TASKS,
     )
+    slipped = get_all_tasks(user_id, slipped_query)
     upcoming = get_all_tasks(
         user_id,
         TaskQuery(
@@ -89,6 +102,7 @@ def weekly_review(
         "completedTotal": completed["total_tasks"],
         "slipped": slipped["tasks"],
         "slippedTotal": slipped["total_tasks"],
+        "slippedAll": _undo_fields(user_id, slipped_query),
         "upcoming": upcoming["tasks"][:MAX_REVIEW_TASKS],
         "upcomingTotal": upcoming["total_tasks"],
         "upcomingByDay": _upcoming_by_day(upcoming["tasks"], local_now.date(), zone),

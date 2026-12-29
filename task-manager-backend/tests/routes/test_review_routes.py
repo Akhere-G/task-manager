@@ -107,11 +107,13 @@ def test_trashed_and_other_users_tasks_are_never_listed(
     assert listed_ids(get_review(session)) == {name: [] for name in SECTIONS}
 
 
-def test_upcoming_days_follow_the_zone_and_count_past_the_cap(
+def test_upcoming_days_and_slipped_tasks_count_past_the_cap(
     app: Flask, session: FlaskClient, owner_id: int
 ) -> None:
     due(app, owner_id, "2026-07-14 13:00:00")
     due(app, owner_id, "2026-07-14 14:00:00")
+    older = due(app, owner_id, "2026-07-12 09:00:00")
+    newer = due(app, owner_id, "2026-07-13 09:00:00")
 
     with mock.patch.object(review_service, "MAX_REVIEW_TASKS", 1):
         review = get_review(session, "Pacific/Auckland")
@@ -121,3 +123,11 @@ def test_upcoming_days_follow_the_zone_and_count_past_the_cap(
     assert days[0] == {"date": "2026-07-14", "count": 0, "totalMinutes": 0}
     assert days[1] == {"date": "2026-07-15", "count": 2, "totalMinutes": 120}
     assert (len(review["upcoming"]), review["upcomingTotal"]) == (1, 2)
+    assert [task["id"] for task in review["slipped"]] == [older]
+    assert [task["id"] for task in review["slippedAll"]] == [older, newer]
+    assert review["slippedAll"][0] == {
+        "id": older,
+        "startAt": "2026-07-12T08:00:00Z",
+        "endAt": "2026-07-12T09:00:00Z",
+        "repeatDays": None,
+    }
