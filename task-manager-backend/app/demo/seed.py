@@ -18,7 +18,6 @@ from app.constants import DEFAULT_PRIORITY, BuiltinStatus
 from app.database import SessionLocal, engine
 from app.demo import DEMO_USER_EMAIL
 from app.models import (
-    DailyBrief,
     Label,
     Notification,
     NotificationSubscription,
@@ -37,7 +36,6 @@ WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 CLEARED_MODELS = (
     Notification,
     NotificationSubscription,
-    DailyBrief,
     Label,
     PasswordReset,
     Task,
@@ -273,13 +271,6 @@ def reset_demo_account(now: datetime | None = None) -> int:
             session.add_all(history)
             count += 1 + len(history)
 
-        session.add(
-            DailyBrief(
-                user_id=user.id,
-                brief_text=fixture["daily_brief"]["markdown"],
-                generated_date=date.today(),
-            )
-        )
         session.commit()
 
     return count

@@ -109,8 +109,5 @@
       "start": "W-1 wed 19:00", "mins": 60, "done": "W-1 wed 20:05",
       "repeat": { "by": "weekly", "until": "W-1 wed" },
       "history": { "n": [1, 2, 3, 4, 5], "done_after_min": 62, "jitter_min": 6, "series_created": "D-50 20:00" } }
-  ],
-  "daily_brief": {
-    "markdown": "### Vibe check\nYou're in good shape, Alex. Yesterday's retro and your first AWS practice exam are both done, and the morning run streak is holding.\n\n### The main event\n**Finish onboarding flow PR** at 09:30 is today's priority, closely followed by the **Q4 roadmap review with Sam** at 14:00.\n\n### Overdue\nA few older items are lingering. Start with **Refactor notification service tests**: it's the freshest and it unblocks the release.\n\n### Workload\nToday is a little heavier than your usual rhythm, so protect the morning for deep work and keep the evening gentle with the **AWS RDS module** before the pub quiz. Onwards!"
-  }
+  ]
 }

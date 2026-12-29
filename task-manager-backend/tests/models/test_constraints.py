@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
@@ -8,7 +8,6 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from app.database import db
 from app.models import (
     ApiToken,
-    DailyBrief,
     Label,
     Notification,
     NotificationSubscription,
@@ -70,7 +69,6 @@ def test_deleting_a_user_deletes_everything_they_own(user_id: int) -> None:
             RefreshToken(user_id=user_id, token_hash="a" * 64, expires_at=expires_at),
             PasswordReset(user_id=user_id, token_hash="b" * 64, expires_at=expires_at),
             Notification(user_id=user_id, title="Reminder", message="Soon"),
-            DailyBrief(user_id=user_id, brief_text="Plan", generated_date=date.today()),
         ]
     )
     db.session.commit()
@@ -88,7 +86,6 @@ def test_deleting_a_user_deletes_everything_they_own(user_id: int) -> None:
         PasswordReset,
         Notification,
         NotificationSubscription,
-        DailyBrief,
     )
     for model in owned:
         assert count(model) == 0, model.__name__
