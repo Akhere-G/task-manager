@@ -25,6 +25,7 @@ from app.routes.label_routes import label_bp
 from app.routes.mail_routes import mail_bp
 from app.routes.notifications import notification_bp
 from app.routes.project_routes import project_bp
+from app.routes.review_routes import review_bp
 from app.routes.stats_routes import stats_bp
 from app.routes.task_routes import task_bp
 
@@ -120,6 +121,7 @@ def create_app() -> Flask:
         app.register_blueprint(task_bp)
         app.register_blueprint(auth_bp)
         app.register_blueprint(stats_bp)
+        app.register_blueprint(review_bp)
         app.register_blueprint(ai_bp)
         app.register_blueprint(mail_bp)
         app.register_blueprint(notification_bp)

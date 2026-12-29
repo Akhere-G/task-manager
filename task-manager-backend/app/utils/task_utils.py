@@ -127,6 +127,12 @@ def _completed_range_clause(
     return Task.completed_at.between(completed_start, completed_end)
 
 
+def _created_before_clause(created_before: datetime | None) -> Clause | None:
+    if not created_before:
+        return None
+    return Task.created_at < created_before
+
+
 def _duration_clause(duration: str | None) -> Clause | None:
     if duration == "short_tasks":
         return DURATION_MINUTES <= SHORT_TASK_MINUTES
@@ -167,6 +173,7 @@ def build_task_clauses(user_id: int, query: "TaskQuery") -> list[Clause]:
         _completion_clause(query.is_completed),
         _date_range_clause(query.start_date, query.end_date),
         _completed_range_clause(query.completed_start, query.completed_end),
+        _created_before_clause(query.created_before),
         _duration_clause(query.duration),
         view_clause(query.view),
         group_clause(query.group, query.zone, query.now),

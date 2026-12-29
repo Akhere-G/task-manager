@@ -19,6 +19,7 @@ class TaskQuery:
     end_date: str | datetime | None = None
     completed_start: datetime | None = None
     completed_end: datetime | None = None
+    created_before: datetime | None = None
     sort_by: str | None = None
     order: str | None = None
     limit: int | None = None
