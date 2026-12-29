@@ -24,9 +24,10 @@ from app.services.brief_actions import (
 )
 from app.services.brief_context import BriefContext, build_brief_context
 from app.services.project_service import project_paths
+from app.services.review_service import weekly_review
 from app.services.task_listing import get_all_tasks
 from app.services.task_query import TaskQuery
-from app.utils.dates import as_aware_utc
+from app.utils.dates import as_aware_utc, get_zone
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +42,7 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 BEDROCK_MODEL = os.getenv("BEDROCK_CHAT_MODEL_ID", "eu.amazon.nova-micro-v1:0")
 MAX_BRIEF_WORDS = 150
+MAX_WEEKLY_SUMMARY_WORDS = 200
 SYSTEM_PROMPT = (
     "You are an encouraging, positive and grounded productivity coach "
     "who uses British English."
@@ -119,18 +121,33 @@ def _local_time(value: datetime | None, zone: tzinfo) -> str:
     return as_aware_utc(value).astimezone(zone).strftime("%a %d %b %H:%M")
 
 
-def _brief_task_line(task: Task, ctx: BriefContext) -> str:
-    project = ctx.paths.get(task.project_id, INBOX_NAME)
-    start = _local_time(task.start_at, ctx.now.tzinfo)
-    end = _local_time(task.end_at, ctx.now.tzinfo)
+def _task_line(task: Task, paths: dict[int, str], zone: tzinfo) -> str:
+    project = paths.get(task.project_id, INBOX_NAME)
+    start = _local_time(task.start_at, zone)
+    end = _local_time(task.end_at, zone)
     details = f"{task.title} (P{task.priority}, {project}, {start} - {end})"
     if isinstance(task.id, int):
         return f"[{task.id}] {details}"
     return f"- {details} (upcoming repeat, not actionable)"
 
 
-def _brief_task_list(tasks: list[Task], ctx: BriefContext) -> str:
-    return "\n".join(_brief_task_line(task, ctx) for task in tasks) or "None."
+def _task_list(tasks: list[Task], paths: dict[int, str], zone: tzinfo) -> str:
+    return "\n".join(_task_line(task, paths, zone) for task in tasks) or "None."
+
+
+def _action_instructions() -> str:
+    return f"""\
+- actions: a list of at most {MAX_BRIEF_ACTIONS} suggested actions, or [].
+Each action has:
+- kind: one of {", ".join(BRIEF_ACTION_KINDS)}
+- label: short button text
+- taskIds: 1 to {MAX_BRIEF_ACTION_TASKS} of the numbers in square brackets above,
+  only for tasks that are not completed
+The kinds are:
+- snooze: move tasks later. Also give preset: {" or ".join(BRIEF_SNOOZE_PRESETS)}.
+- priority: change priority. Also give priority: 1 (urgent) to 4 (none).
+- breakdown: split one large task into steps. Exactly one id.
+- focus: start a focus timer on one task. Exactly one id."""
 
 
 def _brief_prompt(ctx: BriefContext) -> str:
@@ -145,14 +162,15 @@ def _brief_prompt(ctx: BriefContext) -> str:
         f"- {v['project']}: {v['pending']} pending, {v['overdue']} overdue"
         for v in ctx.stats["projectVolume"]
     )
+    zone = ctx.now.tzinfo
     sections = [
-        f"Overdue:\n{_brief_task_list(ctx.overdue, ctx)}",
+        f"Overdue:\n{_task_list(ctx.overdue, ctx.paths, zone)}",
         f"Still open today ({minutes_today}m scheduled):\n"
-        f"{_brief_task_list(ctx.today, ctx)}",
-        f"Completed today:\n{_brief_task_list(ctx.completed_today, ctx)}",
+        f"{_task_list(ctx.today, ctx.paths, zone)}",
+        f"Completed today:\n{_task_list(ctx.completed_today, ctx.paths, zone)}",
     ]
     if ctx.is_evening:
-        sections.append(f"Tomorrow:\n{_brief_task_list(ctx.tomorrow, ctx)}")
+        sections.append(f"Tomorrow:\n{_task_list(ctx.tomorrow, ctx.paths, zone)}")
         focus = "today's wins, what slipped, and the plan for tomorrow"
     else:
         focus = (
@@ -174,26 +192,18 @@ Cover {focus}.
 Return ONLY a JSON object with these keys:
 - markdown: the brief, under {MAX_BRIEF_WORDS} words, British English, Markdown format.
 Never mention task ids in it.
-- actions: a list of at most {MAX_BRIEF_ACTIONS} suggested actions, or [].
-Each action has:
-- kind: one of {", ".join(BRIEF_ACTION_KINDS)}
-- label: short button text
-- taskIds: 1 to {MAX_BRIEF_ACTION_TASKS} of the numbers in square brackets above,
-  only for tasks that are not completed
-The kinds are:
-- snooze: move tasks later. Also give preset: {" or ".join(BRIEF_SNOOZE_PRESETS)}.
-- priority: change priority. Also give priority: 1 (urgent) to 4 (none).
-- breakdown: split one large task into steps. Exactly one id.
-- focus: start a focus timer on one task. Exactly one id.
+{_action_instructions()}
 """
 
 
-def _read_brief(reply: str, allowed_ids: set[int]) -> tuple[str, list[dict[str, Any]]]:
-    brief = _extract_json(reply)
-    match brief:
-        case {"markdown": str(markdown)} if markdown.strip():
-            return markdown, valid_brief_actions(brief.get("actions"), allowed_ids)
-    raise ValueError("Expected a brief with markdown")
+def _read_reply(
+    reply: str, text_key: str, allowed_ids: set[int]
+) -> tuple[str, list[dict[str, Any]]]:
+    content = _extract_json(reply)
+    text = content.get(text_key) if isinstance(content, dict) else None
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError(f"Expected a reply with {text_key}")
+    return text, valid_brief_actions(content.get("actions"), allowed_ids)
 
 
 def generate_daily_brief(
@@ -202,12 +212,62 @@ def generate_daily_brief(
     try:
         ctx = build_brief_context(user_id, timezone_name)
         reply = get_generated_text(_brief_prompt(ctx))
-        brief, actions = _read_brief(reply, ctx.task_ids)
+        brief, actions = _read_reply(reply, "markdown", ctx.task_ids)
         return brief, actions, False
     except Exception as err:
         db.session.rollback()
         logger.warning("Could not generate the daily brief: %s", type(err).__name__)
         return FALLBACK_BRIEF, [], True
+
+
+def _weekly_prompt(review: dict[str, Any], paths: dict[int, str], zone: tzinfo) -> str:
+    headings = {
+        "completed": "Completed in the last 7 days",
+        "slipped": "Slipped",
+        "upcoming": "Next 7 days",
+        "staleInbox": "Stale in the Inbox",
+    }
+    listing = "\n\n".join(
+        f"{heading} ({review[f'{name}Total']} in total):\n"
+        f"{_task_list(review[name], paths, zone)}"
+        for name, heading in headings.items()
+    )
+    workload = "\n".join(
+        f"- {day['date']:%a %d %b}: {day['count']} tasks, {day['totalMinutes']}m"
+        for day in review["upcomingByDay"]
+    )
+
+    return f"""
+{listing}
+
+Scheduled per day:
+{workload}
+
+Cover what went well, what slipped and why it might have, what to drop,
+and the shape of next week.
+Return ONLY a JSON object with these keys:
+- summary: the review, under {MAX_WEEKLY_SUMMARY_WORDS} words, British English,
+Markdown format. Never mention task ids in it.
+{_action_instructions()}
+"""
+
+
+def summarise_week(
+    user_id: int, timezone_name: str | None
+) -> tuple[str, list[dict[str, Any]]]:
+    review = weekly_review(user_id, timezone_name)
+    prompt = _weekly_prompt(review, project_paths(user_id), get_zone(timezone_name))
+    listed = [
+        *review["completed"],
+        *review["slipped"],
+        *review["upcoming"],
+        *review["staleInbox"],
+    ]
+    reply = get_generated_text(prompt)
+    try:
+        return _read_reply(reply, "summary", {task.id for task in listed})
+    except ValueError as err:
+        raise AIUnavailable("Could not summarise the week.") from err
 
 
 def _project_choices(paths: dict[int, str]) -> str:

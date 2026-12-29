@@ -10,6 +10,7 @@ from app.services.ai_service import (
     generate_daily_brief,
     parse_task_with_ai,
     suggest_priorities,
+    summarise_week,
 )
 from app.utils.auth import authenticated_user_id
 from app.utils.http import get_json_body
@@ -65,3 +66,12 @@ def decompose_task_route() -> ResponseReturnValue:
 @limiter.limit(ai_daily_limit, key_func=user_key, scope="ai-daily")
 def suggest_priorities_route() -> ResponseReturnValue:
     return jsonify({"suggestions": suggest_priorities(authenticated_user_id())})
+
+
+@ai_bp.route("/api/ai/weekly-review", methods=["POST"])
+@jwt_required()
+@limiter.limit("10 per hour")
+@limiter.limit(ai_daily_limit, key_func=user_key, scope="ai-daily")
+def weekly_review_summary_route() -> ResponseReturnValue:
+    summary, actions = summarise_week(authenticated_user_id(), request.args.get("zone"))
+    return jsonify({"summary": summary, "actions": actions})
