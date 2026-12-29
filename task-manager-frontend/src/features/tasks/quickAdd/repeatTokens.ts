@@ -13,7 +13,7 @@ const SEPARATOR_SOURCE = "\\s*[,&]\\s*|\\s+and\\s+";
 const LAST_WORD_SOURCE = "(?=[\\s,.;!?]*$)";
 
 const frequencySource = (word: string, unit: string) =>
-  `(${word}${LAST_WORD_SOURCE}|every\\s+${unit})`;
+  `(${word}${LAST_WORD_SOURCE}|every\\s+(?:1\\s+)?${unit})`;
 
 const REPEAT = tokenPattern(
   [

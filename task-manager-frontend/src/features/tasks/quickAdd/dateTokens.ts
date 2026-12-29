@@ -34,14 +34,14 @@ const MONTH_PREFIXES = [
 const MONTH_SOURCE =
   "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
 
-const DURATION = tokenPattern("for\\s+(?:(\\d+)h(?:(\\d{1,2})m?)?|(\\d+)m)");
+const DURATION = tokenPattern("for\\s+(?:(\\d+)h(?:(\\d{1,2})m?|\\s+(\\d{1,2})m)?|(\\d+)m)");
 
 const DATE = tokenPattern(
   `(today|tomorrow)|(${FULL_WEEKDAY_SOURCE})|(\\d{1,2})/(\\d{1,2})|(\\d{1,2})\\s+(${MONTH_SOURCE})`,
 );
 
 const TIME = tokenPattern(
-  "(1[0-2]|0?[1-9])(?::([0-5]\\d))?(am|pm)|([01]?\\d|2[0-3]):([0-5]\\d)",
+  "(1[0-2]|0?[1-9])(?::([0-5]\\d))?\\s*(am|pm)|([01]?\\d|2[0-3]):([0-5]\\d)",
 );
 
 export function weekdayIndex(word: string): number {
@@ -61,8 +61,8 @@ export function takeDuration(text: string): Extraction<number> {
   return takeToken(
     text,
     DURATION,
-    ([, hours = "0", extra = "0", minutes = "0"]) =>
-      Number(hours) * 60 + Number(extra) + Number(minutes),
+    ([, hours = "0", joined, spaced, minutes = "0"]) =>
+      Number(hours) * 60 + Number(joined ?? spaced ?? minutes),
   );
 }
 

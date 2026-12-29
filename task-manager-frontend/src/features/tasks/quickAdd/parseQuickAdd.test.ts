@@ -192,6 +192,24 @@ const cases: Case[] = [
     input: "Practice piano for 30m",
     expected: { title: "Practice piano for 30m", startAt: null, repeat: null },
   },
+  {
+    name: "reads a spaced duration",
+    input: "revise tomorrow for 1h 30m",
+    expected: { title: "revise", endAt: at(11, 30, 10, 30) },
+  },
+  {
+    name: "reads an explicit interval of one",
+    input: "backup every 1 day",
+    expected: {
+      title: "backup",
+      repeat: { repeatBy: "daily", repeatInterval: 1, repeatDays: null },
+    },
+  },
+  {
+    name: "reads a spaced meridiem",
+    input: "call mum 5 pm",
+    expected: { title: "call mum", startAt: at(11, 29, 17) },
+  },
 ];
 
 describe("parseQuickAdd", () => {
