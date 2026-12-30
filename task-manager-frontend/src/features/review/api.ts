@@ -1,7 +1,9 @@
 import apiClient from "../../services/api";
 import type { BriefAction } from "../ai/briefActions";
+import type { GetTaskResult } from "../tasks/api";
 import { getZoneName } from "../tasks/recurrence";
-import type { Task } from "../tasks/types";
+
+export type ReviewSectionName = "completed" | "slipped" | "upcoming" | "stale";
 
 export interface ReviewDay {
   date: string;
@@ -9,33 +11,31 @@ export interface ReviewDay {
   totalMinutes: number;
 }
 
-export type SlippedTask = Pick<Task, "id" | "startAt" | "endAt" | "repeatDays">;
-
-export interface WeeklyReview {
-  completed: Task[];
-  completedTotal: number;
-  slipped: Task[];
-  slippedTotal: number;
-  slippedAll: SlippedTask[];
-  upcoming: Task[];
-  upcomingTotal: number;
-  upcomingByDay: ReviewDay[];
-  staleInbox: Task[];
-  staleInboxTotal: number;
-}
-
 export interface WeekSummaryResult {
   summary: string;
   actions: BriefAction[];
 }
 
+export const REVIEW_PAGE_SIZE = 10;
+
 const zoneParams = () => ({ zone: getZoneName() });
 
 export const reviewService = {
-  getWeeklyReview: async (): Promise<WeeklyReview> => {
-    const response = await apiClient.get<WeeklyReview>("/review/weekly", {
-      params: zoneParams(),
-    });
+  getSection: async (
+    section: ReviewSectionName,
+    page: number,
+  ): Promise<GetTaskResult> => {
+    const response = await apiClient.get<GetTaskResult>(
+      `/review/weekly/${section}`,
+      { params: { ...zoneParams(), page, limit: REVIEW_PAGE_SIZE } },
+    );
+    return response.data;
+  },
+  getUpcomingDays: async (): Promise<ReviewDay[]> => {
+    const response = await apiClient.get<ReviewDay[]>(
+      "/review/weekly/upcoming-days",
+      { params: zoneParams() },
+    );
     return response.data;
   },
   summariseWeek: async (): Promise<WeekSummaryResult> => {
