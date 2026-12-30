@@ -533,21 +533,12 @@ class ReviewDaySchema(CamelSchema):
     totalMinutes = fields.Integer()
 
 
-class SlippedTaskSchema(CamelSchema):
-    id = fields.Integer()
-    start_at = UtcDateTime()
-    end_at = UtcDateTime()
-    repeat_days = fields.Raw()
+class ReviewSectionQuerySchema(Schema):
+    class Meta:
+        unknown = EXCLUDE
 
-
-class WeeklyReviewSchema(CamelSchema):
-    completed = fields.Nested(TaskSchema, many=True)
-    completedTotal = fields.Integer()
-    slipped = fields.Nested(TaskSchema, many=True)
-    slippedTotal = fields.Integer()
-    slippedAll = fields.Nested(SlippedTaskSchema, many=True)
-    upcoming = fields.Nested(TaskSchema, many=True)
-    upcomingTotal = fields.Integer()
-    upcomingByDay = fields.Nested(ReviewDaySchema, many=True)
-    staleInbox = fields.Nested(TaskSchema, many=True)
-    staleInboxTotal = fields.Integer()
+    zone = fields.String(validate=_validate_query_zone)
+    page = fields.Integer(load_default=1, validate=validate.Range(min=1))
+    limit = fields.Integer(
+        load_default=MAX_PAGE_SIZE, validate=validate.Range(min=1, max=MAX_PAGE_SIZE)
+    )

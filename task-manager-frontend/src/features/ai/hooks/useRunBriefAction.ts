@@ -5,20 +5,40 @@ import { taskService } from "../../tasks/api";
 import { refreshTasksAndStats } from "../../tasks/hooks/refreshTasksAndStats";
 import { useUndoSnapshot } from "../../tasks/hooks/useUndoSnapshot";
 import { getZoneName } from "../../tasks/recurrence";
+import type { SnoozeChoice } from "../../tasks/snoozeChoices";
 import { snapshotTasks } from "../../tasks/undoSnapshot";
 import type { BriefAction } from "../briefActions";
 
-type RunnableAction = Extract<BriefAction, { kind: "snooze" | "priority" }>;
+export type RunnableAction = Extract<
+  BriefAction,
+  { kind: "snooze" | "priority" }
+>;
 
-const applyAction = (action: RunnableAction) => {
+export interface SnoozeOverride {
+  preset: SnoozeChoice;
+  day?: string;
+}
+
+interface RunRequest {
+  action: RunnableAction;
+  snooze?: SnoozeOverride;
+}
+
+const applyAction = ({ action, snooze }: RunRequest) => {
   const target = { ids: action.taskIds };
   return action.kind === "snooze"
     ? taskService.bulkSnooze(target, {
-        preset: action.preset,
+        preset: snooze?.preset ?? action.preset,
+        day: snooze?.day,
         zoneName: getZoneName(),
       })
     : taskService.bulkPriority(target, action.priority);
 };
+
+const doneMessage = ({ action, snooze }: RunRequest) =>
+  snooze
+    ? `${action.taskIds.length === 1 ? "Task" : "Tasks"} snoozed`
+    : `${action.label} done`;
 
 export function useRunBriefAction() {
   const queryClient = useQueryClient();
@@ -27,13 +47,14 @@ export function useRunBriefAction() {
   const undo = useUndoSnapshot("Could not undo the action");
 
   const { mutateAsync, isPending } = useMutation({
-    mutationFn: async (action: RunnableAction) => {
+    mutationFn: async (request: RunRequest) => {
+      const { action } = request;
       const tasks = await Promise.all(action.taskIds.map(taskService.getById));
-      await applyAction(action);
+      await applyAction(request);
       return snapshotTasks(action.kind, tasks);
     },
-    onSuccess: (snapshots, action) => {
-      showMessage(`${action.label} done`, {
+    onSuccess: (snapshots, request) => {
+      showMessage(doneMessage(request), {
         label: "Undo",
         onClick: () => undo(snapshots),
       });
@@ -44,8 +65,11 @@ export function useRunBriefAction() {
     onSettled: refresh,
   });
 
-  const run = (action: RunnableAction): Promise<boolean> =>
-    mutateAsync(action).then(
+  const run = (
+    action: RunnableAction,
+    snooze?: SnoozeOverride,
+  ): Promise<boolean> =>
+    mutateAsync({ action, snooze }).then(
       () => true,
       () => false,
     );

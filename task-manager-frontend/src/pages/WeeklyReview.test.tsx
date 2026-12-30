@@ -1,6 +1,9 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { format } from "date-fns";
 import { describe, expect, it } from "vitest";
+import type { ReviewSectionName } from "../features/review/api";
+import type { Task } from "../features/tasks/types";
 import { heldReply, mockApi } from "../test/api";
 import { makeTask, renderWithProviders } from "../test/render";
 import WeeklyReview from "./WeeklyReview";
@@ -9,23 +12,19 @@ const mock = mockApi();
 
 const done = makeTask({ id: 1, title: "Shipped", isCompleted: true });
 const late = makeTask({ id: 2, title: "Late report" });
-const later = makeTask({
+const lateWeekly = makeTask({
   id: 3,
   title: "Late weekly",
   isRepeating: true,
   repeatBy: "weekly",
   repeatDays: [0],
 });
-const undoFields = (id: number) => ({
-  id,
-  startAt: "2026-03-02T09:00:00Z",
-  endAt: "2026-03-02T10:00:00Z",
-  repeatDays: id === 3 ? [0] : null,
+const next = makeTask({
+  id: 4,
+  title: "Plan offsite",
+  startAt: "2026-03-11T09:00:00Z",
+  endAt: "2026-03-11T10:30:00Z",
 });
-const slippedAll = Array.from({ length: 102 }, (_, index) =>
-  undoFields(index === 0 ? 2 : index === 1 ? 3 : index + 100),
-);
-const next = makeTask({ id: 4, title: "Plan offsite" });
 const old = makeTask({ id: 5, title: "Old idea", startAt: null, endAt: null });
 const older = makeTask({
   id: 6,
@@ -34,80 +33,79 @@ const older = makeTask({
   endAt: null,
 });
 
-const review = {
-  success: true,
-  completed: [done],
-  completedTotal: 1,
-  slipped: [late, later],
-  slippedTotal: 102,
-  slippedAll,
-  upcoming: [next],
-  upcomingTotal: 1,
-  upcomingByDay: [
-    { date: "2026-03-11", count: 1, totalMinutes: 90 },
-    { date: "2026-03-12", count: 0, totalMinutes: 0 },
-  ],
-  staleInbox: [old, older],
-  staleInboxTotal: 60,
+type Sections = Record<ReviewSectionName, { tasks: Task[]; total: number }>;
+
+const review: Sections = {
+  completed: { tasks: [done], total: 1 },
+  slipped: { tasks: [late, lateWeekly], total: 2 },
+  upcoming: { tasks: [next], total: 1 },
+  stale: { tasks: [old, older], total: 60 },
 };
 
-const empty = {
-  success: true,
-  completed: [],
-  completedTotal: 0,
-  slipped: [],
-  slippedTotal: 0,
-  slippedAll: [],
-  upcoming: [],
-  upcomingTotal: 0,
-  upcomingByDay: [],
-  staleInbox: [],
-  staleInboxTotal: 0,
+const nothing: Sections = {
+  completed: { tasks: [], total: 0 },
+  slipped: { tasks: [], total: 0 },
+  upcoming: { tasks: [], total: 0 },
+  stale: { tasks: [], total: 0 },
 };
 
-async function setup(body: object = review) {
+async function setup(sections: Sections = review) {
   mock.onGet("/projects").reply(200, { projects: [] });
   mock.onGet("/labels").reply(200, { labels: [] });
-  mock.onGet("/review/weekly").reply(200, body);
+  mock
+    .onGet("/review/weekly/upcoming-days")
+    .reply(200, [{ date: "2026-03-11", count: 1, totalMinutes: 90 }]);
+  for (const [name, { tasks, total }] of Object.entries(sections)) {
+    mock.onGet(`/review/weekly/${name}`).reply(200, {
+      tasks,
+      totalTasks: total,
+      totalMinutes: 0,
+      totalPages: total > tasks.length ? 2 : 1,
+      currentPage: 1,
+    });
+  }
   renderWithProviders(<WeeklyReview />);
-  await screen.findByRole("region", { name: "Slipped" });
+  await screen.findByText(
+    sections.slipped.total ? "Late report" : "Nothing slipped",
+  );
 }
 
 const section = (name: string) => within(screen.getByRole("region", { name }));
 
-const sent = (requests: { url?: string; data?: string }[]) =>
-  requests.map(({ url, data }) => [url, data && JSON.parse(data)]);
+const dialog = () => within(screen.getByRole("dialog"));
+
+const posted = (url: string) =>
+  mock.history.post
+    .filter((request) => request.url === url)
+    .map(({ data }) => JSON.parse(data));
 
 describe("Weekly review page", () => {
-  it("shows the four sections with their tasks and counts", async () => {
+  it("lists each section a page at a time, with upcoming tasks by day", async () => {
     await setup();
 
-    const expected = [
-      ["Completed in the last 7 days", "1", "Shipped"],
-      ["Slipped", "102", "Late report"],
-      ["Next 7 days", "1", "Plan offsite"],
-      ["Stale in the Inbox", "60", "Old idea"],
-    ];
-    for (const [name, total, title] of expected) {
-      expect(
-        section(name).getByRole("heading", { level: 2 }),
-      ).toHaveTextContent(`${name}${total}`);
+    for (const [name, title] of [
+      ["Completed in the last 7 days", "Shipped"],
+      ["Slipped", "Late report"],
+      ["Next 7 days", "Plan offsite"],
+      ["Stale in the Inbox", "Old idea"],
+    ]) {
       expect(section(name).getByText(title)).toBeInTheDocument();
     }
     expect(
-      section("Next 7 days").getByText("Wed 11 Mar · 1 task · 1h 30m"),
-    ).toBeInTheDocument();
-    expect(section("Next 7 days").queryByText(/Thu 12 Mar/)).toBeNull();
+      screen.getByRole("region", { name: "Wednesday 11 March" }),
+    ).toHaveTextContent("1 task · 1h 30m");
     expect(
-      section("Stale in the Inbox").getByText("Showing 2 of 60"),
+      section("Stale in the Inbox").getByText(
+        "Showing 2 of 60 in Stale in the Inbox",
+      ),
     ).toBeInTheDocument();
     expect(
-      mock.history.get.find(({ url }) => url === "/review/weekly"),
-    ).toMatchObject({ params: { zone: expect.any(String) } });
+      mock.history.get.find(({ url }) => url === "/review/weekly/stale"),
+    ).toMatchObject({ params: { zone: expect.any(String), page: 1 } });
   });
 
-  it("says so in one line when a section has nothing", async () => {
-    await setup(empty);
+  it("says so in one line when a section has nothing, with no actions", async () => {
+    await setup(nothing);
 
     for (const line of [
       "Nothing completed",
@@ -117,40 +115,62 @@ describe("Weekly review page", () => {
     ]) {
       expect(screen.getByText(line)).toBeInTheDocument();
     }
-    expect(
-      screen.queryByRole("button", { name: "Move all to next week" }),
-    ).toBeNull();
-    expect(screen.queryByRole("button", { name: "Delete all" })).toBeNull();
+    for (const action of ["Reschedule", "Schedule", "Delete all"]) {
+      expect(screen.queryByRole("button", { name: action })).toBeNull();
+    }
   });
 
-  it("moves every slipped task to next week and undoes it", async () => {
-    const held = heldReply(200, { updated: 100, matched: 100 });
-    mock.onPost("/tasks/bulk-snooze").replyOnce(held.reply);
-    mock.onPost("/tasks/bulk-snooze").reply(200, { updated: 2, matched: 2 });
+  it("reschedules the chosen slipped tasks and undoes it", async () => {
+    const held = heldReply(200, { updated: 1, matched: 1 });
+    mock.onPost("/tasks/bulk-snooze").reply(held.reply);
     mock.onPatch(/\/tasks\/\d/).reply(200, {});
     await setup();
 
-    const button = screen.getByRole("button", {
-      name: "Move all to next week",
-    });
-    await userEvent.click(button);
-    expect(button).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Reschedule" }));
+    await userEvent.click(
+      dialog().getByRole("checkbox", { name: "Include Late weekly" }),
+    );
+    await userEvent.click(dialog().getByRole("button", { name: "Next week" }));
+    const confirm = dialog().getByRole("button", { name: "Reschedule" });
+    await userEvent.click(confirm);
+    expect(confirm).toBeDisabled();
     held.release();
     await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
-    await waitFor(() => expect(mock.history.patch).toHaveLength(102));
 
-    const snoozes = mock.history.post.map(({ data }) => JSON.parse(data));
-    expect(snoozes.map(({ ids }) => ids.length)).toEqual([100, 2]);
-    expect(snoozes.flatMap(({ ids }) => ids)).toEqual(
-      slippedAll.map(({ id }) => id),
-    );
-    expect(snoozes.every(({ preset }) => preset === "next_week")).toBe(true);
-    expect(sent(mock.history.patch)).toEqual(
-      slippedAll.map(({ id, ...fields }) => [`/tasks/${id}`, fields]),
-    );
+    expect(posted("/tasks/bulk-snooze")).toEqual([
+      expect.objectContaining({ ids: [2], preset: "next_week" }),
+    ]);
+    await waitFor(() => expect(mock.history.patch).toHaveLength(1));
+    expect(mock.history.patch[0].url).toBe("/tasks/2");
   });
 
-  it("deletes the stale tasks and restores each on undo", async () => {
+  it("schedules stale tasks for today and undoes it back to undated", async () => {
+    mock.onPost("/tasks/bulk-schedule").reply(200, { updated: 2, matched: 2 });
+    mock.onPatch(/\/tasks\/\d/).reply(200, {});
+    await setup();
+
+    await userEvent.click(screen.getByRole("button", { name: "Schedule" }));
+    await userEvent.click(dialog().getByRole("button", { name: "Today" }));
+    await userEvent.click(
+      dialog().getByRole("button", { name: "Schedule 2 tasks" }),
+    );
+    expect(await screen.findByText("Tasks scheduled")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+
+    expect(posted("/tasks/bulk-schedule")).toEqual([
+      expect.objectContaining({
+        ids: [5, 6],
+        preset: "date",
+        day: format(new Date(), "yyyy-MM-dd"),
+      }),
+    ]);
+    await waitFor(() => expect(mock.history.patch).toHaveLength(2));
+    for (const { data } of mock.history.patch) {
+      expect(JSON.parse(data)).toEqual({ startAt: null, endAt: null });
+    }
+  });
+
+  it("deletes the loaded stale tasks and restores each on undo", async () => {
     mock.onPost("/tasks/bulk-delete").reply(200, { updated: 2, matched: 2 });
     mock.onPost(/\/tasks\/\d\/restore/).reply(200, {});
     await setup();
@@ -158,16 +178,16 @@ describe("Weekly review page", () => {
     await userEvent.click(screen.getByRole("button", { name: "Delete 2" }));
     await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
 
-    await waitFor(() => expect(mock.history.post).toHaveLength(3));
-    expect(JSON.parse(mock.history.post[0].data)).toEqual({ ids: [5, 6] });
-    expect(mock.history.post.slice(1).map(({ url }) => url)).toEqual([
-      "/tasks/5/restore",
-      "/tasks/6/restore",
-    ]);
+    expect(posted("/tasks/bulk-delete")).toEqual([{ ids: [5, 6] }]);
+    await waitFor(() =>
+      expect(
+        mock.history.post.filter(({ url }) => url?.endsWith("/restore")),
+      ).toHaveLength(2),
+    );
   });
 
-  it("offers to delete all when every stale task is listed", async () => {
-    await setup({ ...review, staleInboxTotal: 2 });
+  it("offers to delete all when every stale task is loaded", async () => {
+    await setup({ ...review, stale: { tasks: [old, older], total: 2 } });
 
     expect(
       screen.getByRole("button", { name: "Delete all" }),
@@ -186,24 +206,48 @@ describe("Weekly review page", () => {
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
   });
 
-  it("summarises the week only when asked, with its actions", async () => {
+  it("confirms a summary action with its tasks and chosen snooze", async () => {
     const held = heldReply(200, {
       summary: "A steady week.",
-      actions: [{ kind: "focus", label: "Focus on report", taskIds: [2] }],
+      actions: [
+        {
+          kind: "snooze",
+          label: "Push the report",
+          taskIds: [2],
+          preset: "tomorrow",
+        },
+      ],
     });
     mock.onPost("/ai/weekly-review").reply(held.reply);
+    mock.onGet("tasks/2").reply(200, late);
+    mock.onPost("/tasks/bulk-snooze").reply(200, { updated: 1, matched: 1 });
     await setup();
     expect(mock.history.post).toHaveLength(0);
 
-    const button = screen.getByRole("button", { name: "Summarise my week" });
-    await userEvent.click(button);
-    expect(button).toBeDisabled();
+    const summarise = screen.getByRole("button", { name: "Summarise my week" });
+    await userEvent.click(summarise);
+    expect(summarise).toBeDisabled();
     held.release();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Push the report" }),
+    );
 
-    expect(await screen.findByText("A steady week.")).toBeInTheDocument();
+    expect(await dialog().findByText("Late report")).toBeInTheDocument();
+    expect(dialog().getByRole("button", { name: "Tomorrow" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await userEvent.click(
+      dialog().getByRole("button", { name: "This weekend" }),
+    );
+    await userEvent.click(dialog().getByRole("button", { name: "Snooze" }));
+
+    expect(await screen.findByText("Task snoozed")).toBeInTheDocument();
+    expect(posted("/tasks/bulk-snooze")).toEqual([
+      expect.objectContaining({ ids: [2], preset: "weekend" }),
+    ]);
     expect(
-      screen.getByRole("button", { name: "Focus on report" }),
-    ).toBeInTheDocument();
-    expect(mock.history.post[0].params).toEqual({ zone: expect.any(String) });
+      screen.queryByRole("button", { name: "Push the report" }),
+    ).toBeNull();
   });
 });

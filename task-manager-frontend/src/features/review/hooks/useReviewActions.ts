@@ -1,4 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
+
 import { useToast } from "../../../context/ToastContext";
 import { trackEvent } from "../../../services/analytics";
 import { getApiErrorMessage } from "../../../utils/errors";
@@ -6,16 +8,31 @@ import { taskService } from "../../tasks/api";
 import { refreshTasksAndStats } from "../../tasks/hooks/refreshTasksAndStats";
 import useBulkTaskActions from "../../tasks/hooks/useBulkTaskActions";
 import { useUndoSnapshot } from "../../tasks/hooks/useUndoSnapshot";
+import type { SnoozeChoice } from "../../tasks/snoozeChoices";
 import type { Task } from "../../tasks/types";
 import { snapshotTasks } from "../../tasks/undoSnapshot";
-import type { SlippedTask } from "../api";
+
+export type ScheduleChoice = "today" | "tomorrow" | "next_week";
 
 const MAX_BULK_IDS = 100;
 
+const idBatches = (tasks: Task[]) => {
+  const batches: number[][] = [];
+  for (let start = 0; start < tasks.length; start += MAX_BULK_IDS) {
+    batches.push(
+      tasks.slice(start, start + MAX_BULK_IDS).map((task) => task.id),
+    );
+  }
+  return batches;
+};
+
+const tasksMessage = (count: number, done: string) =>
+  `${count === 1 ? "Task" : "Tasks"} ${done}`;
+
 export function useReviewActions() {
   const { showError, showMessage } = useToast();
-  const { snooze, remove } = useBulkTaskActions();
-  const undoMove = useUndoSnapshot("Could not undo the move");
+  const { snooze, schedule: scheduleTasks, remove } = useBulkTaskActions();
+  const undoMove = useUndoSnapshot("Could not undo the change");
   const queryClient = useQueryClient();
   const { mutate: restoreAll } = useMutation({
     mutationFn: (ids: number[]) => Promise.all(ids.map(taskService.restore)),
@@ -26,24 +43,51 @@ export function useReviewActions() {
     onSettled: () => refreshTasksAndStats(queryClient),
   });
 
-  const moveToNextWeek = async (tasks: SlippedTask[]) => {
+  const moveTasks = async (
+    tasks: Task[],
+    run: (ids: number[]) => Promise<unknown>,
+    verb: string,
+    done: string,
+  ) => {
     const snapshots = snapshotTasks("snooze", tasks);
-    const ids = tasks.map((task) => task.id);
     try {
-      for (let start = 0; start < ids.length; start += MAX_BULK_IDS) {
-        await snooze.mutateAsync({
-          target: { ids: ids.slice(start, start + MAX_BULK_IDS) },
-          preset: "next_week",
-        });
+      for (const ids of idBatches(tasks)) {
+        await run(ids);
       }
-      showMessage("Moved to next week", {
+      showMessage(tasksMessage(tasks.length, done), {
         label: "Undo",
         onClick: () => undoMove(snapshots),
       });
     } catch (error) {
-      showError(getApiErrorMessage(error, "Could not move the tasks"));
+      showError(getApiErrorMessage(error, `Could not ${verb} the tasks`));
     }
   };
+
+  const reschedule = (tasks: Task[], preset: SnoozeChoice, day: string) =>
+    moveTasks(
+      tasks,
+      (ids) =>
+        snooze.mutateAsync({ target: { ids }, preset, day: day || undefined }),
+      "reschedule",
+      "rescheduled",
+    );
+
+  const schedule = (tasks: Task[], choice: ScheduleChoice) =>
+    moveTasks(
+      tasks,
+      (ids) =>
+        scheduleTasks.mutateAsync(
+          choice === "today"
+            ? {
+                target: { ids },
+                preset: "date",
+                day: format(new Date(), "yyyy-MM-dd"),
+              }
+            : { target: { ids }, preset: choice },
+        ),
+      "schedule",
+      "scheduled",
+    );
 
   const deleteAll = async (tasks: Task[]) => {
     const ids = tasks.map((task) => task.id);
@@ -58,5 +102,10 @@ export function useReviewActions() {
     }
   };
 
-  return { moveToNextWeek, deleteAll };
+  return {
+    reschedule,
+    schedule,
+    deleteAll,
+    isPending: snooze.isPending || scheduleTasks.isPending || remove.isPending,
+  };
 }
