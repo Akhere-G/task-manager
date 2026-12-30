@@ -32,6 +32,7 @@ from app.services.bulk_task_service import (
     complete_tasks,
     delete_tasks,
     move_tasks_to_status,
+    schedule_tasks,
     set_priority,
     snooze_tasks,
 )
@@ -129,6 +130,12 @@ def complete_task_list() -> ResponseReturnValue:
 @jwt_required()
 def snooze_task_list() -> ResponseReturnValue:
     return _run_bulk(BulkSnoozeSchema(), snooze_tasks)
+
+
+@task_bp.route("/api/tasks/bulk-schedule", methods=["POST"])
+@jwt_required()
+def schedule_task_list() -> ResponseReturnValue:
+    return _run_bulk(BulkSnoozeSchema(), schedule_tasks)
 
 
 @task_bp.route("/api/tasks/bulk-delete", methods=["POST"])

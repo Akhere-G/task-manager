@@ -8,7 +8,7 @@ from app.database import db
 from app.exceptions import AppError
 from app.models import Task
 from app.services.board_service import apply_move_to_status
-from app.services.snooze_service import apply_snooze
+from app.services.snooze_service import apply_snooze, move_to_day
 from app.services.task_service import apply_task_trash, apply_task_update
 from app.utils.task_utils import live_tasks_of
 
@@ -58,6 +58,14 @@ def snooze_tasks(user_id: int, task_ids: list[int], data: dict[str, Any]) -> int
         user_id,
         _dated_task_ids(user_id, task_ids),
         lambda user, task_id: apply_snooze(user, task_id, data),
+    )
+
+
+def schedule_tasks(user_id: int, task_ids: list[int], data: dict[str, Any]) -> int:
+    return _apply_each(
+        user_id,
+        task_ids,
+        lambda user, task_id: move_to_day(user, task_id, data),
     )
 
 
