@@ -68,6 +68,30 @@ def test_tasks_are_snoozed_in_bulk_and_undated_ones_are_skipped(
     assert moved["startAt"].startswith("2031-05-06")
 
 
+def test_undated_tasks_are_scheduled_in_bulk_without_counting_a_snooze(
+    session: FlaskClient,
+) -> None:
+    undated = session.post("/api/tasks", json={"title": "Undated"}).get_json()["id"]
+
+    response = session.post(
+        "/api/tasks/bulk-schedule",
+        json={
+            "ids": [undated],
+            "preset": "date",
+            "day": "2031-05-06",
+            "zoneName": "UTC",
+        },
+    )
+
+    assert response.get_json() == {"updated": 1, "matched": 1}
+    scheduled = session.get(f"/api/tasks/{undated}").get_json()
+    assert (scheduled["startAt"], scheduled["endAt"]) == (
+        "2031-05-06T09:00:00Z",
+        "2031-05-06T09:30:00Z",
+    )
+    assert scheduled["snoozeCount"] == 0
+
+
 def test_tasks_are_deleted_to_the_trash_in_bulk(
     session: FlaskClient, task_payload: TaskPayload
 ) -> None:
