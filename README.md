@@ -114,6 +114,12 @@ cd task-manager-backend && python -m pytest
 cd task-manager-frontend && npm test && npm run test:e2e
 ```
 
+Git hooks check staged files for secrets, lint and format, block database dumps and check commit messages. Set them up once per clone:
+
+```bash
+brew install lefthook gitleaks && lefthook install
+```
+
 ## Known limitations
 
 * Cross-site request protection relies on SameSite cookies rather than CSRF tokens.
