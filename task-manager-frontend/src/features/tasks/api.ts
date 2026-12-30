@@ -108,6 +108,8 @@ export const taskService = {
   bulkDelete: (target: BulkTarget) => postBulk("delete", target),
   bulkSnooze: (target: BulkTarget, snooze: BulkSnoozeInput) =>
     postBulk("snooze", target, snooze),
+  bulkSchedule: (target: BulkTarget, schedule: BulkSnoozeInput) =>
+    postBulk("schedule", target, schedule),
   bulkPriority: (target: BulkTarget, priority: Priority) =>
     postBulk("priority", target, { priority }),
   bulkMove: (target: BulkTarget, status: string) =>

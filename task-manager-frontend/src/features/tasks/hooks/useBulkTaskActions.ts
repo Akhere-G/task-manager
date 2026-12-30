@@ -45,6 +45,13 @@ export default function useBulkTaskActions() {
       zoneName: getZoneName(),
     }),
   );
+  const schedule = useBulkMutation(({ target, preset, day }: SnoozeRequest) =>
+    taskService.bulkSchedule(target, {
+      preset,
+      day,
+      zoneName: getZoneName(),
+    }),
+  );
   const setPriority = useBulkMutation(({ target, priority }: PriorityRequest) =>
     taskService.bulkPriority(target, priority),
   );
@@ -52,5 +59,5 @@ export default function useBulkTaskActions() {
     taskService.bulkMove(target, status),
   );
 
-  return { complete, remove, snooze, setPriority, move };
+  return { complete, remove, snooze, schedule, setPriority, move };
 }

@@ -1,18 +1,13 @@
 import { useState } from "react";
 
 import { menuItemClass } from "../../../components/ui/menuStyles";
+import { SNOOZE_DAY_CHOICES } from "../snoozeChoices";
 import type { SnoozePreset } from "../types";
 
 interface SnoozeOptionsProps {
   hasNextOccurrence: boolean;
   onChoose: (preset: SnoozePreset, day?: string) => void;
 }
-
-const DAY_PRESETS = [
-  { preset: "tomorrow", label: "Tomorrow" },
-  { preset: "weekend", label: "This weekend" },
-  { preset: "next_week", label: "Next week" },
-] as const;
 
 export default function SnoozeOptions({
   hasNextOccurrence,
@@ -22,15 +17,15 @@ export default function SnoozeOptions({
 
   return (
     <>
-      {DAY_PRESETS.map(({ preset, label }) => (
+      {SNOOZE_DAY_CHOICES.map(({ value, name }) => (
         <button
-          key={preset}
+          key={value}
           type="button"
           role="menuitem"
           className={menuItemClass}
-          onClick={() => onChoose(preset)}
+          onClick={() => onChoose(value)}
         >
-          {label}
+          {name}
         </button>
       ))}
       <div className="flex flex-col gap-1 px-3 text-sm">
