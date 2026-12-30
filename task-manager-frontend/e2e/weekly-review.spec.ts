@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 
 const MONDAY = 1;
 
-test("moving slipped tasks to next week can be undone", async ({
+test("rescheduling slipped tasks to next week can be undone", async ({
   page,
   signedIn,
 }) => {
@@ -21,9 +21,12 @@ test("moving slipped tasks to next week can be undone", async ({
     .filter({ hasText: "File the expenses" });
   await expect(slippedTask).toBeVisible();
 
-  await slipped.getByRole("button", { name: "Move all to next week" }).click();
+  await slipped.getByRole("button", { name: "Reschedule" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Next week" }).click();
+  await dialog.getByRole("button", { name: "Reschedule" }).click();
 
-  await expect(page.getByText("Moved to next week")).toBeVisible();
+  await expect(page.getByText("Task rescheduled")).toBeVisible();
   await expect(slippedTask).toHaveCount(0);
   const movedStart = new Date((await storedStart()) ?? "");
   expect(movedStart.getUTCDay()).toBe(MONDAY);
