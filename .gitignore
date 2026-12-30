@@ -16,7 +16,5 @@ static/
 *.log
 
 .DS_Store
-# Audit specs are kept locally, not in git
-docs/*
 settings.json
 .env*
