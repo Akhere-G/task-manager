@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { taskService } from "../api";
-import { getBrowserTimeZone } from "../recurrence";
+import { getZoneName } from "../recurrence";
 import type { SnoozePreset, Task } from "../types";
 import { useToast } from "../../../context/ToastContext";
 import { getApiErrorMessage } from "../../../utils/errors";
@@ -27,7 +27,7 @@ export default function useSnoozeTask(props?: { onSnooze?: () => void }) {
       taskService.snooze(id, {
         preset,
         day,
-        zoneName: getBrowserTimeZone() ?? "UTC",
+        zoneName: getZoneName(),
         ...(task.isGhost && task.startAt
           ? { isGhost: true, previousStartAt: toFormattedUTCDate(task.startAt) }
           : {}),

@@ -14,6 +14,7 @@ E2E_API_PORT (5001).
 
 import json
 import os
+import re
 import sys
 
 from sqlalchemy.engine import make_url
@@ -79,7 +80,34 @@ def _stub_reply(prompt: str) -> str:
             for n in range(1, 4)
         ]
         return json.dumps(steps)
-    return "Start with your most important task."
+    if "the shape of next week" in prompt:
+        slipped = r"^Slipped \(\d+ in total\):\n\[(\d+)\] "
+        return json.dumps(
+            {
+                "summary": "You kept things moving. Reschedule what slipped.",
+                "actions": _stub_snooze_actions(slipped, prompt),
+            }
+        )
+    return json.dumps(
+        {
+            "markdown": "Start with your most important task.",
+            "actions": _stub_snooze_actions(r"^\[(\d+)\] ", prompt),
+        }
+    )
+
+
+def _stub_snooze_actions(pattern: str, prompt: str) -> list[dict[str, object]]:
+    listed = re.search(pattern, prompt, re.MULTILINE)
+    if listed is None:
+        return []
+    return [
+        {
+            "kind": "snooze",
+            "label": "Move it to tomorrow",
+            "taskIds": [int(listed[1])],
+            "preset": "tomorrow",
+        }
+    ]
 
 
 if __name__ == "__main__":

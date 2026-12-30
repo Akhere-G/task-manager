@@ -11,3 +11,4 @@ export { default as Trash } from "./Trash";
 export { default as RequestPasswordReset } from "./RequestPasswordReset";
 export { default as ResetPassword } from "./ResetPassword";
 export { default as TasksPage } from "./TasksPage";
+export { default as WeeklyReview } from "./WeeklyReview";

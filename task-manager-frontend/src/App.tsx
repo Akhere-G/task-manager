@@ -23,6 +23,7 @@ const Register = lazy(() => import("./pages/Register"));
 const Demo = lazy(() => import("./pages/Demo"));
 const Pomodoro = lazy(() => import("./pages/Pomodoro"));
 const Stats = lazy(() => import("./pages/Stats"));
+const WeeklyReview = lazy(() => import("./pages/WeeklyReview"));
 const TasksPage = lazy(() => import("./pages/TasksPage"));
 const Contact = lazy(() => import("./pages/Contact"));
 const AddTask = lazy(() => import("./pages/AddTask"));
@@ -76,6 +77,14 @@ function App() {
                 element={
                   <ProtectedRoute redirect={!isAuthenticated}>
                     <Stats />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/review"
+                element={
+                  <ProtectedRoute redirect={!isAuthenticated}>
+                    <WeeklyReview />
                   </ProtectedRoute>
                 }
               />

@@ -1,10 +1,13 @@
 import apiClient from "../../services/api";
+import { getZoneName } from "../tasks/recurrence";
 import type { CreateTaskInput, Priority, Subtask } from "../tasks/types";
+import type { BriefAction } from "./briefActions";
 
 export type ExistingSubtask = Pick<Subtask, "title" | "description">;
 
 export interface DailyBrief {
   brief: string;
+  actions: BriefAction[];
 }
 
 export interface DecomposeTaskResult {
@@ -22,7 +25,7 @@ export interface PrioritySuggestion {
 export const aiService = {
   getDailyBrief: async (): Promise<DailyBrief> => {
     const response = await apiClient.get("/ai/daily-brief", {
-      params: { tz: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      params: { tz: getZoneName() },
     });
     return response.data;
   },

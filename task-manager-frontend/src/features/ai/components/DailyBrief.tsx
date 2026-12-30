@@ -1,20 +1,16 @@
 import { RefreshCw, Sparkles } from "lucide-react";
 import { useState } from "react";
-import ReactMarkdown from "react-markdown";
 import { ResponsiveDialog } from "../../../components/ui";
 import { trackEvent } from "../../../services/analytics";
-import { useGetDailyBrief } from "../hooks";
+import { useGetDailyBrief, useRemoveBriefAction } from "../hooks";
+import { BriefActions } from "./BriefActions";
+import { BriefText } from "./BriefText";
 
 const buttonClass = "btn-ghost flex items-center gap-1.5 text-sm text-brand";
 
 function BriefModal({ onClose }: { onClose: () => void }) {
-  const {
-    data: brief,
-    isLoading,
-    isError,
-    refetch,
-    isFetching,
-  } = useGetDailyBrief();
+  const { data, isLoading, isError, refetch, isFetching } = useGetDailyBrief();
+  const removeAction = useRemoveBriefAction();
 
   return (
     <ResponsiveDialog
@@ -39,25 +35,18 @@ function BriefModal({ onClose }: { onClose: () => void }) {
     >
       {isLoading && <p className="text-text-sub">Writing your brief...</p>}
       {isError && <p className="text-failure">Error loading brief...</p>}
-      {brief && (
-        <div className="daily-brief">
-          <ReactMarkdown
-            allowedElements={["h1", "h2", "h3", "h4", "p", "strong"]}
-          >
-            {brief}
-          </ReactMarkdown>
-        </div>
+      {data?.brief && (
+        <>
+          <BriefText text={data.brief} />
+          <BriefActions actions={data.actions} onDone={removeAction} />
+        </>
       )}
     </ResponsiveDialog>
   );
 }
 
 export default function DailyBrief() {
-  const { data: brief, isLoading, isError } = useGetDailyBrief();
   const [isOpen, setIsOpen] = useState(false);
-
-  const hasNothingToShow = !isLoading && !isError && !brief;
-  if (hasNothingToShow) return null;
 
   const open = () => {
     setIsOpen(true);

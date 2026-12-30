@@ -1,4 +1,3 @@
-from app.models.ai import DailyBrief
 from app.models.api_tokens import ApiToken, TokenScope
 from app.models.enquiries import Enquiry
 from app.models.labels import Label, TaskLabel
@@ -15,7 +14,6 @@ __all__ = [
     "RefreshToken",
     "ApiToken",
     "TokenScope",
-    "DailyBrief",
     "Enquiry",
     "Label",
     "TaskLabel",

@@ -52,7 +52,8 @@ Screenshots are from the demo account's sample data.
 * **Reminders:** Add several reminders per task: 30 minutes or 1 hour before, at the start of the day, or at a set time. Push notifications are sent by the reminder runner (see below).
 * **Trash:** Deleted tasks are kept for 30 days and can be restored.
 * **Priority Suggestions (AI):** From the matrix, ask the AI to review your open tasks and propose priority changes with a short reason each. Select the ones you want and accept them together, or dismiss the rest.
-* **Your Daily Brief (AI Coach):** Start your day with an AI coach that reviews pending and overdue tasks to suggest the best plan of action for a productive morning.
+* **Your Daily Brief (AI Coach):** An AI coach reviews your overdue and pending tasks and suggests a plan; from 6pm it looks back at today and plans tomorrow. Its suggested actions (snooze, change priority, break down, start a focus timer) run in one click, and snoozes and priority changes can be undone.
+* **Weekly Review:** One page for what you completed in the last 7 days, what slipped, what is coming in the next 7 days and what has gone stale in the Inbox. Move every slipped task to next week or clear out stale ones, with undo, and ask the AI to summarise your week.
 * **Break It Down (AI Subtasks):** The built-in AI splits a large task into a clear checklist of smaller steps, saved as real subtasks.
 * **Quick-Add Tools:** Add tasks instantly by typing naturally with our AI assistant, or upload a CSV file to import many at once. Download a simple or advanced CSV template with examples of dated, dateless and repeating tasks. The time zone is taken from your browser, and you can export your tasks as CSV from Settings.
 * **Pomodoro Timer:** Boost focus using timed work intervals. When a session finishes you can mark the task complete straight away.
@@ -128,7 +129,7 @@ Reminders are sent by `python -m app.run_reminders` (run from `task-manager-back
 
 ### AI features and data
 
-The Daily Brief, AI quick-add, task breakdown and priority suggestions send task titles, descriptions and project names to the configured AI providers (Google Gemini, with Groq, then Amazon Bedrock, as fallbacks). Nothing is sent unless you use those features.
+The Daily Brief, the weekly review summary, AI quick-add, task breakdown and priority suggestions send task titles, descriptions and project names to the configured AI providers (Google Gemini, with Groq, then Amazon Bedrock, as fallbacks). Nothing is sent unless you use those features.
 
 ### Connect Claude (MCP)
 

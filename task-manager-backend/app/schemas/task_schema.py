@@ -525,3 +525,29 @@ class TaskPageSchema(CamelSchema):
     total_minutes = fields.Integer()
     total_pages = fields.Integer()
     current_page = fields.Integer()
+
+
+class ReviewDaySchema(CamelSchema):
+    date = fields.Date()
+    count = fields.Integer()
+    totalMinutes = fields.Integer()
+
+
+class SlippedTaskSchema(CamelSchema):
+    id = fields.Integer()
+    start_at = UtcDateTime()
+    end_at = UtcDateTime()
+    repeat_days = fields.Raw()
+
+
+class WeeklyReviewSchema(CamelSchema):
+    completed = fields.Nested(TaskSchema, many=True)
+    completedTotal = fields.Integer()
+    slipped = fields.Nested(TaskSchema, many=True)
+    slippedTotal = fields.Integer()
+    slippedAll = fields.Nested(SlippedTaskSchema, many=True)
+    upcoming = fields.Nested(TaskSchema, many=True)
+    upcomingTotal = fields.Integer()
+    upcomingByDay = fields.Nested(ReviewDaySchema, many=True)
+    staleInbox = fields.Nested(TaskSchema, many=True)
+    staleInboxTotal = fields.Integer()

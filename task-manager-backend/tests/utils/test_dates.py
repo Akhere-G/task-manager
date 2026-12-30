@@ -6,7 +6,6 @@ from app.utils.dates import (
     get_zone,
     is_valid_zone,
     local_day_bounds,
-    local_today,
 )
 
 
@@ -23,7 +22,6 @@ def test_naive_values_are_read_as_utc() -> None:
 def test_unknown_or_missing_zones_fall_back_to_utc() -> None:
     assert get_zone("Not/AZone") is UTC
     assert get_zone(None) is UTC
-    assert local_today("Not/AZone") == local_today(None)
 
 
 def test_only_real_zone_names_are_valid() -> None:

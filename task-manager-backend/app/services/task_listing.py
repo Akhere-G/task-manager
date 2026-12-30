@@ -27,7 +27,7 @@ class _Page:
     limit: int
 
 
-def _task_minutes(task: Task) -> int:
+def task_minutes(task: Task) -> int:
     if task.start_at is None or task.end_at is None:
         return 0
     return int((task.end_at - task.start_at).total_seconds() // 60)
@@ -38,6 +38,8 @@ def _sort_clauses(query: TaskQuery) -> list[UnaryExpression[Any]]:
         "created_at": Task.created_at,
         "title": Task.title,
         "start_at": Task.start_at,
+        "end_at": Task.end_at,
+        "completed_at": Task.completed_at,
         "duration": DURATION_MINUTES,
         "priority": Task.priority,
         "manual": Task.sort_order,
@@ -115,7 +117,7 @@ def _select_page(user_id: int, query: TaskQuery) -> _Page:
 def _slice_page(tasks: list[Task], query: TaskQuery) -> _Page:
     limit = _page_size(query, len(tasks))
     offset = limit * (max(query.page or 1, 1) - 1)
-    total_minutes = sum(_task_minutes(task) for task in tasks)
+    total_minutes = sum(task_minutes(task) for task in tasks)
     return _Page(tasks[offset : offset + limit], len(tasks), total_minutes, limit)
 
 
